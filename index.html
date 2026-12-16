@@ -29,6 +29,17 @@
   #stage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:14px}
   #frameWrap{transform-origin:top center;flex:none}
   iframe{border:0;background:#fff;border-radius:10px;box-shadow:0 14px 30px -18px rgba(70,46,146,.5);display:block}
+  .ft{display:flex;align-items:center;gap:10px;margin:2px 0;padding:7px 10px;border-radius:9px;cursor:pointer;user-select:none}
+  .ft:hover{background:#f8f7fd}
+  .ft input{position:absolute;opacity:0;pointer-events:none}
+  .ft .sw{position:relative;width:32px;height:18px;flex:none;border-radius:999px;background:#dee2e6;transition:background .15s ease}
+  .ft .sw:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease}
+  .ft input:checked+.sw{background:#7048e8}
+  .ft input:checked+.sw:after{left:16px}
+  .ft .st{margin-left:auto;font-size:11px;color:#adb5bd}
+  .ft input:checked~.st{color:#7048e8}
+  .bbtn{display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid #d0bfff;background:#f3f0ff;color:#5f3dc4;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+  .bbtn:hover{background:#e5dbff}
   #err{display:none;margin:12px;padding:10px 12px;background:#fff4e6;border:1px solid #ffd8a8;border-radius:8px;color:#d9480f}
 </style>
 </head>
@@ -39,6 +50,12 @@
     <div class="sub">Viewer for the handoff — pages, tweaks and zoom</div>
     <h2>Pages</h2>
     <div id="pages"></div>
+    <h2>Beta: first time on this page?</h2>
+    <div id="firstTime"></div>
+    <div class="note">On means the student is opening that page for the first time, so Vyom's tour plays when it opens (or straight away, if it is open now). Finishing or skipping a tour turns it off.</div>
+    <button class="bbtn" id="ftAll">Turn all on</button>
+    <button class="bbtn" id="betaFresh">Start the beta as a new student ↗</button>
+    <div class="note">Turns every tour on and opens Onboarding (beta): sign-up, then the first lesson, then Home.</div>
     <h2>Tweaks</h2>
     <div id="tweaks"></div>
     <div class="note">These are the same controls the Claude Design Tweaks panel offered. They apply live to the page on the right.</div>
@@ -89,6 +106,10 @@ const homeTw = [
   {k:'showFreeInfo',t:'bool',l:'Show free / buy info',d:true},
   ...feel,
 ];
+/* Home (beta): the daily popup on landing is the Learn or the Practice card, nothing else */
+const homeBetaTw = [
+  {k:'landingPopup',t:'enum',o:['Learn','Practice'],l:'Daily popup',d:'Learn'},
+];
 const goalTw = [
   {k:'resumeAt',t:'enum',o:['midIdea','checkpoint'],l:'Resume at',d:'midIdea'},
   {k:'pathUpdate',t:'enum',o:['none','fastTrack','moreHelp'],l:'Path update',d:'none'},
@@ -101,6 +122,8 @@ const profileTw = [
 ];
 const P = (g,n,f,w,h,tw=[]) => ({g,n,f,w,h,tw});
 const PAGES = [
+  P('Beta','Onboarding (beta)','Onboarding - Beta',470,900),
+  P('Beta','Home (beta)','Home - Beta',1180,760,homeBetaTw),
   P('Beta','Chapter Journey (beta)','Chapter Journey - Beta',1180,760),
   P('Beta','Teaching Room (beta)','Teaching Room - Beta',1280,720,room),
   P('Beta','Practice: Guided Retry (beta)','Practice Room - Guided Retry Beta',1280,720,[...room,layoutTest]),
@@ -202,7 +225,8 @@ frame.addEventListener('load', ()=>{
   /* if the page navigated itself (nav rail, Start buttons…), follow it */
   try{
     const name = decodeURIComponent(frame.contentWindow.location.pathname.split('/').pop()).replace(/\.dc\.html$/,'');
-    const p = PAGES.find(x=>x.f===name);
+    /* a beta page's dark build sits under its light entry */
+    const p = PAGES.find(x=>x.f===name) || PAGES.find(x=>x.g==='Beta' && x.f===name.replace(/ Dark$/,''));
     if(p && p!==cur){ cur=p; PAGES.forEach(x=>x._b.classList.toggle('on', x===p)); buildTweaks(); $('#openTab').href=url(p); history.replaceState(null,'','#'+encodeURIComponent(p.f)); }
   }catch(e){}
   /* the runtime boots async; apply tweaks once it is ready */
@@ -220,6 +244,31 @@ document.querySelectorAll('#bar [data-size]').forEach(b=>b.onclick=()=>{
 $('#canvas').onchange = layout;
 $('#reload').onclick = ()=>frame.contentWindow.location.reload();
 window.addEventListener('resize', layout);
+
+/* ---- beta: first time on each page (read by beta-tour.js in the page) ---- */
+const FIRST = [['home','Home'],['journey','Chapter Journey'],['lesson','Lesson (Teaching Room)'],['practice','Practice (Guided Retry)']];
+const ftGet = k => { try{ return localStorage.getItem('betaFirst.'+k)!=='0'; }catch(e){ return true; } };
+const ftSet = (k,on) => { try{ localStorage.setItem('betaFirst.'+k, on?'1':'0'); }catch(e){} };
+function buildFirst(){
+  const box = $('#firstTime'); box.innerHTML = '';
+  FIRST.forEach(([k,l])=>{
+    const row = document.createElement('label'); row.className='ft';
+    row.innerHTML = '<input type="checkbox"><span class="sw"></span><span>'+l+'</span><span class="st"></span>';
+    const cb = row.querySelector('input'), st = row.querySelector('.st');
+    const sync = () => { cb.checked = ftGet(k); st.textContent = cb.checked ? 'first time' : 'seen'; };
+    cb.onchange = () => { ftSet(k, cb.checked); sync(); };
+    row._sync = sync; sync(); box.appendChild(row);
+  });
+}
+window.addEventListener('storage', e => { if(!e.key || /^betaFirst\./.test(e.key)) document.querySelectorAll('#firstTime .ft').forEach(r=>r._sync()); });
+$('#ftAll').onclick = () => { FIRST.forEach(([k])=>ftSet(k,true)); buildFirst(); };
+$('#betaFresh').onclick = () => {
+  FIRST.forEach(([k])=>ftSet(k,true));
+  try{ localStorage.removeItem('betaFirstLesson'); }catch(e){}
+  buildFirst();
+  open(PAGES.find(p=>p.f==='Onboarding - Beta'));
+};
+buildFirst();
 
 buildPages();
 const start = PAGES.find(p=>p.f===decodeURIComponent(location.hash.slice(1))) || PAGES[0];
