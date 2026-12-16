@@ -150,4 +150,7 @@ def darken(light, dark):
 
 
 # Spots the rule reads wrongly, as (text after mapping, what it should be).
-OVERRIDES = []
+OVERRIDES = [
+    # the avatar in the rail sits on the dark Chapter Journey's avatar fill, not the light lavender
+    ("background:'#e9e2fe',cursor:'pointer',transition:'box-shadow .15s ease'", "background:'#261f37',cursor:'pointer',transition:'box-shadow .15s ease'"),
+]

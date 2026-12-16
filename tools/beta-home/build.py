@@ -12,6 +12,9 @@ Run from the repo root:  python3 tools/beta-home/build.py
 What the beta Home changes:
 - every link stays inside the beta (Chapter Journey, Teaching Room, Guided
   Retry, Profile beta pages; beta-theme.js sends each to the right theme)
+- the free-help counter is gone from the header; features that go live at
+  launch (suggestions, Daily Quest, Goals, attach, mic, send) look disabled; every Ask Vyom suggestion
+  carries a "Locked" tag
 - goals, Ask Vyom chat, doubt / homework / practice-from-search chips,
   Daily Quest, free help, stars and orbs stay visible but open the
   "goes live at launch" sheet (beta-soon.js) instead of working
@@ -39,6 +42,8 @@ HELPERS = r"""
 /* ---------- beta ---------- */
 /* Features that go live at launch open beta-soon.js's sheet instead of working. */
 function betaSoon(k){ try{ window.byjusSoon && window.byjusSoon(k); }catch(e){} }
+/* How a feature that goes live at launch looks in the beta: greyed out, like a disabled control. */
+const BETA_OFF='grayscale(1) opacity(.5)';
 /* The daily popup waits on a first visit: the first-time tour of Home (beta-tour.js) runs instead. */
 function betaLandingPopup(){ try{ return localStorage.getItem('betaFirst.home')==='0'; }catch(e){ return true; } }
 const BETA_DARK = (()=>{ try{ return document.documentElement.getAttribute('data-theme')==='dark' || window.byjusTheme==='dark'; }catch(e){ return false; } })();
@@ -110,7 +115,32 @@ def edits():
         ("const submit=()=>{ const t=text.trim(); if(!t) return; setText('');", "const submit=()=>{ const t=text.trim(); setText(''); betaSoon('ask'); return;", 1),
         ("chip(l,ic,l,()=>{ ", "chip(l,ic,l,()=>{ betaSoon(kind||'goals'); return; ", 1),
         # free help, stars and orbs
-        ('<div data-quota="1" title="Your free help" style=${{', '<div data-quota="1" data-beta-soon="help" title="Your free help" style=${{', 1),
+        # no free-help counter in the beta header, and no divider left behind it
+        (re.compile(r'[ \t]*<div data-quota="1" title="Your free help"[^\n]*\n[ \t]*<span aria-hidden="true"[^\n]*\n([ \t]*<div data-wallet="1" title="Experience points")'), r'\1', 1),
+        # features that go live at launch look disabled (greyed, no hover lift, a not-allowed cursor);
+        # tapping one still explains it with the "goes live at launch" sheet
+        ("cursor:'pointer',whiteSpace:'nowrap',transition:'background .15s ease',animation:sugOpen?",
+         "cursor:'not-allowed',filter:BETA_OFF,whiteSpace:'nowrap',transition:'background .15s ease',animation:sugOpen?", 1),
+        # More is locked too: it explains Ask Vyom instead of opening the rest of the list
+        ("needMore?chip('more','dots','More',()=>setMoreSug(true),", "needMore?chip('more','dots','More',()=>betaSoon('ask'),", 1),
+        ("onClick=${src?()=>betaSoon('quest'):open} sx=${{position:'relative',overflow:'hidden',minWidth:0,p:'20px 22px',cursor:'pointer',",
+         "onClick=${src?()=>betaSoon('quest'):open} sx=${{position:'relative',overflow:'hidden',minWidth:0,p:'20px 22px',cursor:'not-allowed',filter:BETA_OFF,transform:'none',", 1),
+        ("boxShadow:`0 8px 16px -8px ${BLUE}`}}>${Q.cta}<${Icon} n=\"player-play-filled\" size=${14}/><//>",
+         "boxShadow:'none'}}><${Icon} n=\"lock\" size=${15}/>Locked<//>", 1),
+        (re.compile(r"(\['target',openGoals,'Goals'\][^\n]*?)\}\}\}><\$\{Icon\} n=\$\{n\} size=\$\{24\}/>"),
+         r"\1},...(t==='Goals'?{filter:BETA_OFF,cursor:'not-allowed','&:hover':{}}:{})}}><${Icon} n=${n} size=${24}/>", 1),
+        ("        ${iconBtn('paperclip')}\n        <input value=${text}",
+         "        <span title=\"Goes live at launch\" style=${{display:'inline-flex',filter:BETA_OFF,cursor:'not-allowed'}}>${iconBtn('paperclip')}</span>\n        <input value=${text}", 1),
+        ("cursor:'pointer',color:DIM,transition:'.15s','&:hover':{background:G0,color:BLUE}}}><${Icon} n=\"microphone\" size=${19}/>",
+         "cursor:'not-allowed',color:DIM,filter:BETA_OFF,transition:'.15s'}}><${Icon} n=\"microphone\" size=${19}/>", 1),
+        ("<${RippleHover} onClick=${submit} radius=\"999px\" sx=${{width:{xs:44,md:40},height:{xs:44,md:40},borderRadius:isPhone()?'50%':'11px',placeItems:'center',cursor:'pointer',",
+         "<${RippleHover} onClick=${submit} radius=\"999px\" sx=${{width:{xs:44,md:40},height:{xs:44,md:40},borderRadius:isPhone()?'50%':'11px',placeItems:'center',cursor:'not-allowed',filter:BETA_OFF,", None),
+        # every Ask Vyom suggestion carries the same "Locked" tag, not how many are free
+        ("const qBadge=(kind)=>{ if(!readTweaks().quota) return ''; const W=window.ByjusWallet, q=W&&W.status(kind); if(!q) return '';", "const qBadge=(kind)=>{ const q={tone:'locked'};", 1),
+        ("q.tone==='locked'?'Learn '+q.mins+' min':'Recharge'", "q.tone==='locked'?'Locked':'Recharge'", 1),
+        ("q.tone==='locked'?'Next one is free after '+q.mins+' more min of study'", "q.tone==='locked'?'Goes live at launch'", 1),
+        ("data-buy=${(q.unlimited||q.tone==='ok')?undefined:kind}", "data-buy=${undefined}", 1),
+        ("${label}${kind?qBadge(kind):''}<//>`;", "${label}${label!=='More'?qBadge(kind):''}<//>`;", 1),
         ('<div data-wallet="1" title="Experience points" style=${{', '<div data-beta-soon="rewards" title="Experience points" style=${{cursor:\'pointer\',', None),
         ('<div data-wallet="1" title="Energy orbs" style=${{', '<div data-beta-soon="rewards" title="Energy orbs" style=${{cursor:\'pointer\',', None),
         # a warmer landing line
