@@ -1,0 +1,4 @@
+/* Content Canvas, loaded inside a cascade layer. Its tokens (--cc-*), light and dark ladders and Roboto apply everywhere as before,
+   but its element rules (for example the grey style of any disabled button) sit BELOW the answer components' own styles, which
+   are unlayered and so always win. Without this, a judged option or tile, which is disabled, lost its green, red or picked fill. */
+@import url("content-canvas.css") layer(cc);

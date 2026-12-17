@@ -1,0 +1,544 @@
+{
+ "widget": "CBFDW12",
+ "version": "1.0",
+ "state": "ai_proposed",
+ "content_canvas": "d960f07e",
+ "sources": {
+  "a.act": {
+   "family": "method_design",
+   "field": "spec.acts[].act"
+  },
+  "q.sizes": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key sizes",
+   "type": "integer[]",
+   "state": "ai_proposed"
+  },
+  "q.stages": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key stages",
+   "type": "integer[][]",
+   "state": "ai_proposed"
+  },
+  "q.allow": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key allow: the sizes On your own's tray offers (the sizes when not given)",
+   "type": "integer[]",
+   "state": "ai_proposed"
+  },
+  "q.use": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key use: the sizes every filling On your own takes must use",
+   "type": "integer[]",
+   "state": "ai_proposed"
+  },
+  "q.count": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key count: how many pieces the whole must hold",
+   "type": "integer",
+   "state": "ai_proposed"
+  },
+  "q.mixed": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key mixed: two or more sizes",
+   "type": "boolean",
+   "state": "ai_proposed"
+  }
+ },
+ "fns": {},
+ "shared": [],
+ "serves": [
+  {
+   "method": "CBG05P1C02M01",
+   "act": "A01",
+   "teaches": "Two sizes given: fill with the bigger, take one back, fill the gap with the smaller.",
+   "binding": "staged G5 method design, CBG05P1C02M01 acts[A01].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.sizes",
+    "q.stages",
+    "q.allow",
+    "q.use",
+    "q.count",
+    "q.mixed"
+   ],
+   "opens": "the empty whole, and under it the tray: one piece of each size the question gives, and the take-back arrow",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.sizes",
+       "q.stages"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the biggest pieces laid until no more fit"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "one taken back, so the gap shows"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "free filling: the child lays pieces from the tray, any that end exactly at one whole with both sizes"
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "act_step": 4,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s4",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the picture says one whole only after the child has"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M01",
+   "act": "A02",
+   "teaches": "Sizes of the child's choice, played on one filling the book's question takes.",
+   "binding": "staged G5 method design, CBG05P1C02M01 acts[A02].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.sizes",
+    "q.stages",
+    "q.allow",
+    "q.use",
+    "q.count",
+    "q.mixed"
+   ],
+   "opens": "the empty whole, and under it the tray: one piece of each size the question gives, and the take-back arrow",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.sizes",
+       "q.stages"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the biggest pieces laid until no more fit"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "one taken back"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "free filling: the child lays pieces from the tray, any that end exactly at one whole with both sizes"
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "act_step": 4,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s4",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the picture says one whole only after the child has"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M01",
+   "act": "A03",
+   "teaches": "The number of pieces is given: swap a big piece for the smaller ones that make it until the count is right.",
+   "binding": "staged G5 method design, CBG05P1C02M01 acts[A03].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.sizes",
+    "q.stages",
+    "q.allow",
+    "q.use",
+    "q.count",
+    "q.mixed"
+   ],
+   "opens": "the empty whole, and under it the tray: one piece of each size the question gives, and the take-back arrow",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.sizes",
+       "q.stages"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the biggest pieces fill the whole"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "free filling: the child takes a big piece back and lays the small ones in its place, until the count is right"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the count is checked against the whole"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M01",
+   "act": "A04",
+   "teaches": "Three sizes given: biggest first, then the next, then the smallest fills what is left.",
+   "binding": "staged G5 method design, CBG05P1C02M01 acts[A04].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.sizes",
+    "q.stages",
+    "q.allow",
+    "q.use",
+    "q.count",
+    "q.mixed"
+   ],
+   "opens": "the empty whole, and under it the tray: one piece of each size the question gives, and the take-back arrow",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.sizes",
+       "q.stages"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "one biggest piece stays, so the other sizes have room"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "free filling: the child lays the next size, up to where the stage ends"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "free filling: the child lays pieces from the tray until one whole, with all three sizes"
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "act_step": 4,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s4",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the picture says one whole only after the child has"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

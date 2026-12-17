@@ -1,0 +1,41 @@
+/* Sliders and the shading grid (types-slide.js). Ported from the Practice Room quiz template's interactive block;
+   sizes, colours and transitions are the template's. Scoped under .at. */
+.at .at-sl{width:400px;max-width:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;user-select:none;}
+.at .at-sl-fig{position:relative;width:400px;max-width:100%;aspect-ratio:320/200;}
+.at .at-sl-fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;}
+.at .at-sl-poly{transition:all var(--cc-restate) ease;}
+.at .at-sl-line{transition:stroke var(--cc-restate) ease,stroke-width var(--cc-restate) ease;}
+.at .at-sl-mark{transition:cx var(--cc-fast) ease;}
+.at .at-sl-texts{position:absolute;inset:0;pointer-events:none;}
+.at .at-sl-t{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-weight:700;line-height:1;}
+.at .at-sl-ctl{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.at .at-sl-range{width:100%;margin:0;accent-color:var(--at-v-base);height:28px;cursor:pointer;touch-action:pan-y;}
+.at .at-sl-read{font-size:18px;line-height:1.25;font-weight:700;color:var(--at-body);text-align:center;overflow-wrap:anywhere;}
+
+/* grid of squares */
+.at .at-sl-grids{width:100%;gap:10px;align-items:center;}
+.at .at-sl-grid{display:grid;gap:3px;max-width:100%;}
+.at .at-sl-cell{display:block;width:100%;height:auto;aspect-ratio:1/1;padding:0;margin:0;border:0;border-radius:5px;background:var(--at-surface2);box-shadow:inset 0 0 0 1px var(--at-line2);cursor:pointer;transition:background var(--cc-fast) ease;}
+.at .at-sl-cell:disabled{cursor:default;}
+.at .at-sl-cell:focus-visible{outline:3px solid color-mix(in srgb,var(--at-v-base) 45%,transparent);outline-offset:1px;}
+
+/* 20 Nov: the decided looks */
+.at-sl-cell.bad{box-shadow:inset 0 0 0 2px var(--at-r-base)}
+
+/* 20 Nov P1: grid rest cue, cross, shown */
+.at-sl-cell{position:relative}
+.at-sl-cell[aria-pressed=false]:not([disabled]){border:1.5px dashed var(--at-v-base)}
+.at-sl-cell.bad::after{content:'\2715';position:absolute;inset:0;display:grid;place-items:center;color:var(--at-on-base);font-size:10px;font-weight:800}
+.at-sl-cell.show{border:2px dashed var(--at-g-base);background:var(--at-gb)!important}
+
+/* P5: On the picture (Hithesh, 20 Nov: DL-tappable 1.1.2, DL-verdict 1.1.1, Motion 1.5) */
+/* a square that takes a tap rests tinted with a dashed violet edge; hover (a mouse) and pressed darken it */
+.at .at-sl-cell:not(:disabled){background:color-mix(in oklab,var(--at-v-fill) 60%,var(--at-surface));box-shadow:none;isolation:isolate;overflow:hidden}
+.at .at-sl-cell.hov:not(:disabled):not([aria-pressed=true]){background:var(--at-v-fill)}
+.at .at-sl-cell.press:not(:disabled){background:color-mix(in oklab,var(--at-v-fill2) 60%,var(--at-v-fill))}
+/* picked: the colour ripples out from the finger (0.4 s); unpicked, it ripples back */
+.at .at-sl-cell::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--at-v-base);z-index:-1;pointer-events:none;clip-path:circle(0% at var(--rx,50%) var(--ry,50%));transition:clip-path var(--cc-beat) var(--cc-ease-out,cubic-bezier(.2,.8,.2,1))}
+.at .at-sl-cell[aria-pressed=true]:not(:disabled)::before{clip-path:circle(145% at var(--rx,50%) var(--ry,50%))}
+.at .at-sl-cell:disabled::before{transition:none;clip-path:circle(0% at 50% 50%)}
+.at .at-sl-cell.at-aim::before{transition:none}
+@media (prefers-reduced-motion:reduce){.at .at-sl-cell::before{transition:none}}

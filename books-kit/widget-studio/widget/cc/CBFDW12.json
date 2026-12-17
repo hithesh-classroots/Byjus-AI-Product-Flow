@@ -1,0 +1,125 @@
+{
+ "widget_id": "CBFDW12",
+ "name": "CC · One whole from pieces",
+ "built_on": "Content Canvas 2.5.0",
+ "canvas_commit": "d960f07e",
+ "package": "One whole from pieces",
+ "replaces": [],
+ "state": "ai_proposed",
+ "by": "AI Agent",
+ "on": "2026-12-16",
+ "rule": "KIT.128",
+ "says": "A widget that draws one Content Canvas block (fill-whole.drop) through cc-blocks.js, its play in CBFDW12.js. The lean manifest (AI proposed, KIT.128, 2026-12-16): written by hand for the makers' packs (rule_pack.py, cc_packet.py), build.py's kit digest and cc_check.py's reveals. Its name, proves and widget_moves are the registration's in CBFDW12.js, its verbs those moves; the settings' labels are from the header of CBFDW12.js. No parameters, components, derives or interactions are held here: the code and the derives file hold them.",
+ "proves": "Pieces of different sizes make one whole exactly when they leave no gap and do not pass the end.",
+ "extension": {
+  "kind": "added",
+  "says": "A widget the G5 chapter adds with fewer than the 20 questions WIDGET.17 asks, kept apart from the G4 widgets so their G4 solutions stay as they are.",
+  "for": "G5 CBG05P1C02 (Fractions)",
+  "ruling": "#447, Admin, 16 Dec 2026: an exception to WIDGET.17",
+  "recount": "WIDGET.17's count of this widget's questions is taken again after the next G5 chapter"
+ },
+ "on_screen": "On the screen: one empty whole, and under it the tray: one piece of each size the child may use, and a take-back arrow. Pieces are laid end to end from the left; the whole says when they are short, make one whole, or pass the end.",
+ "settings": [
+  {
+   "key": "sizes",
+   "group": "maths",
+   "label": "Denominators: the piece sizes the steps use",
+   "values": null,
+   "list": "int",
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "stages",
+   "group": "maths",
+   "label": "Denominators: the filling, stage by stage",
+   "values": null,
+   "list": "int",
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "allow",
+   "group": "maths",
+   "label": "Denominators: the sizes the tray offers",
+   "values": null,
+   "list": "int",
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "use",
+   "group": "maths",
+   "label": "Denominators: the sizes a filling must use",
+   "values": null,
+   "list": "int",
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "count",
+   "group": "maths",
+   "label": "Unit fractions: pieces the whole must hold",
+   "values": null,
+   "list": null,
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "mixed",
+   "group": "maths",
+   "label": "Unit fractions: must use two sizes or more",
+   "values": [
+    true,
+    false
+   ],
+   "list": null,
+   "min": null,
+   "max": null
+  }
+ ],
+ "defaults": {},
+ "verbs": [
+  {
+   "verb": "verb:open",
+   "name": "Show the empty whole",
+   "child_sees": "the whole empty",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:lay",
+   "name": "Lay pieces in the whole, or take one back",
+   "child_sees": "the pieces of that stage, end to end from the left",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:judge",
+   "name": "Show whether the pieces make one whole",
+   "child_sees": "not full yet, one whole or too far",
+   "state": "ai_proposed"
+  }
+ ],
+ "widget_moves": [
+  {
+   "k": "open",
+   "l": "Show the empty whole",
+   "t": "the whole",
+   "n": "nothing",
+   "lv": "the whole empty"
+  },
+  {
+   "k": "lay",
+   "l": "Lay pieces in the whole, or take one back",
+   "t": "the whole",
+   "n": "a stage of the filling",
+   "lv": "the pieces of that stage, end to end from the left"
+  },
+  {
+   "k": "judge",
+   "l": "Show whether the pieces make one whole",
+   "t": "the end of the whole",
+   "n": "pieces laid",
+   "lv": "not full yet, one whole or too far"
+  }
+ ]
+}

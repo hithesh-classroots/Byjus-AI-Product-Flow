@@ -1,0 +1,285 @@
+/* Answer types: the design kit's parameterized answer components (answer-types.js).
+   Ported from the Practice Room quiz template ("Triangles Quiz"): the colours, sizes, transitions and keyframes below are
+   that template's, unchanged. Everything is scoped under .at so it can sit inside any page (the player, the design kit). */
+.at{
+  /* Everything below reads Content Canvas tokens (content-canvas.css): the host sets data-theme, the ladder follows.
+     Hue 295 is the concept (picked), 145 correct, 25 wrong, 55 emphasis, 250 action, 190 teal, 95 gold. No colour here is a literal. */
+  --at-surface:var(--cc-surface);--at-surface2:var(--cc-surface2);--at-line:var(--cc-line);--at-line2:var(--cc-line2);
+  --at-ink:var(--cc-ink);--at-body:var(--cc-body);--at-muted:var(--cc-muted);--at-faint:var(--cc-faint);--at-on-base:var(--cc-on-base);
+  --at-v-base:oklch(var(--cc-l-base) var(--cc-c-base) 295);--at-v-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 295);--at-v-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 295);--at-v-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 295);--at-v-text:oklch(var(--cc-l-text) var(--cc-c-text) 295);
+  --at-g-base:oklch(var(--cc-l-base) var(--cc-c-base) 145);--at-g-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 145);--at-g-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 145);--at-g-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 145);--at-g-text:oklch(var(--cc-l-text) var(--cc-c-text) 145);
+  --at-r-base:oklch(var(--cc-l-base) var(--cc-c-base) 25);--at-r-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 25);--at-r-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 25);--at-r-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 25);--at-r-text:oklch(var(--cc-l-text) var(--cc-c-text) 25);
+  --at-e-base:oklch(var(--cc-l-base) var(--cc-c-base) 55);--at-e-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 55);--at-e-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 55);--at-e-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 55);--at-e-text:oklch(var(--cc-l-text) var(--cc-c-text) 55);
+  --at-a-base:oklch(var(--cc-l-base) var(--cc-c-base) 250);--at-a-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 250);--at-a-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 250);--at-a-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 250);--at-a-text:oklch(var(--cc-l-text) var(--cc-c-text) 250);
+  --at-t-base:oklch(var(--cc-l-base) var(--cc-c-base) 190);--at-t-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 190);--at-t-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 190);--at-t-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 190);--at-t-text:oklch(var(--cc-l-text) var(--cc-c-text) 190);
+  --at-y-base:oklch(var(--cc-l-base) var(--cc-c-base) 95);--at-y-edge:oklch(var(--cc-l-edge) var(--cc-c-edge) 95);--at-y-fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 95);--at-y-fill2:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 95);--at-y-text:oklch(var(--cc-l-text) var(--cc-c-text) 95);
+  --at-v-soft:color-mix(in oklab,var(--at-v-fill) 45%,var(--at-surface));--at-v-hover:color-mix(in oklab,var(--at-v-base) 55%,var(--at-surface));
+  --at-v:var(--at-v-base);--at-vb:var(--at-v-fill);--at-vb2:var(--at-v-soft);--at-g:var(--at-g-base);--at-gb:var(--at-g-fill);--at-gi:var(--at-g-text);
+  --at-r:var(--at-r-base);--at-rb:var(--at-r-fill);--at-ri:var(--at-r-text);--at-n:var(--at-line2);--at-dim:var(--at-muted);
+  position:relative;box-sizing:border-box;color:var(--at-ink);font-family:Roboto,'Helvetica Neue',Arial,sans-serif;font-weight:500;width:100%;container-type:inline-size;
+  /* no room of its own: the platform supplies the background (the Content Canvas room, or the page) */
+  background:transparent;padding:24px clamp(10px,4%,24px) 28px;text-align:left;--cc-h:295;}
+.at.bare{padding:0;}
+.at *,.at *::before,.at *::after{box-sizing:border-box;}
+.at button,.at input,.at textarea,.at select{font-family:inherit;}
+.at-q{font-size:22px;font-weight:700;line-height:1.3;text-align:center;text-wrap:pretty;margin:0 auto 28px;max-width:640px;}
+.at-stage{display:grid;grid-template-columns:100fr 0fr;column-gap:0;align-items:center;justify-content:center;transition:none;}
+.at.has-fig .at-stage{grid-template-columns:minmax(0,380px) auto;column-gap:48px;}
+.at.has-fig.at-wide .at-stage{grid-template-columns:minmax(0,520px) auto;}
+.at-col{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:28px;justify-content:center;}
+.at-lbl{font-size:18px;line-height:1.25;}
+.at-tile .at-let{font-size:12px;line-height:1.25;}
+.at-tile .at-mark{font-size:16px;}   /* the option box sizes its own letter and mark (Content Canvas) */
+
+/* single / multi / true-false rows */
+.at-opts{display:flex;flex-direction:column;align-items:center;gap:6px;}
+/* text options all stand as tall as the tallest, one that wraps included (B099) */
+.at-opts:not(.short){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;justify-items:center;align-items:stretch;}
+.at.long .at-opt{width:460px;}.at.long.has-fig .at-opt{width:380px;}
+.at.long .at-opt .at-lbl{text-align:left;}
+/* the box itself, its letter, label and mark and its states are Content Canvas's option box (control · option, surface box,
+   .cc-option-box in content-canvas.css; 3 Dec 2026): only this module's layouts of it stay here */
+
+/* picture options: four 4:5 tiles */
+.at-tiles{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
+.at-tile{position:relative;flex:none;width:188px;aspect-ratio:4/5;border-radius:14px;border:2px solid var(--at-n);background:var(--at-surface);box-shadow:0 4px 13px color-mix(in srgb,var(--at-v-base) 10%,transparent);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:18px;transition:border-color var(--cc-restate) ease,background var(--cc-restate) ease;font-family:inherit;}
+.at-tile[disabled]{cursor:default;}
+.at-tile:hover:not([disabled]){border-color:var(--at-v-hover);}
+.at-tile .at-let{position:absolute;top:12px;left:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--at-surface2);color:var(--at-dim);border:2px solid transparent;}
+.at-tile.multi .at-let{border-radius:6px;}
+.at-tile .at-mark{position:absolute;top:12px;right:14px;color:transparent;font-weight:800;}
+.at-tile svg{width:100%;height:auto;display:block;overflow:visible;}
+.at-tile svg polygon{transition:stroke var(--cc-enter) ease;}
+.at-tile.pick{border-color:var(--at-v);background:var(--at-vb);}.at-tile.pick .at-let{background:var(--at-v);color:var(--at-on-base);}
+.at-tile.ok{border-color:var(--at-g);background:var(--at-gb);}.at-tile.ok .at-let{background:var(--at-g);color:var(--at-on-base);}.at-tile.ok .at-mark{color:var(--at-gi);}
+.at-tile.bad{border-color:var(--at-r);background:var(--at-rb);}.at-tile.bad .at-let{background:var(--at-r);color:var(--at-on-base);}.at-tile.bad .at-mark{color:var(--at-ri);}
+.at-tile.show{border-color:var(--at-g);}.at-tile.show .at-let{background:var(--at-surface);color:var(--at-gi);border-color:var(--at-g);}.at-tile.show .at-mark{color:var(--at-gi);}
+.at-tile .at-hl{animation:at-popIn var(--cc-enter) cubic-bezier(.2,.8,.3,1) both;}
+
+/* question figure panel (right of the answers) */
+.at-fig{flex:none;margin:auto;max-width:100%;border-radius:20px;background:var(--at-surface);box-shadow:inset 0 0 0 1px var(--at-line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px 20px;overflow:hidden;}
+.at-figbox{position:relative;width:420px;max-width:100%;aspect-ratio:3/2;flex:none;}
+.at-figbox>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;}
+.at-figbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+.at-figbox line{transition:stroke var(--cc-enter) ease,stroke-width var(--cc-enter) ease,opacity var(--cc-enter) ease;}
+.at-figtxt{position:absolute;font-size:16px;font-weight:700;line-height:1;white-space:nowrap;color:var(--at-body);pointer-events:none;transition:color var(--cc-enter) ease,opacity var(--cc-enter) ease;}
+.at-fig.fade{animation:at-fbUp var(--cc-beat) cubic-bezier(.22,1,.36,1) var(--cc-restate) both;}
+.at-verdict{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.at-verdict b{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:10px;font-size:16px;font-weight:700;white-space:nowrap;}
+.at-verdict.ok b{color:var(--at-gi);background:var(--at-gb);}.at-verdict.no b{color:var(--at-ri);background:var(--at-rb);}
+.at-verdict span{font-size:18px;font-weight:500;line-height:1.45;color:var(--at-body);text-align:center;text-wrap:pretty;}
+
+/* fill in the blank / numeric */
+.at-fieldwrap{width:100%;display:flex;justify-content:center;}
+.at-bar{width:460px;max-width:100%;display:flex;align-items:flex-start;gap:12px;transition:width var(--cc-enter) ease;}
+.at-field{position:relative;flex:1;min-width:0;border-radius:14px;border:2px solid var(--at-n);background:var(--at-surface);box-shadow:0 4px 13px color-mix(in srgb,var(--at-v-base) 10%,transparent);overflow:hidden;transition:box-shadow var(--cc-enter) ease,border-color var(--cc-restate) ease,background var(--cc-restate) ease;}
+.at-field:focus-within,.at-field.kt-focus{border-color:var(--at-v);box-shadow:0 0 0 4px color-mix(in srgb,var(--at-v-base) 14%,transparent);}
+.at-field.ok{border-color:var(--at-g-base);background:var(--at-gb);}.at-field.bad{border-color:var(--at-r-base);background:var(--at-rb);}
+.at-fieldrow{position:relative;height:52px;display:flex;align-items:center;}
+.at-fieldrow input{width:100%;height:52px;padding:0 96px;border:none;background:transparent;font-family:inherit;font-weight:600;font-size:18px;color:var(--at-ink);text-align:center;outline:none;}
+.at-fieldrow.unit input{padding-right:132px;}
+.at-fieldbtns{position:absolute;top:50%;right:8px;transform:translateY(-50%);display:flex;gap:6px;}
+.at-ib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:none;cursor:pointer;background:var(--at-a-fill);color:var(--at-a-base);transition:background var(--cc-fast) ease,color var(--cc-fast) ease;font-size:17px;position:relative;}
+.at-ib svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+.at-ib.on{background:var(--at-a-base);color:var(--at-on-base);}
+.at-ib.mic.on{background:var(--at-r-base);color:var(--at-on-base);}
+.at-ib.mic.on::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;box-shadow:0 0 0 0 color-mix(in srgb,var(--at-r-base) 55%,transparent);animation:at-mic var(--cc-pulse) ease-out infinite;}
+.at-unit{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--at-body);font-size:18px;pointer-events:none;}   /* a tap on the unit is a tap in the box (B093) */
+.at-unit.r{left:auto;right:92px;}
+.at-kbwrap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--cc-enter) cubic-bezier(.2,.8,.2,1),visibility var(--cc-enter);}
+.at-kbwrap.open{grid-template-rows:1fr;visibility:visible;}
+.at-kb{min-height:0;overflow:hidden;background:var(--at-surface2);display:flex;flex-direction:column;gap:6px;}
+.at-kbwrap.open .at-kb{padding:8px;}
+.at-kbtabs{display:flex;gap:6px;margin-bottom:2px;}
+.at-kbtab{flex:1;border:none;border-radius:8px;padding:6px 0;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;background:var(--at-line);color:var(--at-body);}
+.at-kbtab.on{background:var(--at-a-base);color:var(--at-on-base);}
+.at-kbrow{display:flex;gap:6px;}
+.at-key{flex:1 1 0;min-height:40px;border:none;border-radius:8px;background:var(--at-surface);color:var(--at-ink);font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 2px 0 var(--at-line2);}
+.at-key:active{transform:translateY(1px);box-shadow:0 1px 0 var(--at-line2);}
+.at-key.op{background:var(--at-a-fill);color:var(--at-a-text);}.at-key.bk{background:var(--at-line2);flex:1.5 1 0;}.at-key.sp{flex:4 1 0;color:var(--at-body);}
+.at-key.sup{background:var(--at-v-fill);color:var(--at-v-edge);font-size:22px;}.at-key.sub{background:var(--at-t-fill);color:var(--at-t-text);font-size:22px;}
+.at-keylbl{flex:1.3 1 0;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--at-body);}
+
+/* match */
+.at-match{width:550px;max-width:100%;margin:0 auto;}
+.at-mhead,.at-mgrid{display:grid;grid-template-columns:1fr 56px 1fr;}
+.at-mhead{margin-bottom:12px;font-weight:800;letter-spacing:.1em;color:var(--at-dim);}
+.at-mgrid{align-items:start;}
+.at-mcol{display:flex;flex-direction:column;gap:6px;}
+.at-mtile{height:56px;display:flex;align-items:center;padding:14px;font-size:18px;line-height:1.25;border-radius:10px;border:2px solid var(--at-n);background:var(--at-surface);cursor:pointer;font-weight:600;color:var(--at-ink);font-family:inherit;text-align:left;
+  transition:border-color var(--cc-fast) ease,background var(--cc-fast) ease;width:100%;}
+.at-mtile[disabled]{cursor:default;}
+.at-mtile.arm{border-color:var(--at-v);background:var(--at-vb);}
+.at-mtile.join{border-color:var(--at-v);background:var(--at-vb2);}
+.at-mtile.ok{border-color:var(--at-g);background:var(--at-gb);}
+.at-mtile.bad{border-color:var(--at-r);background:var(--at-rb);}
+.at-mrt{position:relative;}
+.at-msvg{display:block;overflow:visible;}
+.at-msvg path,.at-msvg circle{transition:opacity var(--cc-enter) ease;}
+.at-msvg .draw{stroke-dasharray:90;stroke-dashoffset:90;animation:at-draw var(--cc-beat) cubic-bezier(.2,.8,.3,1) forwards;}
+
+/* feedback bar + actions */
+.at-fb{min-height:0;display:flex;align-items:center;justify-content:center;margin-top:26px;}
+.at-fbbar{max-width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 28px;border-radius:12px;animation:at-fbUp var(--cc-beat) cubic-bezier(.22,1,.36,1) var(--cc-fast) both;}
+.at-fbbar.ok{background:var(--at-gb);box-shadow:inset 0 0 0 1px var(--at-g-fill2);}.at-fbbar.no{background:var(--at-rb);box-shadow:inset 0 0 0 1px var(--at-r-fill2);}
+.at-fbbar b{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;white-space:nowrap;}
+.at-fbbar.ok b{color:var(--at-gi);}.at-fbbar.no b{color:var(--at-ri);}
+.at-fbbar span{font-size:16px;font-weight:500;line-height:1.35;color:var(--at-body);text-wrap:pretty;}
+.at-act{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap;}
+.at-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:180px;min-height:64px;padding:20px 34px;border:none;border-radius:20px;font-family:inherit;font-size:18px;font-weight:700;line-height:1.25;cursor:pointer;
+  background:var(--at-v);color:var(--at-on-base);box-shadow:0 4px 0 var(--at-v-edge);transition:transform var(--cc-fast) ease,box-shadow var(--cc-fast) ease,background var(--cc-fast) ease;}
+.at-btn:active:not([disabled]){transform:translateY(3px);box-shadow:0 0 0 var(--at-v-edge);}
+.at-btn[disabled]{background:var(--at-surface2);color:var(--at-faint);box-shadow:none;cursor:default;}
+.at-btn.next{background:var(--at-surface2);color:var(--at-body);box-shadow:0 3px 0 var(--at-line2);}.at-btn.next:active{box-shadow:0 0 0 var(--at-line2);}
+.at-btn.retry{background:var(--at-e-base);color:var(--at-on-base);box-shadow:0 4px 0 var(--at-e-edge);}.at-btn.retry:active{box-shadow:0 0 0 var(--at-e-edge);}
+.at-flash{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;}
+.at-flash.success{animation:at-fx var(--cc-draw) ease-out;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--at-g-base) 22%,transparent),transparent 65%);}
+.at-flash.fail{animation:at-fx var(--cc-draw) ease-out;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--at-r-base) 20%,transparent),transparent 65%);}
+
+@keyframes at-popIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes at-fbUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes at-draw{to{stroke-dashoffset:0}}
+@keyframes at-mic{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--at-r-base) 55%,transparent)}100%{box-shadow:0 0 0 14px color-mix(in srgb,var(--at-r-base) 0%,transparent)}}
+@keyframes at-fx{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.at *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;}}
+@container (max-width:760px){.at.has-fig .at-stage{grid-template-columns:minmax(0,1fr);row-gap:24px;}.at-tile{width:calc(50% - 8px);}.at-q{font-size:19px;}}
+
+/* limits: long words wrap instead of spilling; match labels clamp to two lines; image options sit square and contained */
+.at-lbl,.at-q,.at-verdict span,.at-fbbar span{overflow-wrap:break-word;}
+.at-mt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;min-width:0;}
+.at-tileimg{width:100%;aspect-ratio:1/1;display:block;}
+.at-tileimg img,.at-tileimg svg{width:100%;height:100%;object-fit:contain;display:block;}
+.tx-limits{margin-top:14px;font-size:13px;color:var(--muted);text-align:left;}
+.tx-limits summary{cursor:pointer;font-weight:700;color:var(--accent-ink,var(--accent));}
+.tx-limits p{margin:8px 0 0;line-height:1.45;}
+
+/* a narrow host (the catalogue's three-column cards, a phone): tighter tiles so words are not broken */
+@container (max-width:420px){
+  .at-mtile{font-size:15px;padding:8px 10px;}
+  .at-mhead{font-size:11px;letter-spacing:.06em;}
+  .at-opt{padding:12px;}.at-opt .at-lbl{font-size:16px;}
+  .at-q{font-size:19px;margin-bottom:20px;}
+  .at-fieldrow input{padding-left:12px;font-size:16px;text-align:left;}
+  .at-fieldrow.unit input{padding-right:128px;}
+}
+
+
+/* inside the Practice player (practice-bank-player2.js): the question and its ask are the player's, above this */
+.pl2-at .at{padding:20px clamp(10px,4%,24px) 22px;}
+.pl2-at .at-opts{gap:8px;}
+.pl2-at .at-fb{margin-top:16px;}
+
+/* KIT MOVE: a wrong item shakes ONCE when the answer is judged (design system: a refused item shakes; no looping). Built from tokens:
+   --cc-morph is its length, --cc-shake its reach (fallbacks because the repo's 2.1.0 copy lacks --cc-shake). Raised as a component ask.
+   Reduced motion: no movement; the red state and the cross mark carry the result. */
+@keyframes at-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(calc(var(--cc-shake,6px) * -1))}40%{transform:translateX(var(--cc-shake,6px))}60%{transform:translateX(calc(var(--cc-shake,6px) * -.66))}80%{transform:translateX(calc(var(--cc-shake,6px) * .33))}}
+.at-shake{animation:at-shake var(--cc-morph,600ms) ease-in-out 1}
+@media (prefers-reduced-motion:reduce){.at-shake{animation:none}}
+
+/* Match pairs, picture tiles (17 Nov): the picture above its text, both centred; the picture keeps its own scale (one scale across the tiles) */
+.at-mtile .at-mpic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;}
+.at-mtile .at-mfig{display:block;line-height:0;}
+.at-mtile .at-mfig svg{display:block;max-width:100%;height:auto;overflow:visible;}
+.at-mtile .at-mpic .at-mt{text-align:center;display:block;-webkit-line-clamp:unset;overflow:visible;line-height:1.5;padding-bottom:2px;}
+
+/* 20 Nov: the decided looks */
+@keyframes at-shakex{0%,100%{translate:0 0}20%{translate:calc(var(--cc-shake,6px) * -1) 0}40%{translate:var(--cc-shake,6px) 0}60%{translate:calc(var(--cc-shake,6px) * -.66) 0}80%{translate:calc(var(--cc-shake,6px) * .33) 0}}
+.at-shakex{animation:at-shakex var(--cc-morph,600ms) ease-in-out 1}
+@media (prefers-reduced-motion:reduce){.at-shakex{animation:none}}
+/* Answer shown = Right with a dashed edge (DL-verdict) */
+.at-tile.show{background:var(--at-gb);border-style:dashed;animation:at-reveal var(--cc-morph) ease-out both}
+.at-tile.show .at-let{background:var(--at-g);color:var(--at-on-base);border-color:transparent}
+.at-mtile.show{border-color:var(--at-g);background:var(--at-gb);border-style:dashed}
+/* Match pairs in two rows (v6, 1 Dec 2026; G4 W603, ledger G38): picture tiles of a 1 : 1 match, the pieces in one row on top and the wholes in
+   one row below, each tile as big as the width allows; the lines run down between the rows (the svg stretches to the row, its strokes do not) */
+.at-match-rows{width:680px}
+.at-match-rows .at-mgrid{display:block}
+.at-match-rows .at-mcol{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center}
+.at-match-rows .at-mhead{display:block;margin:0;font-size:16px;line-height:1.2;letter-spacing:.04em}   /* 16 px at least (the size check, W603, 1 Dec 2026) */
+.at-mrow{display:grid;align-items:stretch}
+.at-mcell{padding:0 5px;min-width:0;display:flex}
+.at-match-rows .at-mtile{height:auto;width:100%;padding:6px 8px;justify-content:center}
+.at-match-rows .at-mtile .at-mpic{gap:2px}
+.at-match-rows .at-mtile .at-mpic .at-mt{line-height:1.3;padding-bottom:0}
+.at-match-rows .at-mfig{width:100%;margin:0 auto;display:flex;justify-content:center;align-items:flex-end}
+.at-match-rows .at-mfig svg{max-width:none;height:auto}
+.at-match-rows .at-msvg{width:calc(100% - 72px);height:34px;margin:0 0 0 72px}
+@keyframes at-reveal{from{opacity:.3}to{opacity:1}}
+/* the cross on every wrong card, tile, bar and row */
+.at-mtile.bad{position:relative}
+.at-mtile.bad::after,.at-field.bad::before{content:'\2715';position:absolute;top:50%;translate:0 -50%;width:20px;height:20px;border-radius:50%;background:var(--at-r);color:var(--at-on-base);font-size:11px;font-weight:800;display:grid;place-items:center}
+.at-mtile.bad::after{right:8px}
+/* a tile dragged to its partner (B122): the finger's drag along the line between them is the match's, the other way still scrolls */
+.at-match .at-mtile{touch-action:pan-y}
+.at-match-rows .at-mtile{touch-action:pan-x}
+/* one wrong link, one cross: on the piece the child picked up, not on the tile it was joined to too (B184, 10 Dec 2026) */
+.at-mgrid > .at-mcol:last-child .at-mtile.bad::after{content:none}
+.at-field{position:relative}
+.at-field.bad::before{left:10px;top:26px;z-index:2}
+.at-xbadge{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--at-r);color:var(--at-on-base);font-size:11px;font-weight:800;line-height:1}
+.at-ixrow.bad{border-color:var(--at-r)}
+/* Select all: the letter sits in its rounded square (a picture tile; the option box draws its own) */
+.at-tile.multi .at-let{border-radius:6px}
+/* short answers in two columns (DL-option-box) */
+.at-opts.short{display:grid;grid-template-columns:repeat(2,minmax(160px,200px));gap:12px;justify-content:center}
+.at-opts.short .at-opt{width:auto}
+/* picture options: 4:3 boxes in a 2 x 2 grid, 24px apart, letter top left, maximize bottom right (DL-option-box) */
+.at-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;position:relative}
+.at-tile{width:var(--tw,200px);aspect-ratio:4/3;padding:22px 28px}
+.at-tile .at-let{top:8px;left:8px;width:22px;height:22px}
+.at-max{position:absolute;right:8px;bottom:8px;width:22px;height:22px;display:grid;place-items:center;color:var(--at-muted);cursor:zoom-in;z-index:2}
+.at-max::before{content:'';position:absolute;inset:-5px}
+.at-max:hover{color:var(--at-ink)}
+.at-tilebig{position:absolute;inset:0;width:auto;aspect-ratio:auto;z-index:5;transition:transform var(--cc-enter) cubic-bezier(.2,.8,.3,1);cursor:default;box-shadow:0 0 0 8px var(--at-surface)}
+.at-tilebig .at-max{cursor:zoom-out}
+/* P2: the picture layouts step down by the tile wrap's own width (the option box, below) */
+
+/* 20 Nov: the 4:3 box holds */
+.at-tile{overflow:hidden}   /* P2: the box is held 4:3 by aspect-ratio alone (see the option box, below) */
+
+/* 20 Nov P1: focus, typed shown, match shown */
+.at :focus-visible{outline:3px solid var(--at-v-base);outline-offset:3px;border-radius:8px}
+.at .at-tp-z:focus-visible .at-tp-base{stroke:var(--at-v-base);stroke-width:3.5;stroke-dasharray:none}
+.at .at-ixhit:focus-visible{stroke:var(--at-v-fill2);stroke-opacity:.7}
+.at-field.show{border-color:var(--at-g);background:var(--at-gb);border-style:dashed;animation:at-reveal var(--cc-morph) ease-out both}
+.at-fl-bx.show .at-fl-box{border-color:var(--at-g);background:var(--at-gb);border-style:dashed}
+.at-mtile.show{animation:at-reveal var(--cc-morph) ease-out both}
+
+/* 20 Nov P2: the option box (DL-option-box) */
+/* text: one column, 358 x 48 at least, 6px apart; short answers (8 characters or fewer) two columns, 160px at least, 12px apart;
+   a box never shrinks below its minimum (the box's own 48 px, Content Canvas), the layout steps down to one column instead */
+.at-opts.short .at-opt{min-width:160px}
+@container (max-width:343px){.at-opts.short{grid-template-columns:minmax(160px,358px)}}
+/* pictures: the box is the text option's box, 4:3 (200 x 150, never under 160 x 120), 24px apart. The layout follows the count:
+   2 in a row; 3 in a row, or 2 + 1 when 528px does not fit; 4 two by two; 5 as 3 + 2; a short last row is centred. */
+.at-tilewrap{container:attiles / inline-size;width:100%}
+.at-tiles{--tw:200px;width:fit-content;max-width:100%;margin:0 auto;align-content:flex-start}
+.at-tiles .at-tile{flex:none;height:auto}
+/* the letter top left and maximize bottom right, both 22px, 8px in from the box's outer corner (6px inside its 2px edge) */
+.at-tile .at-let{top:6px;left:6px}
+.at-tile .at-max{right:6px;bottom:6px}
+.at-figbox .at-max{right:8px;bottom:8px}
+.at-tiles.n4{max-width:min(100%,calc(var(--tw) * 2 + 24px))}
+.at-tiles.n3,.at-tiles.n5{max-width:min(100%,calc(var(--tw) * 3 + 48px))}
+@container attiles (max-width:647px){.at-tiles{--tw:160px}}
+/* the picture sits centred in the box at one scale across the boxes (every option draws on the same 0 to 100 grid) */
+.at-tile>svg,.at-tile>.at-tileimg{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;display:block;overflow:visible}
+.at .at-max svg{width:18px;height:18px;overflow:visible}
+/* maximize: the grown copy covers the area from its own corner; the question's picture grows over the question's stage */
+.at-stage{position:relative}
+.at-tilebig.at-figbox{z-index:6;aspect-ratio:auto;max-width:none;background:var(--at-surface);border-radius:20px;box-shadow:inset 0 0 0 1px var(--at-line),0 0 0 8px var(--at-surface);transition:transform var(--cc-enter) cubic-bezier(.2,.8,.3,1)}
+.at-tilebig .at-max{cursor:zoom-out}
+/* the variables a b c p q x y z on Number answer's symbols tab (only when the answer needs one) */
+.at-key.var{font-style:italic;background:var(--at-v-fill);color:var(--at-v-text)}
+
+/* P5 */
+
+/* 20 Nov final: a wrong picture option’s cross */
+.at-tile.bad .at-mark{color:var(--at-on-base);background:var(--at-r);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px;top:8px;right:8px}
+
+/* the practice board (Content Canvas, migration Phase 3): a picture or a set of options sits on a .cc-board in the practice context, so CC paints
+   what is tapped on it; the board is only a box here, the one the kit's layout gives (CC's own board is the 924 x 519.75 stage, scaled) */
+.at-board.cc-board{position:relative;left:auto;top:auto;width:auto;height:auto;padding:0;display:block;gap:0;justify-content:normal;transform:none;isolation:auto}
+.at-board.at-board-c.cc-board{display:contents}
+.at-board .at-tiles{margin:0 auto}

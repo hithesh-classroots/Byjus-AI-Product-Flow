@@ -1,0 +1,324 @@
+/* The Review Room on widgets (Admin, 28 Nov 2026), an experiment: the live G4 questions converted to widget calls, each read
+   as a storyboard beside its picture. Its look is the Review Room's (practice-bank-review.css), the rules copied here under
+   wx- so nothing on today's pages changes. */
+.wx-page{padding:14px 18px 28px;max-width:1600px;box-sizing:border-box;min-width:0}
+.wx-page *{box-sizing:border-box}
+.wx-load{color:var(--muted);font-size:13px}
+.wx-note{margin:0 0 10px;padding:8px 12px;border:1px solid #d9a441;border-radius:9px;color:var(--ink-2);font-size:12.5px;line-height:1.45;background:color-mix(in srgb,#d9a441 9%,transparent)}
+.wx-note b{color:#d9a441}
+
+/* the filter strip */
+.wx-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.wx-tgl{all:unset;cursor:pointer;flex:0 0 auto;font-size:15px;line-height:1;padding:6px 9px;border:1px solid var(--border);border-radius:7px;color:var(--ink-2);background:var(--surface-2)}
+.wx-tgl[aria-expanded=true]{border-color:var(--accent);color:var(--ink)}
+.wx-sel{font:inherit;font-size:12.5px;background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:7px;padding:5px 8px;flex:0 1 auto;min-width:0;max-width:200px}
+.wx-find{font:inherit;font-size:12.5px;flex:1 1 160px;min-width:120px;background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:7px;padding:6px 9px}
+.wx-filt{display:contents}
+.wx-chk{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-2);white-space:nowrap;cursor:pointer}
+.wx-chk input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.wx-sel:disabled{opacity:.55}
+.wx-find:focus-visible,.wx-sel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wx-sum{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.wx-sum b{color:var(--ink)}
+.wx-meter{width:56px;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;display:inline-block}
+.wx-meter i{display:block;height:100%;background:var(--accent)}
+
+/* the two columns: the list, the question */
+.wx{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px;align-items:start}
+.wx.wx-shut{grid-template-columns:minmax(0,1fr)}
+.wx.wx-shut .wx-tree{display:none}
+.wx-tree,.wx-main{min-width:0;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.wx-tree{padding:6px;max-height:calc(100vh - 170px);overflow:auto;position:sticky;top:8px}
+.wx-tree details summary{list-style:none;cursor:pointer;display:flex;gap:6px;align-items:baseline;padding:4px 6px;border-radius:7px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.wx-tree details summary::-webkit-details-marker{display:none}
+.wx-tree details summary::before{content:'▸';color:var(--faint);font-size:11px;flex:0 0 auto}
+.wx-tree details[open]>summary::before{content:'▾'}
+.wx-tree summary:hover{background:var(--surface-2)}
+.wx-tree summary b{color:var(--ink)}
+.wx-tree .ct{margin-left:auto;font-size:10.5px;color:var(--faint);white-space:nowrap}
+.wx-cp{all:unset;display:flex;gap:6px;box-sizing:border-box;width:calc(100% - 12px);margin-left:12px;cursor:pointer;padding:3px 6px;border-radius:7px;font-size:12px;line-height:1.35;color:var(--muted)}
+.wx-cp:hover{background:var(--surface-2)}
+.wx-cp[aria-current=true]{background:var(--surface-2);outline:1px solid var(--accent)}
+.wx-cp b{color:var(--ink-2);font-weight:600}
+.wx-empty{padding:16px;color:var(--muted);font-size:13px}
+
+/* the squares row, with the question's details */
+.wx-strip{display:flex;gap:6px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--border);min-width:0}
+.wx-sq{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;min-width:0;padding:2px 0;flex:0 1 auto;max-width:45%}
+.wx-sq button{all:unset;cursor:pointer;flex:0 0 24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #d9a441;border-radius:5px;font-size:11px;color:#d9a441}
+.wx-sq button.yes{border-color:var(--rr-pass,#3fb27f);color:var(--rr-pass,#3fb27f)}
+.wx-sq button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.wx-arw{all:unset;cursor:pointer;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;padding:3px 9px;color:var(--ink)}
+.wx-arw:disabled{opacity:.4;cursor:default}
+.wx-qh{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0;overflow:hidden;padding-left:8px;margin-left:4px;border-left:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.wx-qh>*{white-space:nowrap;flex:0 0 auto}
+.wx-qh b{color:var(--ink);font-size:13.5px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wx-tag{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--border);color:var(--ink-2)}
+.wx-tag.no{border-color:#d9a441;color:#d9a441}
+.wx-tag.yes{border-color:var(--rr-pass,#3fb27f);color:var(--rr-pass,#3fb27f)}
+.wx-was{font-size:11px;color:var(--ink-3,var(--ink-2));opacity:.75}
+.wx-of{margin-left:auto;font-size:12px;color:var(--muted)}
+.wx-tool{all:unset;cursor:pointer;flex:0 0 auto;font-size:13px;line-height:1;padding:4px 8px;border:1px solid var(--border);border-radius:7px;color:var(--ink-2)}
+.wx-tool[aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+
+
+
+.wx-err{color:#c0392b;font-size:13px;padding:10px;white-space:pre-wrap}
+
+/* the three forms (28 Nov 2026): today's Review Room stage (practice-bank-review.css .rr2-stage, .rr2-forms, .rr2-fsb), copied under wx- */
+.wx-views{display:inline-flex;gap:4px;margin-left:6px}
+.wx-fnote{margin:8px 14px 0;font-size:12px;color:#d9a441;line-height:1.4}
+.wx-fnote b{font-weight:600}
+.wx-stage2{display:flex;flex-direction:column;min-height:560px;border-top:1px solid var(--border);margin-top:8px}
+.wx-forms{display:flex;gap:4px;padding:8px 14px;border-bottom:1px solid var(--border);align-items:center;flex:0 0 auto}
+.wx-forms [role=tab]{all:unset;cursor:pointer;font-size:13px;padding:5px 12px;border-radius:7px;color:var(--muted);border:1px solid transparent}
+.wx-forms [role=tab][aria-selected=true]{color:var(--ink);font-weight:600;background:var(--surface-2);border-color:var(--accent)}
+.wx-fsb{all:unset;cursor:pointer;align-self:center;font-size:14px;line-height:1.2;padding:4px 8px;border:1px solid var(--border);border-radius:7px;color:var(--ink-2);margin-left:6px}
+.wx-fsb:hover{border-color:var(--accent);color:var(--ink)}
+.wx-fsb[hidden]{display:none}
+.wx-forms .wx-snd{margin-left:auto}
+.wx-snd[aria-pressed="false"]{opacity:.75}
+.wx-fsb .off,.wx-fsnav{display:none!important}
+.wx-play{flex:1;min-height:0;overflow:auto;padding:12px 14px;background:var(--surface-2)}
+.wx-play .q2[data-qno]::before{content:"Question: " attr(data-qno)}
+.wx-stage2:fullscreen,.wx-stage2.wx-fs{background:var(--surface-2);height:auto!important}
+.wx-stage2.wx-fs{position:fixed;inset:0;z-index:1000;margin:0}
+.wx-stage2:fullscreen .wx-fsb .on,.wx-stage2.wx-fs .wx-fsb .on{display:none}
+.wx-stage2:fullscreen .wx-fsb .off,.wx-stage2.wx-fs .wx-fsb .off{display:inline!important}
+.wx-stage2:fullscreen .wx-fsnav,.wx-stage2.wx-fs .wx-fsnav{display:flex!important;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-left:10px}
+.wx-stage2:fullscreen .wx-fsnav b,.wx-stage2.wx-fs .wx-fsnav b{color:var(--ink)}
+.wx-fsnav button{all:unset;cursor:pointer;border:1px solid var(--border);border-radius:6px;padding:3px 9px;color:var(--ink);font-size:13px}
+.wx-stage2:fullscreen .wx-forms,.wx-stage2.wx-fs .wx-forms{background:var(--surface)}
+
+@media (max-width:900px){.wx{grid-template-columns:minmax(0,1fr)}.wx-tree{position:static;max-height:30vh}}
+@media (max-width:640px){
+  .wx-page{padding:10px 12px 24px}
+  .wx-strip{flex-wrap:wrap}
+  .wx-sq{max-width:100%;flex:1 1 100%}
+  .wx-qh{flex:1 1 100%;flex-wrap:wrap;border-left:0;margin-left:0;padding-left:0;overflow:visible}
+  .wx-qh>*{white-space:normal}
+  .wx-sel{max-width:none;flex:1 1 40%}
+  .wx-sum{white-space:normal;flex-wrap:wrap}   /* the room fits a phone: the summary wraps, never widening the page */
+  .wx-chk{flex:1 1 100%}
+}
+/* the question's name never gives way to its tags (28 Nov 2026: "G4 …" beside ten squares); the widget's tag shortens instead */
+.wx-qh b{flex:0 0 auto;overflow:visible}
+.wx-qh .wx-wtag{flex:0 1 auto;min-width:40px;overflow:hidden;text-overflow:ellipsis}
+.wx-strip .wx-sq{max-width:32%}
+.wx-qh .wx-views{flex:0 0 auto;margin-left:auto}
+.wx-qh .wx-of{margin-left:6px}
+
+/* counters: passed · in the room / needed (BANK.5), 28 Nov 2026 */
+.wx-tree .ct i{font-style:normal;opacity:.7}
+.wx-tree .ct.full{color:#3fae6a}
+.wx-tree .ct.short{color:#d9a441}
+
+/* corrections (Admin, 28 Nov 2026): one box per question and the corrections already sent on it, newest first; no verdicts */
+.wx-qh .wx-corb{margin-left:6px}
+.wx-cor{padding:12px 14px 16px;border-top:1px solid var(--border);scroll-margin-top:12px}
+.wx-cor h3{font-size:13px;margin:0 0 4px;color:var(--ink);font-weight:600}
+.wx-cor h4{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px;font-weight:600}
+.wx-cor-help{margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.wx-cor textarea{display:block;width:100%;min-height:76px;resize:vertical;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.wx-cor textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wx-cor textarea:disabled{opacity:.6}
+.wx-cor-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.wx-cor-left{font-size:11.5px;color:var(--faint)}
+.wx-cor-msg{flex:1 1 160px;font-size:12.5px;color:var(--muted);min-width:0}
+.wx-cor-msg.ok{color:var(--ink-2)}
+.wx-cor-msg.bad{color:#c0392b}
+.wx-cor-send{all:unset;cursor:pointer;margin-left:auto;font-size:13px;font-weight:600;padding:8px 18px;min-height:28px;border-radius:8px;background:var(--accent);color:#fff;text-align:center}
+.wx-cor-send:disabled{opacity:.45;cursor:default}
+.wx-cor-send:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wx-cor-none{margin:0;font-size:12.5px;color:var(--muted)}
+/* Approve, a chapter in one place: what it replaces, then the button (pressed twice) */
+.wx-apr{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--border)}
+.wx-apr-what,.wx-apr-msg,.wx-apr-done{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.wx-apr-msg.bad{color:#c0392b}
+.wx-apr-done{font-weight:600}
+.wx-cor-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wx-cor-list li{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+.wx-cor-m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--faint);margin-bottom:3px}
+.wx-cor-m b{color:var(--ink-2);font-weight:600}
+.wx-cor-m .old{color:#d9a441}
+.wx-cor-list p{margin:0;font-size:13px;color:var(--ink);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:640px){.wx-cor{padding:10px 12px 14px}.wx-cor-send{flex:1 1 100%;margin-left:0}}
+
+/* the canvas Playground (wx/canvas.js; Admin, 28 Nov 2026): the picture and one button per move; nothing marked */
+.wxc{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:10px;font-size:16px;color:var(--ink,#1b1f24)}
+.wxc-stem{margin:0;font-size:18px;line-height:1.45}
+.wxc-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}
+.wxc-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,#7c5cff 22%,transparent);font-weight:700;font-size:14px}
+.wxc-free{opacity:.75;font-size:14px}
+.wxc-goal{font-weight:700;font-size:18px}
+.wxc-do{font-size:16px;opacity:.9}
+.wxc-body{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.wxc-pic{flex:1 1 460px;min-width:300px;max-width:640px;background:var(--surface,#fff);border-radius:14px;padding:6px}
+.wxc-pic .vm-board{padding:4px}
+.wxc-pic svg{display:block;width:100%;height:auto;max-height:min(60vh,520px)}   /* the whole picture, its result line too, in view */
+.wxc-pic .vm-bar,.wxc-pic .vm-steps,.wxc-pic .vm-opts,.wxc-pic .vm-now,.wxc-pic .vm-chips,.wxc-pic .vm-hint{display:none!important}
+.wxc-pic text[data-verdict]{visibility:visible!important}   /* the drawing's own result line is the picture's feedback here (today's player hides it under .vm-plain) */
+.wxc-side{flex:0 1 300px;display:flex;flex-direction:column;gap:10px}
+.wxc-moves{display:flex;flex-direction:column;gap:8px}
+.wxc-move,.wxc-ctl,.wxc-ready{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line,#c9ced6);background:var(--surface,#fff);color:inherit;font:600 16px/1.2 inherit;cursor:pointer;text-align:left}
+.wxc-move[aria-pressed=true]{border-color:#7c5cff;box-shadow:0 0 0 2px color-mix(in srgb,#7c5cff 40%,transparent)}
+.wxc-move:disabled,.wxc-ctl:disabled{opacity:.45;cursor:default}
+.wxc-ask{min-height:22px;font-size:16px}
+.wxc-row{display:flex;gap:8px}
+.wxc-actions{display:flex;justify-content:flex-end}
+.wxc-ready{background:#7c5cff;border-color:#7c5cff;color:#fff}
+/* a part laid on its mirror image looks still while it moves: lift it (a shadow) until it lands */
+.wxc-moving .wxc-pic [data-flap]{filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+/* Step by step's step 1: the quiet way to the Play tab (Admin, 29 Nov 2026) */
+.wx-toplay{margin:12px 0 0;font-size:13px;color:var(--muted,#6b7280)}
+.wx-toplay button{all:unset;cursor:pointer;color:var(--accent,#7c5cff);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.wx-toplay button:focus-visible{outline:2px solid var(--accent,#7c5cff);outline-offset:2px;border-radius:3px}
+/* the Hint (HINT.11): its one line and the way back to the question, over the move Hint's picture */
+.wx-hint{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.wx-hintline{margin:0;font-size:16px;font-weight:500;line-height:1.45;flex:1 1 320px;min-width:0}
+.wx-back{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent,#7c5cff);background:var(--accent,#7c5cff);color:#fff;cursor:pointer}
+.wx-back:focus-visible{outline:2px solid var(--accent,#7c5cff);outline-offset:2px}
+
+/* inside the Practice questions page's Review Room tab (the widget cutover, 30 Nov 2026), beside the left rail: the question's
+   details wrap onto a second line rather than hide the view buttons */
+.pb-view .wx-qh{flex-wrap:wrap;row-gap:4px;overflow:visible}
+.pb-view .wx-strip{align-items:flex-start}
+/* in full screen the form tabs stay above the player, so another form can be opened without leaving full screen (Admin, 3 Dec 2026, G4 Q771; not yet proven in a real browser's full screen) */
+.wx-stage2:fullscreen .wx-forms,.wx-stage2.wx-fs .wx-forms{position:relative;z-index:30}
+.wx-stage2:fullscreen .wx-play,.wx-stage2.wx-fs .wx-play{position:relative;z-index:1}
+
+/* The question (Admin, 4 Dec 2026): a debugging view laid out by form; each part with what it is now, what sets it (its owner) and
+   its name to say to Claude Code. No buttons that change anything. */
+.wx-qv{--qv-v:var(--purple);--qv-v-bg:var(--purple-soft);--qv-o:var(--warn);--qv-o-bg:var(--warn-soft);--qv-t:var(--ok);--qv-t-bg:var(--ok-soft);--qv-q:var(--accent-ink);--qv-q-bg:var(--accent-soft);--qv-right:var(--ok);--qv-bad:var(--danger);--qv-lit:var(--warn-soft);
+  padding:14px 14px 8px;font-size:13px;line-height:1.5;color:var(--ink)}
+.wx-qv .qv-book{margin:0 0 14px;padding:10px 14px;border-radius:4px;background:var(--cc-sample-paper);color:var(--cc-ink);border-left:4px solid var(--cc-sample-paper-edge);font-family:Georgia,'Times New Roman',serif}
+.wx-qv .qv-book blockquote{margin:0;font-size:15px;line-height:1.5}
+.wx-qv .qv-book figcaption{margin-top:4px;font-size:12px;color:var(--cc-muted)}
+.wx-qv .qv-intro{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.wx-qv .qv-legend{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px}
+.wx-qv .qv-muted{color:var(--muted)}
+.wx-qv .qv-small{font-size:12.5px;margin:8px 0 4px}
+.wx-qv .qv-frm{border:1px solid var(--border);border-radius:12px;margin:0 0 14px;overflow:hidden;background:var(--surface)}
+.wx-qv .qv-fh{cursor:pointer;list-style:none;display:block;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.wx-qv .qv-fh::-webkit-details-marker{display:none}
+.wx-qv .qv-fh:before{content:'▸';color:var(--muted);margin-right:8px}
+.wx-qv details[open]>.qv-fh:before{content:'▾'}
+.wx-qv .qv-fh b{font-size:15px}
+.wx-qv .qv-fh small{display:inline;margin-left:8px;color:var(--muted);font-size:12px}
+.wx-qv .qv-fn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:12px;font-weight:700;margin-right:8px}
+.wx-qv .qv-fb{padding:10px 14px}
+.wx-qv .qv-pt{display:grid;grid-template-columns:150px minmax(0,1fr) 170px 190px;gap:10px;align-items:start;padding:7px 0;border-top:1px solid var(--border)}
+.wx-qv .qv-fb>.qv-pt:first-child,.wx-qv .qv-stp>.qv-pt:nth-child(2){border-top:0}
+.wx-qv .qv-pn{color:var(--muted);font-size:12px;padding-top:2px}
+.wx-qv .qv-pv{min-width:0;overflow-wrap:anywhere}
+.wx-qv .qv-pv details summary{cursor:pointer;color:var(--accent);font-size:12px}
+.wx-qv .qv-pv details p{margin:4px 0}
+.wx-qv .qv-pm{grid-column:2/-1;font-size:12px}
+.wx-qv .qv-qtext{font-size:15px;color:var(--ink)}
+.wx-qv .qv-own{display:inline-block;max-width:100%;border-radius:999px;padding:2px 9px;font-size:11.5px;line-height:1.35;border:1px solid}
+.wx-qv .o-q{color:var(--qv-q);border-color:color-mix(in srgb,var(--qv-q) 35%,transparent);background:var(--qv-q-bg)}
+.wx-qv .o-act{color:var(--qv-v);border-color:color-mix(in srgb,var(--qv-v) 35%,transparent);background:var(--qv-v-bg)}
+.wx-qv .o-kit{color:var(--qv-o);border-color:color-mix(in srgb,var(--qv-o) 35%,transparent);background:var(--qv-o-bg)}
+.wx-qv .o-w{color:var(--qv-t);border-color:color-mix(in srgb,var(--qv-t) 35%,transparent);background:var(--qv-t-bg)}
+.wx-qv .qv-ref{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--muted);user-select:all;word-break:break-word;cursor:text}
+.wx-qv .qv-lay{display:flex;gap:10px;align-items:center;font-size:12.5px;max-width:460px}
+.wx-qv .qv-lay small{display:block;color:var(--muted);font-size:11.5px}
+.wx-qv .qv-wire{position:relative;display:block;width:120px;height:60px;flex:none;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.wx-qv .qv-wire.sm{width:92px;height:46px}
+.wx-qv .qv-wire i{position:absolute;box-sizing:border-box;border:1px solid;border-radius:3px;display:grid;place-items:center;font-style:normal;font-size:6.5px;line-height:1;color:var(--ink-2);overflow:hidden;white-space:nowrap}
+.wx-qv .qv-wire.sm i{font-size:5.5px}
+.wx-qv .qv-wire .wq{background:var(--surface-2);border-color:var(--muted)}
+.wx-qv .qv-wire .wp{background:var(--qv-t-bg);border-color:var(--qv-t)}
+.wx-qv .qv-wire .wa{background:var(--qv-o-bg);border-color:var(--qv-o)}
+.wx-qv .qv-wire .wa2{border-color:var(--qv-o);border-style:dashed}
+.wx-qv .qv-wire .wn{background:var(--qv-v-bg);border-color:var(--qv-v)}
+.wx-qv .qv-atc{display:inline-block}
+.wx-qv .atc{display:inline-block;background:var(--qv-o-bg);color:var(--qv-o);border-radius:6px;padding:1px 7px;font-size:12px}
+.wx-qv .qv-right{color:var(--qv-right);font-weight:650}
+.wx-qv .qv-lit{background:var(--qv-lit);border-radius:3px;padding:0 2px}
+.wx-qv .qv-gp{font-size:11.5px;color:var(--qv-o)}
+.wx-qv .qv-sv{margin-top:4px}
+.wx-qv .qv-svc{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.wx-qv .qv-svp{display:inline-block;margin:1px 6px 1px 0}
+.wx-qv .qv-svp code{font-size:11px;word-break:break-all}
+.wx-qv .qv-svp.gap{background:var(--qv-lit);border-radius:4px;padding:0 4px}
+.wx-qv .qv-mb{color:var(--qv-v)}
+.wx-qv .qv-ma{color:var(--qv-t)}
+.wx-qv table.qv-wrong{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.wx-qv table.qv-wrong td{border-top:1px solid var(--border);padding:5px 8px;vertical-align:top}
+.wx-qv table.qv-wrong thead td{font-weight:700;color:var(--muted);font-size:11px}
+.wx-qv table.qv-wrong tbody td:first-child{width:150px;font-weight:600;color:var(--qv-bad)}
+.wx-qv ol.qv-cards{margin:0;padding-left:20px;display:grid;gap:6px}
+.wx-qv ol.qv-cards b{font-size:15px}
+.wx-qv .qv-stp{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin:8px 0}
+.wx-qv .qv-sth{display:grid;grid-template-columns:24px 92px minmax(0,1fr) 230px;gap:10px;align-items:center;cursor:pointer;list-style:none;padding:4px 0}
+.wx-qv .qv-sth::-webkit-details-marker{display:none}
+.wx-qv .qv-stp[open]>.qv-sth{border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:8px}
+.wx-qv .qv-sn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border);font-size:11px}
+.wx-qv .qv-sline b{display:block;font-size:13px}
+.wx-qv .qv-sask{display:block;font-size:12.5px;color:var(--ink-2)}
+.wx-qv .qv-shw small{display:block;color:var(--muted);font-size:11.5px}
+.wx-qv .qv-how{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:650}
+.wx-qv .qv-how.h-pic{background:var(--qv-t-bg);color:var(--qv-t)}
+.wx-qv .qv-how.h-step{background:var(--qv-o-bg);color:var(--qv-o)}
+.wx-qv .qv-how.h-none{background:var(--surface-2);color:var(--muted)}
+.wx-qv .qv-fw{display:inline-block;background:var(--qv-v-bg);color:var(--qv-v);border-radius:6px;padding:1px 8px;font-weight:650;font-size:12.5px}
+.wx-qv .qv-phs{margin-top:4px;font-size:12px}
+.wx-qv .qv-phs span[class^=sl],.wx-qv .qv-slot{display:inline-block;border-radius:6px;padding:0 7px;font-size:11px}
+.wx-qv .sl-set{background:var(--qv-v-bg);color:var(--qv-v)}
+.wx-qv .sl-mid{background:var(--qv-t-bg);color:var(--qv-t)}
+.wx-qv .sl-end{background:var(--qv-o-bg);color:var(--qv-o)}
+/* the AI proposed tag, on an act or a move not yet approved */
+.wx-qv .qv-ai{display:inline-block;border-radius:999px;padding:0 6px;font-size:10.5px;border:1px dashed var(--qv-o);color:var(--qv-o);white-space:nowrap}
+@media (max-width:1100px){.wx-qv .qv-pt{grid-template-columns:120px minmax(0,1fr)}.wx-qv .qv-pb,.wx-qv .qv-pt>.qv-ref{grid-column:2}
+  .wx-qv .qv-sth{grid-template-columns:24px minmax(0,1fr)}.wx-qv .qv-sth .qv-wire{display:none}.wx-qv .qv-shw{grid-column:2}}
+@media (max-width:640px){.wx-qv{padding:10px 8px}.wx-qv .qv-pt{grid-template-columns:minmax(0,1fr)}.wx-qv .qv-pb,.wx-qv .qv-pt>.qv-ref,.wx-qv .qv-pm{grid-column:1}}
+
+/* Part 1 and Part 2 (Admin, 11 Dec 2026): the question card, then the call to the player; framed parts that fold, as the Methods page
+   (Building a page: framed, collapsible parts). Colours are the site's tokens only. */
+.wx-qv .qv-tools{display:flex;gap:6px;justify-content:flex-end;margin:0 0 8px}
+.wx-qv .qv-bfig{display:block;max-width:100%;max-height:220px;height:auto;margin:10px 0 2px;border-radius:4px}
+.wx-qv .qv-bfc{font:12px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--cc-muted)}
+.wx-qv .qv-part{margin:12px 0;border:1px solid var(--border);border-top:3px solid var(--qv-pc,var(--accent));border-radius:14px;background:var(--surface)}
+.wx-qv .qv-part.qv-p1{--qv-pc:var(--accent)}.wx-qv .qv-part.qv-p2{--qv-pc:var(--ok)}
+.wx-qv .qv-part>summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;padding:12px 16px;cursor:pointer;list-style:none}
+.wx-qv .qv-part>summary::-webkit-details-marker,.wx-qv .qv-sub>summary::-webkit-details-marker{display:none}
+.wx-qv .qv-part>summary:before,.wx-qv .qv-sub>summary:before{content:'▸';color:var(--muted);font-size:12px;width:12px;display:inline-block}
+.wx-qv .qv-part[open]>summary:before,.wx-qv .qv-sub[open]>summary:before{content:'▾'}
+.wx-qv .qv-pno{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;border:1px solid var(--qv-pc);color:var(--qv-pc);font-size:12.5px;font-weight:700}
+.wx-qv .qv-ptl{font-size:16px;font-weight:700;color:var(--ink)}
+.wx-qv .qv-pch{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.wx-qv .qv-psum{flex-basis:100%;margin-left:48px;font-size:13px;color:var(--muted)}
+.wx-qv .qv-part[open]>summary .qv-psum{display:none}
+.wx-qv .qv-pbody{padding:0 16px 12px}
+.wx-qv .qv-chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;border:1px solid var(--border-strong);color:var(--muted);background:var(--surface-2)}
+.wx-qv .qv-chip.c-ok{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.wx-qv .qv-chip.c-warn{color:var(--warn);background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.wx-qv .qv-chip.c-pur{color:var(--purple);background:var(--purple-soft);border-color:color-mix(in srgb,var(--purple) 45%,transparent)}
+.wx-qv .qv-ans{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:10px;padding:10px 14px;margin:2px 0 10px;font-size:14px}
+.wx-qv .qv-part.qv-p2 .qv-ans{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.wx-qv .qv-arr{color:var(--muted);font-size:17px}
+.wx-qv .qv-ans>div{flex:1 1 220px;min-width:0}.wx-qv .qv-ans>div:first-child{flex-grow:2}
+.wx-qv .qv-big{font-size:18px}.wx-qv .qv-open{color:var(--warn)}
+.wx-qv .qv-lab{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:2px 0}
+.wx-qv .qv-checks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.wx-qv .qv-checks .qv-lab{display:inline;margin-right:4px}
+.wx-qv .qv-sub{border-top:1px solid var(--border);padding:2px 0}
+.wx-qv .qv-sub>summary{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:9px 0;cursor:pointer;list-style:none;font-size:14px;color:var(--ink)}
+.wx-qv .qv-ss{font-size:12.5px;color:var(--muted)}.wx-qv .qv-sub[open]>summary .qv-ss{display:none}
+.wx-qv .qv-sref{margin-left:auto;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--faint);user-select:all}
+.wx-qv .qv-sb{padding:0 0 10px 22px}
+.wx-qv .qv-pbody>.qv-frm{margin:8px 0}
+.wx-qv .qv-tb{width:100%;border-collapse:collapse;font-size:13px}
+.wx-qv .qv-tb th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--border-strong);padding:4px 8px}
+.wx-qv .qv-tb td{border-bottom:1px solid var(--border);padding:5px 8px;vertical-align:top}
+.wx-qv .qv-gv{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:5px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent-ink);font-weight:700;font-size:11px;vertical-align:1px}
+.wx-qv .qv-hid{margin:8px 0 0;border-left:3px solid var(--accent);background:var(--accent-soft);padding:6px 10px;border-radius:0 6px 6px 0}
+.wx-qv .qv-tip{margin:8px 0 0;color:var(--ink-2)}
+.wx-qv .qv-kv{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;margin:0 0 8px}.wx-qv .qv-kv dt{color:var(--muted)}.wx-qv .qv-kv dd{margin:0}
+.wx-qv .qv-warn{color:var(--warn)}
+.wx-qv .qv-ul{margin:4px 0;padding-left:18px}
+.wx-qv .qv-md{white-space:pre-wrap;font:12px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:var(--ink-2);background:var(--surface-2);border-radius:6px;padding:8px 10px;margin:0}
+.wx-qv .qv-src{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:9px;margin:4px 0 0}
+.wx-qv .qv-mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;color:var(--muted)}
+/* a card-only stub's Part 2: one line, nothing to open (Admin, 12 Dec 2026) */
+.wx-qv .qv-part>.qv-pline{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;padding:12px 16px}

@@ -1,0 +1,455 @@
+{
+ "widget": "CBFDW11",
+ "version": "1.0",
+ "state": "ai_proposed",
+ "content_canvas": "ea290a6e",
+ "sources": {
+  "a.act": {
+   "family": "method_design",
+   "field": "spec.acts[].act"
+  },
+  "q.against": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key against",
+   "type": "[6, 9]",
+   "state": "ai_proposed"
+  },
+  "q.pair": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key pair",
+   "type": "{from: [2, 5], to: [4, 10], find: top | bottom | both}",
+   "state": "ai_proposed"
+  },
+  "q.second": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key second",
+   "type": "the same, the second pair",
+   "state": "ai_proposed"
+  }
+ },
+ "fns": {},
+ "shared": [],
+ "serves": [
+  {
+   "method": "CBG05P1C02M03",
+   "act": "A01",
+   "teaches": "The bottom number is known: what multiplies it multiplies the top.",
+   "binding": "staged G5 method design, CBG05P1C02M03 acts[A01].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.pair"
+   ],
+   "opens": "the two fractions as printed, ? for the number to find",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.pair"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "the multiplier found is written on the arrow under the bottoms"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      },
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "times",
+         "judge"
+        ]
+       },
+       "why": "the same multiplier goes over the tops and makes the missing top"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M03",
+   "act": "A02",
+   "teaches": "Are two fractions one amount? Make the second one's bottom number from the first and see which top it gives.",
+   "binding": "staged G5 method design, CBG05P1C02M03 acts[A02].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.pair",
+    "q.against"
+   ],
+   "opens": "the smaller fraction beside the same bottom number as the other, its top ?",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.pair",
+       "q.against"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "the multiplier between the bottoms"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "the same multiplier on the top gives the true name"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the true name is held against the printed one in words"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M03",
+   "act": "A03",
+   "teaches": "Neither bottom number is a multiple of the other: both are taken to the first bottom number they share.",
+   "binding": "staged G5 method design, CBG05P1C02M03 acts[A03].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.pair",
+    "q.second"
+   ],
+   "opens": "both fractions, each beside an empty name",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.pair",
+       "q.second"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": []
+       },
+       "why": "asked of the numbers, so the picture stays"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "both bottoms reach the shared number, each by its own multiplier"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "the first top"
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "act_step": 4,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s4",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "the second top"
+      }
+     ]
+    },
+    {
+     "id": "s5",
+     "act_step": 5,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s5",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the two names are held against each other"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M03",
+   "act": "A04",
+   "teaches": "The top number is known: what multiplies it multiplies the bottom.",
+   "binding": "staged G5 method design, CBG05P1C02M03 acts[A04].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.pair"
+   ],
+   "opens": "the two fractions as printed, ? for the bottom to find",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.pair"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": []
+       },
+       "why": "the two known tops are read off the picture"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "times"
+        ]
+       },
+       "why": "the multiplier between the tops"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "times",
+       "is": "times"
+      },
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "times",
+         "judge"
+        ]
+       },
+       "why": "the same multiplier makes the missing bottom"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

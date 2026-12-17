@@ -1,0 +1,74 @@
+{
+  "version": "1.0",
+  "updated": "2026-11-18",
+  "_describe": "describe: each layout's name and the conditions of the `choose` list that pick it, word for word (The design kit (4), See it done layouts). Design adds what it is for and how its cards sit.",
+  "about": "See it done's frame and its five layouts (The design kit (4), 'See it done layouts'; 5f). The player (site/practice-bank-player2.js, seeCards) reads every box and type size from this file, and qsandbox/form_gen/see_layout.py picks a question's layout with the same `choose` list, so the two never disagree. Boxes are [x, y, width, height] in px of the frame: `card` in frame px; `question`, `body` and the controls in card px; every layout box in body px. A box never moves or changes size within its state; text shrinks to fit its box between the two sizes given. The picture box (`pic`) is filled by the question's widget, which lays itself out to it; how fast a move plays is a named style, not this file's. Owner: Design (WORK.6).",
+  "frame": {
+    "width": 1920,
+    "height": 1080,
+    "card": [48, 28, 1824, 1024],
+    "question": [48, 16, 1728, 226],
+    "body": [132, 258, 1560, 680],
+    "nav": { "size": 96, "inset": 18, "centre_y": 598 },
+    "dots_row": { "bottom": 20, "replay": 56 },
+    "narrow_below": 640
+  },
+  "type": {
+    "question": [50, 30],
+    "caption": [48, 28],
+    "fact_value": [88, 40],
+    "fact_value_two_columns": [68, 36],
+    "fact_words": [38, 18],
+    "fact_words_two_columns": [32, 18],
+    "built_value": [96, 48],
+    "counter": [30, 30]
+  },
+  "board": { "gap": 16, "row_max": 140, "two_columns_over": 3 },
+  "timing": {
+    "read_ms": [900, 300, 2600],
+    "fly_ms": 1400,
+    "form_settle_ms": 400
+  },
+  "choose": [
+    { "layout": "E", "when": "the picture the cards play on draws every option as its own lettered whole or group (one per option of the part judged): options judged one by one, each on its own picture", "picture_groups": true },
+    { "layout": "A", "when": "every answer part is made on the picture", "all_parts_in": ["tap_model", "tap_picture", "slide_model"] },
+    { "layout": "D", "when": "two or more answer parts", "parts_min": 2 },
+    { "layout": "D", "when": "a sort or an order", "any_part_in": ["sort", "order"] },
+    { "layout": "B", "when": "number boxes", "any_part_in": ["numpad", "fraction_pad", "keypad", "several", "numeric"] },
+    { "layout": "B", "when": "options that are pictures", "picture_options": true },
+    { "layout": "B", "when": "tiles that are all numbers or fractions", "tiles_numbers": true },
+    { "layout": "B", "when": "options of at most 15 characters each (numbers, fractions, a word or two); tiles of words build a sentence (C)", "options_max_chars": 15 },
+    { "layout": "C", "when": "otherwise: one sentence picked or built", "otherwise": true }
+  ],
+  "layouts": {
+    "A": {
+      "name": "Answer on the picture", "describe": {"what": "Answer on the picture", "picked_when": ["every answer part is made on the picture"]},
+      "boxes": { "pic": [0, 0, 1000, 680], "board": [1040, 0, 520, 480], "cap": [1040, 500, 520, 180] },
+      "form": null
+    },
+    "B": {
+      "name": "Short answer", "describe": {"what": "Short answer", "picked_when": ["number boxes", "options that are pictures", "tiles that are all numbers or fractions", "options of at most 15 characters each (numbers, fractions, a word or two); tiles of words build a sentence (C)"]},
+      "boxes": { "pic": [0, 0, 920, 480], "board": [960, 0, 600, 360], "cap": [960, 376, 600, 104] },
+      "form": { "question": [200, 0, 1160, 680], "play": [0, 510, 1560, 170], "find": [0, 510, 1560, 170] }
+    },
+    "C": {
+      "name": "One sentence, picked or built", "describe": {"what": "One sentence, picked or built", "picked_when": ["otherwise: one sentence picked or built"]},
+      "boxes": { "pic": [0, 0, 780, 680], "board": [820, 0, 740, 500], "cap": [820, 516, 740, 164] },
+      "find": { "board": [820, 0, 740, 170], "cap": [820, 182, 740, 104] },
+      "form": { "question": [200, 0, 1160, 680], "play": null, "find": [820, 300, 740, 380] }
+    },
+    "D": {
+      "name": "Answer in parts", "describe": {"what": "Answer in parts", "picked_when": ["two or more answer parts", "a sort or an order"]},
+      "boxes": { "pic": [0, 0, 780, 680], "board": [820, 0, 740, 500], "cap": [820, 516, 740, 164] },
+      "find": { "board": null, "cap": [820, 536, 740, 144] },
+      "form": { "question": [200, 0, 1160, 680], "play": null, "find": [820, 0, 740, 520] }
+    },
+    "E": {
+      "name": "Option by option", "describe": {"what": "Option by option", "picked_when": ["the picture the cards play on draws every option as its own lettered whole or group (one per option of the part judged): options judged one by one, each on its own picture"]},
+      "boxes": { "pic": [0, 0, 780, 680], "board": [820, 0, 740, 500], "cap": [820, 516, 740, 164] },
+      "find": { "board": [820, 0, 740, 170], "cap": [820, 182, 740, 104] },
+      "form": { "question": [200, 0, 1160, 680], "play": null, "find": [820, 300, 740, 380] }
+    }
+  },
+  "question_card": "Where the question card draws a picture of its own, the form takes its layout's `find` box on the question card too (B: its strip), so nothing covers the picture."
+}

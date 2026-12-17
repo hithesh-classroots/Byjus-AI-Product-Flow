@@ -1,0 +1,2879 @@
+{
+ "widget": "CBFDW10",
+ "version": "2.0",
+ "content_canvas": "271db1a",
+ "sources": {
+  "a.act": {
+   "family": "method_design",
+   "field": "spec.acts[].act"
+  },
+  "a.binding": {
+   "family": "method_design",
+   "field": "spec.acts[].preset (the binding: act → widget, and its approval)",
+   "note": "not recorded yet on M09: its acts carry no preset field (method design v2246, designed by Design, 26 Nov 2026)"
+  },
+  "s.after_right": {
+   "family": "act_step",
+   "field": "after_right"
+  },
+  "s.after_wrong": {
+   "family": "act_step",
+   "field": "after_wrong"
+  },
+  "q.arrangement": {
+   "family": "question",
+   "field": "call.inputs.visual",
+   "note": "key arrangement: the chart, a piece laid along a whole, a whole to fill, a piece tried on wholes (AI proposed, 4 Dec 2026: was `layout` with chart, repeat, fill, match; CBFDW10.js reads `arrangement`)",
+   "type": "enum",
+   "required": true,
+   "state": "ai_proposed"
+  },
+  "q.piece": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key piece",
+   "type": "[1, d]"
+  },
+  "q.copies": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key copies",
+   "type": "integer"
+  },
+  "q.candidate_wholes": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key candidate_wholes; each whole to try, its letter and outline (path data)",
+   "type": "[{label, outline}]"
+  },
+  "q.turned_copies": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key turned_copies; by a whole's letter, how each copy lies on it: {turn (degrees, clockwise), flip (turned over about its upright middle line, before the turn), corner (the whole's corner its box sits in: top-left, top-right, bottom-left, bottom-right), at ([x, y], each 0 to 1: where in the whole's box the copy's box has its top-left, for a copy no corner holds, as strips stacked or squares in a row; wins over corner; AI proposed, 13 Dec 2026)}; given only for a whole the copies make (AI proposed, KIT.128)",
+   "type": "{letter: [{turn, flip, corner, at}]}",
+   "state": "ai_proposed"
+  },
+  "q.piece_shape": {
+   "family": "question",
+   "field": "call.inputs.visual",
+   "note": "key piece_shape; the piece's outline (path data)",
+   "type": "string"
+  },
+  "q.chart_rows": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key chart_rows",
+   "type": "integer[]"
+  },
+  "q.lays": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key lays; pieces [row, first, how many] onto [row, piece], named",
+   "type": "[{pieces, onto, name}]"
+  },
+  "q.marked": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key marked",
+   "type": "[row, first, n]"
+  },
+  "q.shaded": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key shaded",
+   "type": "[{row, from, n}]"
+  },
+  "q.tap_rows": {
+   "family": "question",
+   "field": "call.inputs.taps",
+   "note": "key tap_rows; the row the child taps pieces in",
+   "type": "integer[]"
+  },
+  "q.end_dots": {
+   "family": "question",
+   "field": "call.inputs.taps",
+   "note": "key end_dots; dots along the row, where copies may end",
+   "type": "[{at, label}]"
+  },
+  "q.tray": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key tray; each loose piece's bottom number",
+   "type": "integer[]"
+  },
+  "q.pieces_to_pick": {
+   "family": "question",
+   "field": "call.inputs.maths",
+   "note": "key pieces_to_pick",
+   "type": "integer"
+  },
+  "q.whole_name": {
+   "family": "question",
+   "field": "call.inputs.labels",
+   "note": "key whole_name",
+   "type": "string"
+  },
+  "q.caption": {
+   "family": "question",
+   "field": "call.inputs.labels",
+   "note": "key caption",
+   "type": "string"
+  },
+  "q.copies_laid": {
+   "family": "question",
+   "field": "call.inputs.start",
+   "note": "key copies_laid",
+   "type": "integer"
+  },
+  "q.play": {
+   "family": "question",
+   "field": "call.steps[].play",
+   "note": "each step's moves ({do, on}); `on` names the lay or the whole"
+  },
+  "q.see": {
+   "family": "question",
+   "field": "call.see_it_done"
+  },
+  "q.answer": {
+   "family": "question",
+   "field": "item.answer",
+   "note": "read once: only in `checks`"
+  },
+  "g.band": {
+   "family": "chapter_and_grade",
+   "field": "band"
+  },
+  "dk.see": {
+   "family": "design_kit",
+   "field": "see-layouts.json: card pacing and layout"
+  }
+ },
+ "fns": {
+  "routingNeed": "the need put to Content Canvas's router for the arrangement, in its vocabulary, with only the question's numbers (CBFDW10.js need)",
+  "copiesForWhole": "the piece's bottom number: how many copies of a unit piece make its whole",
+  "triedFaces": "the faces of the cut shape: the piece first, then each whole to try, as the question draws them",
+  "triedNames": "each face's name: the piece's name (piece_name) and its size on the piece (\"Q · 1/3\", else \"1/3\"; AI proposed, KIT.128), each whole's letter",
+  "triedWholes": "the faces that take the tap: every whole to try (1..n), never the piece (0)",
+  "wholeIndex": "the face of the whole a move names (`on`): its place in the question's list of wholes, after the piece",
+  "namedLay": "the lay a move names, as fraction.layOn takes it: {row, from, n, toRow, to, toN} from the question's [row, first, n] onto [row, piece]",
+  "markedPiece": "the piece the child measures against: the one the question shades or marks, else the one the named lay lands on",
+  "fittingRows": "the rows of the chart whose pieces fit the marked piece exactly, counted on the question's bottom numbers (a piece of 1/dt is dr/dt of 1/dr)",
+  "tapRow": "the row the child taps pieces in: the question names it (tap_rows), else the named lay's row",
+  "otherRows": "the rows that take the tap: every row of the chart but the marked piece's own, which stays inert",
+  "tapCells": "the cells that take the tap: the pieces of the row the child taps in (tap_rows), counted row by row",
+  "rowOffset": "how many cells of the chart come before the tapped row (the chart's cells count row by row)",
+  "piecesPerPiece": "how many pieces of the tapped row lie exactly under one piece the marked size",
+  "endDot": "the dot where the copies the question lays end (copies), else where the copies that make the whole end (a piece n/d: d/n copies); its place among the question's dots (AI proposed, KIT.128: G4 Q249)",
+  "laidPiece": "the laid piece itself on a piece laid along a whole: cell 1 (the chart's cells count row by row, the whole is cell 0) (AI proposed, KIT.128)",
+  "underCells": "the cells of the tapped row that lie exactly under the marked piece itself (its place, not only its size), counted on the question's bottom numbers (AI proposed, KIT.128)",
+  "turnedWholes": "the wholes the question lays turned copies on (turned_copies), taken as wholes those copies make (AI proposed, KIT.128)",
+  "turnedLays": "each copy laid on a whole as the question turns it: its middle placed so its box, turned or turned over as Content Canvas turns a laid piece, sits in the corner named, on the faces Content Canvas lays out (AI proposed, KIT.128)",
+  "triedNamed": "the faces of the wholes a step's own moves try the piece on (play: try on <letter>), each once, in order (AI proposed, KIT.128)",
+  "pickedSize": "in a tray of mixed sizes, the row (after the whole) of the size the question picks, and how many of it",
+  "layOnFill": "the pieces of the picked size laid on the whole: fraction.layOn {row, from 0, n, toRow 0, to 0, toN 1, stay yes}"
+ },
+ "exposes": [
+  {
+   "key": "chart_rows",
+   "label": "Denominators: rows of the chart (each row’s bottom number)",
+   "group": "maths",
+   "target": "components.model.values.rows",
+   "default": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "when": {
+    "arrangement": [
+     "the chart"
+    ]
+   },
+   "by_act": true,
+   "renamed": {
+    "state": "ai_proposed",
+    "by": "AI Agent",
+    "on": "2026-12-04",
+    "rule": "KIT.128",
+    "was": "Rows of the chart (each row’s bottom number)",
+    "why": "Admin, 4 Dec 2026: a setting that sets a fraction’s part is named by its maths term first (WIDGET.20)"
+   }
+  },
+  {
+   "key": "lays",
+   "label": "Copies laid on another row (each: pieces [row, first, how many] onto [row, piece], its letter)",
+   "group": "maths",
+   "target": "steps.s2.acts.lay.args",
+   "say": "e.g. [{\"pieces\":[3,0,2],\"onto\":[2,0],\"name\":\"A\"}]",
+   "when": {
+    "arrangement": [
+     "the chart"
+    ]
+   },
+   "by_act": true
+  },
+  {
+   "key": "piece",
+   "label": "Unit fraction 1/n: the piece (n, how many make the whole)",
+   "group": "maths",
+   "target": "need.numbers.denominator",
+   "default": 4,
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole",
+     "a whole to fill"
+    ]
+   },
+   "by_act": true,
+   "renamed": {
+    "state": "ai_proposed",
+    "by": "AI Agent",
+    "on": "2026-12-04",
+    "rule": "KIT.128",
+    "was": "The piece (one of how many in the whole)",
+    "why": "Admin, 4 Dec 2026: a setting that sets a fraction’s part is named by its maths term first (WIDGET.20)"
+   }
+  },
+  {
+   "key": "copies",
+   "label": "Numerator: copies of the piece laid",
+   "group": "maths",
+   "target": "components.model.values.rows",
+   "default": 4,
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole",
+     "a whole to fill"
+    ]
+   },
+   "by_act": true,
+   "renamed": {
+    "state": "ai_proposed",
+    "by": "AI Agent",
+    "on": "2026-12-04",
+    "rule": "KIT.128",
+    "was": "Copies of the piece",
+    "why": "Admin, 4 Dec 2026: a setting that sets a fraction’s part is named by its maths term first (WIDGET.20)"
+   }
+  },
+  {
+   "key": "tray",
+   "label": "Unit fractions: loose pieces to try (each one’s denominator)",
+   "group": "maths",
+   "target": "need.numbers",
+   "when": {
+    "arrangement": [
+     "a whole to fill"
+    ]
+   },
+   "by_act": true,
+   "renamed": {
+    "state": "ai_proposed",
+    "by": "AI Agent",
+    "on": "2026-12-04",
+    "rule": "KIT.128",
+    "was": "Loose pieces to try (each one’s bottom number)",
+    "why": "Admin, 4 Dec 2026: a setting that sets a fraction’s part is named by its maths term first (WIDGET.20)"
+   }
+  },
+  {
+   "key": "pieces_to_pick",
+   "label": "In a tray of mixed sizes: the bottom number of the pieces that make the whole",
+   "group": "maths",
+   "target": "steps.s1.acts.fill.args",
+   "when": {
+    "arrangement": [
+     "a whole to fill"
+    ]
+   },
+   "by_act": true
+  },
+  {
+   "key": "arrangement",
+   "label": "Arrangement: how it is laid out",
+   "group": "look",
+   "target": "need.visual",
+   "default": "the chart"
+  },
+  {
+   "key": "shape",
+   "label": "Shape of the whole",
+   "group": "look",
+   "target": "need.whole",
+   "default": "strip",
+   "when": {
+    "arrangement": [
+     "a whole to fill",
+     "a piece laid along a whole"
+    ]
+   }
+  },
+  {
+   "key": "direction",
+   "label": "Which way the pieces go",
+   "group": "look",
+   "target": "components.model.values.direction",
+   "default": "right",
+   "when": {
+    "arrangement": [
+     "the chart",
+     "a piece laid along a whole"
+    ]
+   }
+  },
+  {
+   "key": "piece_names",
+   "label": "Pieces show their fraction",
+   "group": "words",
+   "target": "components.model.values.labels",
+   "default": "on",
+   "when": {
+    "arrangement": [
+     "the chart"
+    ]
+   }
+  },
+  {
+   "key": "landings",
+   "label": "How copies are counted",
+   "group": "words",
+   "target": "components.model.values.labels",
+   "default": "fraction",
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole"
+    ]
+   }
+  },
+  {
+   "key": "whole_name",
+   "label": "Names of the wholes: the whole’s name",
+   "group": "words",
+   "target": "text.label",
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole"
+    ]
+   },
+   "by_act": true
+  },
+  {
+   "key": "caption",
+   "label": "Words for the piece, beside its row",
+   "group": "words",
+   "target": "components.model.values.rows",
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole"
+    ]
+   },
+   "by_act": true
+  },
+  {
+   "key": "row_names",
+   "label": "The words beside the rows",
+   "group": "words",
+   "target": "components.model.values.rows",
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole"
+    ]
+   }
+  },
+  {
+   "key": "show_count",
+   "label": "The count beside the whole",
+   "group": "words",
+   "target": "components.model.values.count",
+   "default": "on",
+   "when": {
+    "arrangement": [
+     "a whole to fill"
+    ]
+   }
+  },
+  {
+   "key": "whole_outline",
+   "label": "The whole drawn dashed round its pieces",
+   "group": "look",
+   "target": "components.model.values.outline",
+   "when": {
+    "arrangement": [
+     "the chart",
+     "a piece laid along a whole"
+    ]
+   }
+  },
+  {
+   "key": "hue",
+   "label": "Its colour",
+   "group": "look",
+   "target": "components.model.values.hue",
+   "when": {
+    "arrangement": [
+     "the chart",
+     "a piece laid along a whole"
+    ]
+   },
+   "by_act": true
+  },
+  {
+   "key": "fill_hue",
+   "label": "Colour the pieces are filled with",
+   "group": "look",
+   "target": "components.model.values.fillHue",
+   "by_act": true
+  },
+  {
+   "key": "stroke_hue",
+   "label": "Colour of the pieces’ edges",
+   "group": "look",
+   "target": "components.model.values.strokeHue",
+   "by_act": true
+  },
+  {
+   "key": "row_hues",
+   "label": "Each row’s colour, top to bottom (Content Canvas’s row hues; blank: none)",
+   "group": "look",
+   "target": "components.model.values.rows",
+   "when": {
+    "arrangement": [
+     "the chart",
+     "a piece laid along a whole"
+    ]
+   },
+   "by_act": true
+  },
+  {
+   "key": "wholes_lay",
+   "label": "Wholes past the first: one under another, or side by side",
+   "group": "look",
+   "target": "components.model.values.lay",
+   "default": "stack",
+   "when": {
+    "arrangement": [
+     "a whole to fill"
+    ],
+    "shape": [
+     "strip"
+    ]
+   }
+  },
+  {
+   "key": "laid_stay",
+   "label": "Pieces laid on another row stay laid (yes: they stay through the later steps, AI proposed)",
+   "group": "look",
+   "target": "steps.s2.acts.lay.args.stay",
+   "default": "yes",
+   "when": {
+    "arrangement": [
+     "the chart"
+    ]
+   }
+  },
+  {
+   "key": "line_at",
+   "label": "Dotted line down the chart, at how many wholes (−1: none)",
+   "group": "words",
+   "target": "components.model.values.line",
+   "when": {
+    "arrangement": [
+     "the chart"
+    ]
+   }
+  },
+  {
+   "key": "marked",
+   "label": "The piece, shaded at the start (row, first piece, how many)",
+   "group": "start",
+   "target": "components.model.values.shaded",
+   "when": {
+    "arrangement": [
+     "the chart"
+    ]
+   },
+   "by_act": true,
+   "needed_by": "engine",
+   "state": "ai_proposed",
+   "note": "a start key: not a setting of the look (WIDGET.20), but the engine reads it to open the picture as the question gives it, so a call sends it (AI proposed, KIT.128, 4 Dec 2026)"
+  },
+  {
+   "key": "copies_laid",
+   "label": "Copies already laid",
+   "group": "start",
+   "target": "components.model.values.rows",
+   "default": 1,
+   "when": {
+    "arrangement": [
+     "a piece laid along a whole"
+    ]
+   },
+   "by_act": true,
+   "needed_by": "engine",
+   "state": "ai_proposed",
+   "note": "a start key: not a setting of the look (WIDGET.20), but the engine reads it to open the picture as the question gives it, so a call sends it (AI proposed, KIT.128, 4 Dec 2026)"
+  }
+ ],
+ "shared": [
+  {
+   "kind": "board",
+   "target": "board.band",
+   "how": {
+    "from": "g.band"
+   },
+   "why": "sized and paced for a Grade 4 child"
+  },
+  {
+   "kind": "colour_roles",
+   "target": "components.model.values.fillHue",
+   "how": {
+    "setting": "fill_hue"
+   },
+   "why": "the pieces look as the story or the book prints them"
+  },
+  {
+   "kind": "colour_roles",
+   "target": "components.model.values.strokeHue",
+   "how": {
+    "setting": "stroke_hue"
+   },
+   "why": "the edges the child judges a fit by stay seen"
+  },
+  {
+   "kind": "sound",
+   "target": "host.sounds",
+   "how": {
+    "default_kept": "each Content Canvas move plays its own sound: a lay, a try or a fill sounds the same in every question, so the child links the sound to the move"
+   }
+  },
+  {
+   "kind": "pacing_motion",
+   "target": "host.pacing",
+   "how": {
+    "fixed": "standard",
+    "reason": "SEE.5: never quick or instant, except reduced motion"
+   },
+   "why": "the child watches each copy land",
+   "forms": [
+    "see"
+   ]
+  },
+  {
+   "kind": "see_cards",
+   "target": "see.cards",
+   "how": {
+    "from": "q.see"
+   },
+   "why": "one card per See it done card: its words and its moves, the same moves as the steps",
+   "forms": [
+    "see"
+   ]
+  },
+  {
+   "kind": "pacing_motion",
+   "target": "see.pacing",
+   "how": {
+    "from": "dk.see"
+   },
+   "why": "a card holds until its move rests, so words and move are read together",
+   "forms": [
+    "see"
+   ]
+  }
+ ],
+ "serves": [
+  {
+   "method": "CBG04P1C05M09",
+   "act": "A01",
+   "teaches": "A labelled part and several candidate wholes: pick the whole it came from.",
+   "binding": "method_design.CBG04P1C05M09.spec.acts[A01].preset → CBFDW10 (not recorded yet: the act has no preset field)",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.candidate_wholes",
+    "q.arrangement",
+    "q.piece",
+    "q.piece_shape",
+    "q.play",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the piece and each whole to try, side by side, one scale; nothing laid",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.piece"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.faces",
+     "how": {
+      "fn": "triedFaces",
+      "uses": [
+       "q.piece_shape",
+       "q.candidate_wholes"
+      ]
+     },
+     "why": "the wholes are the question's own shapes"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.names",
+     "how": {
+      "fn": "triedNames",
+      "uses": [
+       "q.candidate_wholes"
+      ]
+     },
+     "why": "each whole by its letter, as the question names it"
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.fitCopies",
+     "how": {
+      "expr": {
+       "concat": [
+        {
+         "lit": [
+          0
+         ]
+        },
+        [
+         "fn.copiesForWhole"
+        ]
+       ]
+      }
+     },
+     "why": "Content Canvas gives every whole the fit that many copies of the piece would make (data-fit), so a tap is judged on the shapes"
+    },
+    {
+     "kind": "look_material_values",
+     "target": "components.model.values.outline",
+     "how": {
+      "fixed": "pieces",
+      "reason": "the piece and the wholes are shapes of their own, drawn as outlines"
+     }
+    },
+    {
+     "kind": "space_fit_values",
+     "target": "components.model.values.faceRow",
+     "how": {
+      "fixed": true,
+      "reason": "Content Canvas lays the piece and the wholes in one row, one scale"
+     },
+     "why": "every shape keeps its true size, so a fit or a gap is real"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A01.steps[0]",
+     "by": "learner"
+    },
+    {
+     "id": "s2",
+     "act_step": "A01.steps[1]",
+     "by": "learner"
+    },
+    {
+     "id": "s3",
+     "act_step": "A01.steps[2]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "try_a",
+       "is": "interaction:figure.layCopies",
+       "component": "model"
+      },
+      {
+       "id": "try_b",
+       "is": "interaction:figure.layCopies",
+       "component": "model"
+      },
+      {
+       "id": "try_d",
+       "is": "interaction:figure.layCopies",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "interaction_params",
+       "target": "steps.s3.acts.try_a.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "Content Canvas places the copies and gives the fit: the fit is in the shapes"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.try_a.args.onto",
+       "how": {
+        "fn": "wholeIndex",
+        "uses": [
+         "q.candidate_wholes",
+         "q.play"
+        ]
+       }
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.try_a.args.n",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece"
+        ]
+       },
+       "why": "exactly the copies the fraction calls for"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s3.acts.try_b.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "Content Canvas places the copies and gives the fit: the fit is in the shapes"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.try_b.args.onto",
+       "how": {
+        "fn": "wholeIndex",
+        "uses": [
+         "q.candidate_wholes",
+         "q.play"
+        ]
+       }
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.try_b.args.n",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece"
+        ]
+       },
+       "why": "exactly the copies the fraction calls for"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s3.acts.try_d.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "Content Canvas places the copies and gives the fit: the fit is in the shapes"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.try_d.args.onto",
+       "how": {
+        "fn": "wholeIndex",
+        "uses": [
+         "q.candidate_wholes",
+         "q.play"
+        ]
+       }
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.try_d.args.n",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece"
+        ]
+       },
+       "why": "exactly the copies the fraction calls for"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s3.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "try": "acts.try_a acts.try_b acts.try_d"
+        }
+       },
+       "why": "the misses are tried first, so the child sees what not fitting looks like"
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "act_step": "A01.steps[3]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "mark",
+       "is": "move:judge",
+       "component": "model",
+       "note": "the tapped whole marked with its fit"
+      },
+      {
+       "id": "unmark",
+       "is": "move:unjudge",
+       "component": "model"
+      },
+      {
+       "id": "try_wrong",
+       "is": "interaction:figure.layCopies",
+       "component": "model",
+       "note": "the piece tried on the whole tapped wrongly"
+      },
+      {
+       "id": "try_c",
+       "is": "interaction:figure.layCopies",
+       "component": "model"
+      },
+      {
+       "id": "judge",
+       "component": "model",
+       "note": "nothing more: the whole tried already carries its verdict"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "learner_input",
+       "target": "steps.s4.expect.gesture",
+       "how": {
+        "fixed": {
+         "gesture": "tap",
+         "part": "cell",
+         "effect": "none",
+         "picks": "one"
+        },
+        "reason": "the child taps a whole; the tap itself changes nothing"
+       },
+       "why": "the child commits before any check"
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s4.expect.targets",
+       "how": {
+        "fn": "triedWholes",
+        "uses": [
+         "q.candidate_wholes"
+        ]
+       },
+       "why": "only the wholes take the tap, never the piece"
+      },
+      {
+       "kind": "right_wrong",
+       "target": "steps.s4.expect.right",
+       "how": {
+        "runtime": {
+         "==": [
+          "data.fit",
+          {
+           "lit": "fills"
+          }
+         ]
+        },
+        "note": "data.fit is the fit Content Canvas gives the tapped whole (fitCopies); a step whose own play tries named wholes is right on those wholes instead (fn.triedNamed: index == or in their faces; AI proposed, KIT.128)"
+       },
+       "why": "the whole the copies fill exactly, as the shapes decide"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s4.expect.respond",
+       "how": {
+        "fixed": [
+         {
+          "move": "move:judge",
+          "args": {
+           "state": "{verdict}",
+           "at": "inside"
+          }
+         }
+        ],
+        "reason": "the tapped whole is marked right or wrong at once"
+       }
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s4.afterWrong",
+       "how": {
+        "from": "s.after_wrong",
+        "map": {
+         "try": "acts.unmark acts.try_wrong"
+        }
+       },
+       "why": "a wrong whole: its mark cleared, then the piece tried on it, so the child sees the gap or the overhang"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s4.acts.try_wrong.args.onto",
+       "how": {
+        "runtime": "index"
+       }
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s4.acts.try_wrong.args.n",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece"
+        ]
+       }
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s4.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "try": "acts.try_c",
+         "judge": "acts.judge"
+        }
+       },
+       "why": "the right whole is tried, and its fit seen"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s4.acts.try_c.args.onto",
+       "how": {
+        "fn": "wholeIndex",
+        "uses": [
+         "q.candidate_wholes",
+         "q.play"
+        ]
+       }
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s4.acts.try_c.args.n",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece"
+        ]
+       },
+       "why": "exactly the copies the fraction calls for"
+      }
+     ]
+    }
+   ],
+   "endings": [
+    {
+     "step": "s4",
+     "right": "the whole the copies fill (data-fit fills) is tapped: marked right, then the piece tried on it",
+     "wrong": "a whole with a gap or an overhang is tapped: marked wrong, the mark cleared, then the piece tried on that whole",
+     "worked_out_by": "content_canvas_geometry"
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "steps.s4.expect.right",
+      "q.answer"
+     ],
+     "note": "the whole Content Canvas finds filled must be the question's key"
+    }
+   ]
+  },
+  {
+   "method": "CBG04P1C05M09",
+   "act": "A02",
+   "teaches": "One part and its fraction: draw the whole by laying the part.",
+   "binding": "method_design.CBG04P1C05M09.spec.acts[A02].preset → CBFDW10 (not recorded yet: the act has no preset field)",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.caption",
+    "q.copies",
+    "q.end_dots",
+    "q.arrangement",
+    "q.piece",
+    "q.whole_name",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the whole above, the piece once on its row, dots along the row where copies may end",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.piece"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "fn": "copiesForWhole",
+      "uses": [
+       "q.piece",
+       "q.copies",
+       "q.end_dots"
+      ]
+     },
+     "why": "the piece's row runs to the last dot, so the child can tap past the whole"
+    },
+    {
+     "kind": "opening",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "copies_laid"
+     },
+     "why": "the piece is seen once before any copy is laid"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "landings"
+     },
+     "why": "copies counted as the question counts them"
+    },
+    {
+     "kind": "words",
+     "target": "text.label",
+     "how": {
+      "from": "q.whole_name"
+     },
+     "why": "the whole named in the question's own words, once its copies are laid"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.rows",
+     "how": {
+      "from": "q.caption"
+     },
+     "why": "the piece's own words beside its row"
+    },
+    {
+     "kind": "look_material_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "default_kept": "Content Canvas's default row look for both rows: the piece and the whole it makes match, and no material is named (no master list of materials; the user, 4 Dec 2026)"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A02.steps[0]",
+     "by": "learner"
+    },
+    {
+     "id": "s2",
+     "act_step": "A02.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "mark",
+       "is": "move:shadePart",
+       "component": "model",
+       "note": "the tapped dot shaded in"
+      },
+      {
+       "id": "unmark",
+       "is": "move:shadePart",
+       "component": "model",
+       "note": "a wrong dot cleared"
+      },
+      {
+       "id": "repeat",
+       "is": "interaction:fraction.repeat",
+       "component": "model"
+      },
+      {
+       "id": "name",
+       "component": "model",
+       "note": "the whole's words"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.gesture",
+       "how": {
+        "fixed": {
+         "gesture": "tap",
+         "part": "dot",
+         "effect": "none",
+         "picks": "one"
+        },
+        "reason": "the child taps one dot; the dot is its own mark"
+       }
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.play",
+       "how": {
+        "fn": "endDot",
+        "uses": [
+         "q.piece",
+         "q.end_dots"
+        ]
+       },
+       "why": "See it done shades the end dot itself; the step names no index, so the board never gives the dot as the answer after two wrong taps",
+       "state": "ai_proposed",
+       "note": "was steps.s2.expect.index (AI proposed, KIT.128, 4 Dec 2026): a second wrong dot was taken as right"
+      },
+      {
+       "kind": "right_wrong",
+       "target": "steps.s2.expect.right",
+       "how": {
+        "runtime": {
+         "==": [
+          "index",
+          "fn.endDot"
+         ]
+        }
+       },
+       "why": "the dot as many copies along as the bottom number"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterWrong",
+       "how": {
+        "from": "s.after_wrong",
+        "map": {
+         "stays": "acts.unmark"
+        }
+       },
+       "why": "a wrong dot is cleared; nothing moves (stays)"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.repeat",
+         "whole": "acts.name"
+        }
+       },
+       "why": "the copies are laid end to end to that dot, and the whole named"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s2.acts.repeat.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "the copies laid end to end along the whole, each landing counted"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s2.acts.repeat.args.upto",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece",
+         "q.copies"
+        ]
+       },
+       "why": "the copies stop at the whole, even where the row runs on"
+      }
+     ]
+    }
+   ],
+   "endings": [
+    {
+     "step": "s2",
+     "right": "the dot where the copies that make the whole end is tapped: shaded, then the copies laid to it",
+     "wrong": "another dot is tapped: shaded, then cleared; nothing moves",
+     "worked_out_by": "widget",
+     "how": {
+      "fn": "endDot"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "fn.copiesForWhole",
+      "q.answer"
+     ],
+     "note": "the copies that make the whole must be the question's key"
+    }
+   ]
+  },
+  {
+   "method": "CBG04P1C05M09",
+   "act": "A03",
+   "teaches": "A claim that n pieces of 1/n make the whole (kit pieces): join them, then the closing step.",
+   "binding": "method_design.CBG04P1C05M09.spec.acts[A03].preset → CBFDW10 (not recorded yet: the act has no preset field)",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.arrangement",
+    "q.pieces_to_pick",
+    "q.tray",
+    "s.after_right"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the empty whole and the loose pieces of every size in the tray",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.tray"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "look_material_values",
+     "target": "components.model.values.material",
+     "how": {
+      "default_kept": "Content Canvas's default look for the whole and its pieces: a named food or thing is drawn in the default (no master list of materials; the user, 4 Dec 2026)"
+     }
+    },
+    {
+     "kind": "look_material_values",
+     "target": "components.model.values.labels",
+     "how": {
+      "fixed": "unit",
+      "reason": "each loose piece shows its fraction, so the child finds the size the claim names"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A03.steps[0]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "fill",
+       "is": "interaction:fraction.layOn",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "interaction_params",
+       "target": "steps.s1.acts.fill.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "pieces of several sizes: the router gives layOn, the picked size laid on the whole"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s1.acts.fill.args",
+       "how": {
+        "fn": "layOnFill",
+        "uses": [
+         "q.tray",
+         "q.pieces_to_pick"
+        ]
+       }
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s1.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.fill"
+        }
+       },
+       "why": "once the child names what the claim says, the pieces are joined"
+      },
+      {
+       "kind": "state_between_steps",
+       "target": "steps.s1.acts.fill.args.stay",
+       "how": {
+        "fixed": "yes",
+        "reason": "the closing step is answered from the joined pieces"
+       }
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": "A03.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "name",
+       "component": "model",
+       "note": "the whole's words"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "whole": "acts.name"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "endings": [
+    {
+     "step": "s1",
+     "right": "the pieces of the picked size fill the whole exactly",
+     "wrong": "-",
+     "worked_out_by": "content_canvas_geometry"
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "fn.pickedSize",
+      "q.answer"
+     ],
+     "note": "the pieces of the picked size (n) that fill the whole must be the count the key's reason names"
+    }
+   ]
+  },
+  {
+   "method": "CBG04P1C05M09",
+   "act": "A04",
+   "teaches": "A story of turns, each taking one equal part (case 791.6): how many turns make the whole.",
+   "binding": "method_design.CBG04P1C05M09.spec.acts[A04].preset → CBFDW10 (not recorded yet: the act has no preset field)",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.caption",
+    "q.copies",
+    "q.arrangement",
+    "q.piece",
+    "q.whole_name",
+    "s.after_right"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the whole above, one turn's part once on its row",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.piece"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "fn": "copiesForWhole",
+      "uses": [
+       "q.piece",
+       "q.copies"
+      ]
+     }
+    },
+    {
+     "kind": "opening",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "copies_laid"
+     }
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "landings"
+     },
+     "why": "each landing counted: the count is the number the child types"
+    },
+    {
+     "kind": "words",
+     "target": "text.label",
+     "how": {
+      "from": "q.whole_name"
+     },
+     "why": "the whole named in the question's own words, once its copies are laid"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.rows",
+     "how": {
+      "from": "q.caption"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A04.steps[0]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "repeat",
+       "is": "interaction:fraction.repeat",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "interaction_params",
+       "target": "steps.s1.acts.repeat.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "each turn's part laid end to end, each landing counted"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s1.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.repeat"
+        }
+       },
+       "why": "the turns' parts laid end to end once the child names what one turn takes"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": "A04.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "name",
+       "component": "model",
+       "note": "the whole's words"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "whole": "acts.name"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "fn.copiesForWhole",
+      "q.answer"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG04P1C05M09",
+   "act": "A05",
+   "teaches": "A bigger piece (or the whole) and a smaller unit fraction, on the chart or the kit: how many small pieces make it.",
+   "binding": "method_design.CBG04P1C05M09.spec.acts[A05].preset → CBFDW10 (not recorded yet: the act has no preset field)",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.chart_rows",
+    "q.arrangement",
+    "q.lays",
+    "q.marked",
+    "q.shaded",
+    "q.tap_rows",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the chart cut into its rows; the bigger piece marked where the question marks it",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.chart_rows"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "chart_rows"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.shaded",
+     "how": {
+      "fn": "markedPiece",
+      "uses": [
+       "q.marked",
+       "q.shaded"
+      ]
+     },
+     "why": "the piece measured against is marked from the start"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "piece_names"
+     }
+    },
+    {
+     "kind": "learner_input",
+     "target": "components.model.values.partsPicked",
+     "how": {
+      "fixed": "every piece",
+      "reason": "every piece's ring is drawn and waits hidden, so a tap fades it in and a wrong one fades out again"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A05.steps[0]",
+     "by": "learner"
+    },
+    {
+     "id": "s2",
+     "act_step": "A05.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "ring",
+       "is": "move:fadeIn",
+       "component": "model",
+       "note": "the tapped piece's ring"
+      },
+      {
+       "id": "unring",
+       "is": "move:leave",
+       "component": "model"
+      },
+      {
+       "id": "lay",
+       "is": "interaction:fraction.layOn",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.gesture",
+       "how": {
+        "fixed": {
+         "gesture": "tap",
+         "part": "cell",
+         "effect": "none",
+         "picks": "add"
+        },
+        "reason": "the child taps the small pieces one by one; a tap rings, never shades"
+       }
+      },
+      {
+       "kind": "right_wrong",
+       "target": "steps.s2.expect.right",
+       "how": {
+        "runtime": {
+         "all": [
+          {
+           "==": [
+            "data.r",
+            "fn.tapRow"
+           ]
+          },
+          {
+           "every": [
+            "picked",
+            {
+             "==": [
+              {
+               "floor": {
+                "/": [
+                 {
+                  "-": [
+                   "$",
+                   "fn.rowOffset"
+                  ]
+                 },
+                 "fn.piecesPerPiece"
+                ]
+               }
+              },
+              {
+               "floor": {
+                "/": [
+                 "data.p",
+                 "fn.piecesPerPiece"
+                ]
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "note": "data.r and data.p are the tapped piece's row and place; the fns are compiled from the question's chart"
+       },
+       "why": "any small pieces that lie together under one bigger piece (STEP.23: any one); with the piece marked (marked, shaded), only the pieces under it (fn.underCells; AI proposed, KIT.128)"
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.until",
+       "how": {
+        "runtime": {
+         "==": [
+          "count",
+          "fn.piecesPerPiece"
+         ]
+        }
+       },
+       "why": "the step ends when one bigger piece is covered"
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.targets",
+       "how": {
+        "fn": "tapCells",
+        "uses": [
+         "q.chart_rows",
+         "q.tap_rows",
+         "q.lays"
+        ]
+       },
+       "why": "only the pieces of the row the question names take the tap"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterWrong",
+       "how": {
+        "from": "s.after_wrong",
+        "map": {
+         "stays": "acts.unring"
+        }
+       },
+       "why": "a wrong piece's ring fades out; nothing else moves (stays)"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.lay"
+        }
+       },
+       "why": "the small pieces are laid on the bigger one, so the fit is seen"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s2.acts.lay.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "laying the small pieces on the bigger one decides, not the eye"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.acts.lay.args",
+       "how": {
+        "runtime": {
+         "concat": [
+          {
+           "lit": "picks: "
+          },
+          "picked",
+          {
+           "lit": ", toRow: "
+          },
+          "fn.markedPiece"
+         ]
+        },
+        "note": "picks are the child's own picked pieces ({picked}); toRow is the marked piece's row (fn.markedPiece .row); Content Canvas finds the piece of that row they lie under (to, toN)"
+       },
+       "why": "the pieces the child tapped are the ones laid, on their own bigger piece"
+      },
+      {
+       "kind": "state_between_steps",
+       "target": "steps.s2.acts.lay.args.stay",
+       "how": {
+        "setting": "laid_stay"
+       }
+      }
+     ]
+    }
+   ],
+   "endings": [
+    {
+     "step": "s2",
+     "right": "the small pieces under one bigger piece are tapped: ringed, then laid on it",
+     "wrong": "a piece outside it is tapped: its ring fades out again",
+     "worked_out_by": "widget",
+     "how": {
+      "fn": "piecesPerPiece"
+     }
+    },
+    {
+     "step": "s2",
+     "right": "the laid pieces cover the bigger piece exactly",
+     "wrong": "-",
+     "worked_out_by": "content_canvas_geometry"
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "fn.piecesPerPiece",
+      "q.answer"
+     ],
+     "note": "the pieces under one bigger piece must be the question's key"
+    }
+   ]
+  },
+  {
+   "method": "CBG04P1C05M09",
+   "act": "A06",
+   "teaches": "Find on the chart pieces that together make a bigger piece (the child picks which).",
+   "binding": "method_design.CBG04P1C05M09.spec.acts[A06].preset → CBFDW10 (not recorded yet: the act has no preset field)",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.chart_rows",
+    "q.arrangement",
+    "q.lays",
+    "q.marked",
+    "q.play",
+    "q.shaded",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the chart; the bigger piece shaded",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.chart_rows"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "chart_rows"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.shaded",
+     "how": {
+      "fn": "markedPiece",
+      "uses": [
+       "q.marked",
+       "q.shaded"
+      ]
+     },
+     "why": "the piece measured against is marked from the start"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "piece_names"
+     }
+    },
+    {
+     "kind": "learner_input",
+     "target": "components.model.values.rowsPicked",
+     "how": {
+      "fixed": "every row",
+      "reason": "every row's ring is drawn and waits hidden, so a tap fades it in and a wrong one fades out again"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A06.steps[0]",
+     "by": "learner"
+    },
+    {
+     "id": "s2",
+     "act_step": "A06.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "ring",
+       "is": "move:fadeIn",
+       "component": "model",
+       "note": "the tapped row's ring"
+      },
+      {
+       "id": "unring",
+       "is": "move:leave",
+       "component": "model"
+      },
+      {
+       "id": "lay_sixths",
+       "is": "interaction:fraction.layOn",
+       "component": "model"
+      },
+      {
+       "id": "lay_ninths",
+       "is": "interaction:fraction.layOn",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.gesture",
+       "how": {
+        "fixed": {
+         "gesture": "tap",
+         "part": "row",
+         "effect": "none",
+         "picks": "add"
+        },
+        "reason": "the child taps rows one by one; a tap rings, never shades"
+       }
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.index",
+       "how": {
+        "fn": "fittingRows",
+        "uses": [
+         "q.chart_rows",
+         "q.shaded",
+         "q.marked",
+         "q.lays"
+        ]
+       }
+      },
+      {
+       "kind": "right_wrong",
+       "target": "steps.s2.expect.right",
+       "how": {
+        "runtime": {
+         "every": [
+          "picked",
+          {
+           "in": [
+            "$",
+            "fn.fittingRows"
+           ]
+          }
+         ]
+        }
+       },
+       "why": "every row whose pieces fit the marked piece exactly"
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.until",
+       "how": {
+        "runtime": {
+         "every": [
+          "fn.fittingRows",
+          {
+           "includes": [
+            "picked",
+            "$"
+           ]
+          }
+         ]
+        }
+       },
+       "why": "the step ends when every fitting row is picked"
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.targets",
+       "how": {
+        "fn": "otherRows",
+        "uses": [
+         "q.chart_rows",
+         "q.shaded",
+         "q.marked"
+        ]
+       },
+       "why": "every row but the marked piece's own takes the tap"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterWrong",
+       "how": {
+        "from": "s.after_wrong",
+        "map": {
+         "stays": "acts.unring"
+        }
+       }
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.lay_sixths acts.lay_ninths"
+        }
+       },
+       "why": "the fitting rows are laid on the marked piece"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s2.acts.lay_sixths.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "each fitting row laid on the marked piece, so the fit is seen"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s2.acts.lay_ninths.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "each fitting row laid on the marked piece, so the fit is seen"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s2.acts.lay_sixths.args",
+       "how": {
+        "fn": "namedLay",
+        "uses": [
+         "q.lays",
+         "q.play"
+        ]
+       }
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s2.acts.lay_ninths.args",
+       "how": {
+        "fn": "namedLay",
+        "uses": [
+         "q.lays",
+         "q.play"
+        ]
+       }
+      }
+     ],
+     "note": "the act also asks the child to tap a bigger piece first (A06 step 2); the question has no such tap (a finding)"
+    },
+    {
+     "id": "s3",
+     "act_step": "A06.steps[2]",
+     "by": "learner"
+    }
+   ],
+   "endings": [
+    {
+     "step": "s2",
+     "right": "every row whose pieces fit the marked piece is tapped: ringed, then laid on it",
+     "wrong": "a row that does not fit is tapped: its ring fades out again",
+     "worked_out_by": "widget",
+     "how": {
+      "fn": "fittingRows"
+     }
+    },
+    {
+     "step": "s2",
+     "right": "the laid rows end where the marked piece ends",
+     "wrong": "-",
+     "worked_out_by": "content_canvas_geometry"
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "fn.fittingRows",
+      "q.answer"
+     ],
+     "note": "each fitting row's pieces under the marked piece (piecesPerPiece on that row: 2 sixths, 3 ninths) must each be a right answer: the key takes the ninths, its `also` the sixths"
+    }
+   ]
+  },
+  {
+   "method": "CBG04P1C05M02",
+   "act": "(none named)",
+   "teaches": "n pieces of 1/n make one whole (a worked example of M02 drawn on this widget; M02 does not list it)",
+   "reads": [
+    "g.band",
+    "q.arrangement",
+    "q.tray"
+   ],
+   "opens": "the empty whole and its loose pieces, one size",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.tray"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "look_material_values",
+     "target": "components.model.values.material",
+     "how": {
+      "default_kept": "Content Canvas's default look (no master list of materials; the user, 4 Dec 2026)"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.denominator",
+     "how": {
+      "router": "values.denominator"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "(none named).steps[0]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "fill",
+       "is": "interaction:fraction.assemble",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "interaction_params",
+       "target": "steps.s1.acts.fill.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "pieces of one size: the router gives assemble, gliding them into the whole"
+      }
+     ],
+     "note": "the act step is not named: Q3 carries no act"
+    }
+   ],
+   "note": "not an M09 question; kept so the widget still plays it"
+  },
+  {
+   "method": "CBG05P1C02M06",
+   "act": "A03",
+   "teaches": "A fraction written in numbers shown on wholes: lay its pieces along the paratha, count the full wholes and name what is left (4/8 below one, 9/8 past one).",
+   "binding": "method_design.CBG05P1C02M06.spec.acts[A03].preset (bk_practice_content:method_design:CBG05P1C02M06); spec.acts[A03].widget_id = \"CBFDW10\" is set in the staged G5 method design",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.arrangement",
+    "q.copies",
+    "q.end_dots",
+    "q.piece",
+    "q.whole_name",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the paratha strip above, the 1/8 piece once on its row, dots where copies may end (at 4, at 8)",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.piece"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on (a piece laid along a whole)"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "fn": "copiesForWhole",
+      "uses": [
+       "q.piece",
+       "q.copies",
+       "q.end_dots"
+      ]
+     },
+     "why": "the piece’s row runs to the last dot, so the child can lay past one whole"
+    },
+    {
+     "kind": "opening",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "copies_laid"
+     },
+     "why": "the piece is seen once before any copy is laid"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "landings"
+     },
+     "why": "the copies counted as the question counts them (a fraction, or a bare count against the line)"
+    },
+    {
+     "kind": "words",
+     "target": "text.label",
+     "how": {
+      "from": "q.whole_name"
+     },
+     "why": "the whole named in the question’s own words, once its copies are laid"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A03.steps[0]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "mark",
+       "is": "move:shadePart",
+       "component": "model",
+       "note": "the tapped dot shaded in"
+      },
+      {
+       "id": "unmark",
+       "is": "move:shadePart",
+       "component": "model",
+       "note": "a wrong dot cleared"
+      },
+      {
+       "id": "repeat",
+       "is": "interaction:fraction.repeat",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "learner_input",
+       "target": "steps.s1.expect.gesture",
+       "how": {
+        "fixed": {
+         "gesture": "tap",
+         "part": "dot",
+         "effect": "none",
+         "picks": "one"
+        },
+        "reason": "the child taps the dot where the copies end"
+       }
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s1.expect.play",
+       "how": {
+        "fn": "endDot",
+        "uses": [
+         "q.piece",
+         "q.end_dots"
+        ]
+       },
+       "why": "See it done shades the end dot itself; the step names no index"
+      },
+      {
+       "kind": "right_wrong",
+       "target": "steps.s1.expect.right",
+       "how": {
+        "runtime": {
+         "==": [
+          "index",
+          "fn.endDot"
+         ]
+        }
+       },
+       "why": "the dot as many copies along as the question lays (copies)"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s1.afterWrong",
+       "how": {
+        "from": "s.after_wrong",
+        "map": {
+         "stays": "acts.unmark"
+        }
+       },
+       "why": "a wrong dot is cleared; nothing moves (stays)"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s1.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.repeat"
+        }
+       },
+       "why": "the copies are laid end to end along the row"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s1.acts.repeat.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "the copies laid end to end along the whole, each landing counted"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s1.acts.repeat.args.upto",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece",
+         "q.copies"
+        ]
+       },
+       "why": "the copies stop at the question’s count (copies)"
+      }
+     ],
+     "note": "stage comprehend; method step 1; Lay 4 pieces of 1/8 along the paratha strip. Tap where they end. (the step lays the count its own call step gives)"
+    },
+    {
+     "id": "s2",
+     "act_step": "A03.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "mark",
+       "is": "move:shadePart",
+       "component": "model",
+       "note": "the tapped dot shaded in"
+      },
+      {
+       "id": "unmark",
+       "is": "move:shadePart",
+       "component": "model",
+       "note": "a wrong dot cleared"
+      },
+      {
+       "id": "repeat",
+       "is": "interaction:fraction.repeat",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.gesture",
+       "how": {
+        "fixed": {
+         "gesture": "tap",
+         "part": "dot",
+         "effect": "none",
+         "picks": "one"
+        },
+        "reason": "the child taps the dot where the copies end"
+       }
+      },
+      {
+       "kind": "learner_input",
+       "target": "steps.s2.expect.play",
+       "how": {
+        "fn": "endDot",
+        "uses": [
+         "q.piece",
+         "q.end_dots"
+        ]
+       },
+       "why": "See it done shades the end dot itself; the step names no index"
+      },
+      {
+       "kind": "right_wrong",
+       "target": "steps.s2.expect.right",
+       "how": {
+        "runtime": {
+         "==": [
+          "index",
+          "fn.endDot"
+         ]
+        }
+       },
+       "why": "the dot as many copies along as the question lays (copies)"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterWrong",
+       "how": {
+        "from": "s.after_wrong",
+        "map": {
+         "stays": "acts.unmark"
+        }
+       },
+       "why": "a wrong dot is cleared; nothing moves (stays)"
+      },
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.repeat"
+        }
+       },
+       "why": "the copies are laid end to end along the row"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s2.acts.repeat.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "the copies laid end to end along the whole, each landing counted"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s2.acts.repeat.args.upto",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece",
+         "q.copies"
+        ]
+       },
+       "why": "the copies stop at the question’s count (copies)"
+      }
+     ],
+     "note": "stage compute; method step 2; Now lay 9 pieces of 1/8. Tap where they end."
+    },
+    {
+     "id": "s3",
+     "act_step": "A03.steps[2]",
+     "by": "learner",
+     "note": "stage compute; method step 3; How many wholes are full for 9/8? (a number, the full rows counted on the laid copies)"
+    },
+    {
+     "id": "s4",
+     "act_step": "A03.steps[3]",
+     "by": "learner",
+     "note": "stage convince; method step closing; What is left past the whole?"
+    }
+   ],
+   "note": "method_design CBG05P1C02M06 (new-model, staged 14 Dec 2026); act model MO-02; golden BOOK-Q-43975-ex-gt1-1-c. FLAG: 4/8 is below one and 9/8 above one (call handles both); open #285 (below-one by M06 or cut-and-shaded). M06 A01/A02 NOT authored (exceed CBFDW10 2-whole limit — Admin capacity OP + notes/11 P2a-table fix)",
+   "endings": [
+    {
+     "step": "s2",
+     "right": "the copies end at the dot the question lays to",
+     "wrong": "another dot is tapped: shaded, then cleared; nothing moves",
+     "worked_out_by": "widget",
+     "how": {
+      "fn": "endDot"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "agree": [
+      "fn.copiesForWhole",
+      "q.answer"
+     ],
+     "note": "the copies the question lays and its key must agree"
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M08",
+   "act": "A01",
+   "teaches": "One fraction against one whole: is it less than 1, exactly 1 or more than 1? Lay its pieces along the row and read where they end against the 1 line.",
+   "binding": "method_design.CBG05P1C02M08.spec.acts[A01].preset (bk_practice_content:method_design:CBG05P1C02M08); spec.acts[A01].widget_id = \"CBFDW10\" is set in the staged G5 method design",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.arrangement",
+    "q.copies",
+    "q.end_dots",
+    "q.piece",
+    "q.whole_name",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the whole strip, the 1/8 piece once on its row, a dot at 8 (the 1 line)",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.piece"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on (a piece laid along a whole)"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "fn": "copiesForWhole",
+      "uses": [
+       "q.piece",
+       "q.copies",
+       "q.end_dots"
+      ]
+     },
+     "why": "the piece’s row runs to the last dot, so the child can lay past one whole"
+    },
+    {
+     "kind": "opening",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "copies_laid"
+     },
+     "why": "the piece is seen once before any copy is laid"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "landings"
+     },
+     "why": "the copies counted as the question counts them (a fraction, or a bare count against the line)"
+    },
+    {
+     "kind": "words",
+     "target": "text.label",
+     "how": {
+      "from": "q.whole_name"
+     },
+     "why": "the whole named in the question’s own words, once its copies are laid"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A01.steps[0]",
+     "by": "learner",
+     "note": "stage comprehend; method step 1; How many eighths make one whole? (a number)"
+    },
+    {
+     "id": "s2",
+     "act_step": "A01.steps[1]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "repeat",
+       "is": "interaction:fraction.repeat",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s2.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.repeat"
+        }
+       },
+       "why": "the copies are laid end to end along the row"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s2.acts.repeat.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "the copies laid end to end along the whole, each landing counted"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s2.acts.repeat.args.upto",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece",
+         "q.copies"
+        ]
+       },
+       "why": "the copies stop at the question’s count (copies)"
+      }
+     ],
+     "note": "stage compute; method step 2; Do 12 eighths end short of the whole, on it or past it? (a choice; on right the copies lay and stop past the line)"
+    }
+   ],
+   "note": "method_design CBG05P1C02M08 (new-model, staged 14 Dec 2026); act model MO-02; golden BOOK-Q-43975-ex-gt1-2-i14. FLAG: book asks yes/no; the act offers three choices (less/exactly/more). Range: the act allows bottoms to 1/31 but CBFDW10 pieces stop at 1/12 — the two goldens fit (≤8); other act questions (e.g. 15/31) do not",
+   "checks": [
+    {
+     "agree": [
+      "fn.copiesForWhole",
+      "q.answer"
+     ],
+     "note": "the copies the question lays and its key must agree"
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M08",
+   "act": "A02",
+   "teaches": "One fraction against one half: is it less than half, exactly half or more than half? Lay its pieces and read where they end against the 1/2 line.",
+   "binding": "method_design.CBG05P1C02M08.spec.acts[A02].preset (bk_practice_content:method_design:CBG05P1C02M08); spec.acts[A02].widget_id = \"CBFDW10\" is set in the staged G5 method design",
+   "reads": [
+    "a.act",
+    "a.binding",
+    "g.band",
+    "q.answer",
+    "q.arrangement",
+    "q.copies",
+    "q.end_dots",
+    "q.piece",
+    "q.whole_name",
+    "s.after_right",
+    "s.after_wrong"
+   ],
+   "fixed": [
+    "arrangement"
+   ],
+   "opens": "the whole strip, the 1/8 piece once on its row, a dot at 4 (the 1/2 line)",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "routingNeed",
+      "uses": [
+       "q.arrangement",
+       "g.band",
+       "q.piece"
+      ]
+     },
+     "why": "the router is asked for the picture the act was designed on (a piece laid along a whole)"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "board.layout",
+     "how": {
+      "router": "layout"
+     }
+    },
+    {
+     "kind": "maths_values",
+     "target": "components.model.values.rows",
+     "how": {
+      "fn": "copiesForWhole",
+      "uses": [
+       "q.piece",
+       "q.copies",
+       "q.end_dots"
+      ]
+     },
+     "why": "the piece’s row runs to the last dot, so the child can lay past one whole"
+    },
+    {
+     "kind": "opening",
+     "target": "components.model.values.rows",
+     "how": {
+      "setting": "copies_laid"
+     },
+     "why": "the piece is seen once before any copy is laid"
+    },
+    {
+     "kind": "words",
+     "target": "components.model.values.labels",
+     "how": {
+      "setting": "landings"
+     },
+     "why": "the copies counted as the question counts them (a fraction, or a bare count against the line)"
+    },
+    {
+     "kind": "words",
+     "target": "text.label",
+     "how": {
+      "from": "q.whole_name"
+     },
+     "why": "the whole named in the question’s own words, once its copies are laid"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": "A02.steps[0]",
+     "by": "learner",
+     "note": "stage comprehend; method step 1; How many eighths make one whole? (a number)"
+    },
+    {
+     "id": "s2",
+     "act_step": "A02.steps[1]",
+     "by": "learner",
+     "note": "stage connect; method step 2; Two of 6/8 make how many eighths? (a number)"
+    },
+    {
+     "id": "s3",
+     "act_step": "A02.steps[2]",
+     "by": "learner",
+     "acts": [
+      {
+       "id": "repeat",
+       "is": "interaction:fraction.repeat",
+       "component": "model"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "after_right_wrong",
+       "target": "steps.s3.afterRight",
+       "how": {
+        "from": "s.after_right",
+        "map": {
+         "lay": "acts.repeat"
+        }
+       },
+       "why": "the copies are laid end to end along the row"
+      },
+      {
+       "kind": "interaction_params",
+       "target": "steps.s3.acts.repeat.is",
+       "how": {
+        "router": "interaction"
+       },
+       "why": "the copies laid end to end along the whole, each landing counted"
+      },
+      {
+       "kind": "move_params",
+       "target": "steps.s3.acts.repeat.args.upto",
+       "how": {
+        "fn": "copiesForWhole",
+        "uses": [
+         "q.piece",
+         "q.copies"
+        ]
+       },
+       "why": "the copies stop at the question’s count (copies)"
+      }
+     ],
+     "note": "stage compute; method step 3; Is 6/8 less than half, exactly half or more than half? (a choice; on right the copies lay and stop short of the 1/2 line)"
+    }
+   ],
+   "note": "method_design CBG05P1C02M08 (new-model, staged 14 Dec 2026); act model MO-02; golden BOOK-Q-43975-ex-half-1-i10. FLAG: three-way choice vs the book’s binary circle",
+   "checks": [
+    {
+     "agree": [
+      "fn.copiesForWhole",
+      "q.answer"
+     ],
+     "note": "the copies the question lays and its key must agree"
+    }
+   ]
+  }
+ ]
+}

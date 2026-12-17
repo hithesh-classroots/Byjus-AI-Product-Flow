@@ -1,0 +1,353 @@
+{
+ "widget": "CBFDW13",
+ "version": "1.0",
+ "state": "ai_proposed",
+ "content_canvas": "ea290a6e",
+ "sources": {
+  "a.act": {
+   "family": "method_design",
+   "field": "spec.acts[].act"
+  },
+  "q.look": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key look",
+   "type": "plain | paratha | ant",
+   "state": "ai_proposed"
+  },
+  "q.piece": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key piece",
+   "type": "integer",
+   "state": "ai_proposed"
+  },
+  "q.unit": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key unit",
+   "type": "string",
+   "state": "ai_proposed"
+  },
+  "q.wholes": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key wholes",
+   "type": "integer, 1 to 5",
+   "state": "ai_proposed"
+  }
+ },
+ "fns": {},
+ "shared": [],
+ "serves": [
+  {
+   "method": "CBG05P1C02M07",
+   "act": "A01",
+   "teaches": "Copies of a piece stepped from 0 land on a whole number.",
+   "binding": "staged G5 method design, CBG05P1C02M07 acts[A01].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.piece",
+    "q.wholes",
+    "q.look"
+   ],
+   "opens": "the line from 0, each whole cut into the piece's parts",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.piece",
+       "q.wholes",
+       "q.look"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "one piece, so the step is seen"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the child taps where the last piece ends, then the pieces are laid"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the whole reached is marked"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M07",
+   "act": "A02",
+   "teaches": "A fraction is a place on the line: that many unit steps from 0.",
+   "binding": "staged G5 method design, CBG05P1C02M07 acts[A02].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.piece",
+    "q.wholes"
+   ],
+   "opens": "the line from 0, each whole cut into the piece's parts",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.piece",
+       "q.wholes"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "one piece, so the step is seen"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the first fraction's steps"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the second fraction's steps, past 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M07",
+   "act": "A03",
+   "teaches": "Lengths of things laid end to end along a line marked in a measure.",
+   "binding": "staged G5 method design, CBG05P1C02M07 acts[A03].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.piece",
+    "q.wholes",
+    "q.look",
+    "q.unit"
+   ],
+   "opens": "the line in the story's measure",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.piece",
+       "q.wholes",
+       "q.look",
+       "q.unit"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "the lengths that make one unit of the measure"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "lay",
+       "is": "lay"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "lay"
+        ]
+       },
+       "why": "all of them laid"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "judge",
+       "is": "judge"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "judge"
+        ]
+       },
+       "why": "the total length marked"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

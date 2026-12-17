@@ -1,0 +1,981 @@
+/* Version-2 player (practice-bank-player2.js), scoped to .p2. Ported from the 3 Nov rule runs' stylesheet. */
+/* Dark mode and type (Vinay, 9 Nov): the player is a Content Canvas root (.cc-theme, data-theme from the site), so every colour
+   below is the design system's token for the room's theme, and the type is the design system's (Roboto), the same as the
+   answer components'. The literal after each token is the light value, for a page that does not load Content Canvas. */
+.p2{--p2-font:Roboto,'Helvetica Neue',Arial,sans-serif;font-family:var(--p2-font);color:var(--ink);
+ --bg:var(--cc-room,#fbfbfd);--card:var(--cc-surface,#fff);--ink:var(--cc-ink,#1d2330);--ink2:var(--cc-body,#3a4252);--muted:var(--cc-muted,#6b7385);--line:var(--cc-line,#e4e7ee);--line2:var(--cc-line2,#ced4da);--soft:var(--cc-surface2,#f3f5f9);
+ --acc:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 262);--accsoft:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 262);--onacc:var(--cc-on-base,#fff);
+ --ok:oklch(var(--cc-l-text,40%) var(--cc-c-text,.155) 145);--oksoft:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 145);
+ --warm:oklch(var(--cc-l-text,40%) var(--cc-c-text,.155) 55);--warmsoft:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 55);
+ --bad:oklch(var(--cc-l-text,40%) var(--cc-c-text,.155) 25);--badsoft:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 25);
+ --mark:oklch(var(--cc-l-fill2,84%) var(--cc-c-fill2,.155) 95);
+ --s-comp:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 255);--s-conn:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 295);--s-cc:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 275);--s-calc:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 55);--s-chk:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 165);--s-goal:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 275);--s-do:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 200);--s-rem:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 270);--s-try:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 350);--s-conj:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 320);--s-conv:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 300);
+ --k-recall:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 270);--k-procedure:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 200);--k-problem:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 55);--k-reasoning:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 350)}
+/* the question, at the head of every form: the largest words on the screen, in the player's type */
+.p2 .q2{font-size:19px;line-height:1.45;font-weight:500;color:var(--ink);padding:16px 20px 2px;max-width:62ch;text-wrap:pretty}
+@media (max-width:640px){.p2 .q2{font-size:17px;padding:12px 14px 0}}
+.p2 .q2 mark{color:inherit;border-radius:4px;padding:0 2px;transition:background var(--cc-enter)}
+.p2 .q2 mark.now{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 -2px 0 var(--c)}.p2 .q2 mark.was{background:color-mix(in srgb,var(--c) 14%,transparent)}
+/* Join the dots: the line the child draws between two dots */
+.p2 .joinline{stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;animation:p2join var(--cc-beat) ease forwards}
+@keyframes p2join{to{stroke-dashoffset:0}}
+/* the player's own animations, at the top level: inside the .p2 block they were dropped (a nested @keyframes is not valid),
+   so a step's newest line (dasharray 700, offset 700) stayed invisible while it was the newest (found 9 Nov) */
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{50%{opacity:.35}}
+.p2 .meta,.p2 .tapcue,.p2 .ghost,.p2 .details{font-family:var(--p2-font)}
+.p2 .joinline.ok{stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 145)}.p2 .joinline.bad{stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25)}
+.p2 .joinlayer{pointer-events:none}
+.p2 circle.hit.sel{fill:color-mix(in srgb,var(--acc) 40%,transparent)!important;stroke:var(--acc)!important;stroke-width:2}
+.p2{
+.meta{color:var(--muted);font-size:13px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.switch{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.model{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.mrow{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+.mrow .k{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.st{display:inline-flex;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;color:var(--cc-on-base);white-space:nowrap}
+.arrow{color:var(--muted);font-size:13px}
+@media (max-width:640px){.mrow{grid-template-columns:1fr}}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.forms div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.forms b{display:block}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.idx a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:26px 0;overflow:hidden}
+.qh{padding:16px 20px 8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.qh h3{margin:0;font-size:18px}
+.kind{font-weight:700;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cc-on-base);border-radius:6px;padding:2px 8px;align-self:center}
+.kind.recall{background:var(--k-recall)}.kind.procedure{background:var(--k-procedure)}.kind.problem{background:var(--k-problem)}.kind.reasoning{background:var(--k-reasoning)}
+.qtext{margin:0 20px;font-size:16.5px;line-height:1.55}
+.qtext mark,.stem mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px;transition:background var(--cc-enter)}
+.why1{margin:6px 20px 0;font-size:13px;color:var(--muted)}
+.glance{display:flex;flex-wrap:wrap;margin:14px 20px 4px;align-items:stretch}
+.gbox{flex:1 1 150px;min-width:140px;border-radius:12px;padding:9px 12px;margin:0 18px 8px 0;position:relative;background:var(--soft);border-top:4px solid var(--c)}
+.gbox:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.gbox b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--c);margin-bottom:2px}
+.gbox div{font-size:13.5px;line-height:1.45}
+.tabs{display:flex;gap:4px;margin:14px 20px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:0;background:none;color:var(--muted);padding:8px 12px;font:600 13.5px var(--p2-font);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.player{display:grid;grid-template-columns:minmax(220px,400px) minmax(280px,1fr);gap:22px;padding:18px 20px 22px}   /* the steps keep room for their answer buttons (9 Nov: at 660px they had 198px and wrapped word by word) */
+@media (max-width:820px){.player{grid-template-columns:1fr}.player>.stage{z-index:2}}   /* one column: the picture stays pinned at the top and the steps pass under it, never over it (9 Nov: a two-row MO-05 row was covered by the step cards) */
+.stage{position:sticky;top:12px;align-self:start;background:var(--soft);border-radius:14px;padding:10px}
+.vis{width:100%;height:auto;display:block}
+.vis .ink{stroke:var(--ink);fill:none;stroke-width:1.6}.vis .mut{stroke:var(--muted);fill:none;stroke-width:1.1}.vis .dash{stroke:var(--muted);fill:none;stroke-width:1.2;stroke-dasharray:4 3}
+.vis .now{stroke:var(--acc);fill:none;stroke-width:2.6}.vis .okl{stroke:var(--ok);fill:none;stroke-width:2.4}.vis .warml{stroke:var(--warm);fill:none;stroke-width:2.2}
+.vis .fnow{fill:var(--accsoft);stroke:none}.vis .fok{fill:var(--oksoft);stroke:none}.vis .fwarm{fill:var(--warmsoft);stroke:none}.vis .fcard{fill:var(--card);stroke:var(--line)}
+.vis text{fill:var(--ink);font:13px var(--p2-font)}.vis text.m{fill:var(--muted);font-size:12px}.vis text.b{font-weight:700;font-size:15px}.vis text.a{fill:var(--acc);font-weight:700}.vis text.o{fill:var(--ok);font-weight:700}.vis text.w{fill:var(--warm);font-weight:700}.vis text.big{font-size:17px}
+.vis .enter{animation:fadein var(--cc-draw) ease both}
+.vis .enter path,.vis .enter line{stroke-dasharray:700;stroke-dashoffset:700;animation:draw var(--cc-pulse) ease forwards}
+.vis .enter .fnow,.vis .enter .fok,.vis .enter .fwarm{stroke-dasharray:none;animation:fadein var(--cc-draw) ease both}
+/* reasoning steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{border-radius:12px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--card)}
+.step .lab{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.step .ask{font-size:16px;font-weight:600;margin-top:2px}
+.step.active{box-shadow:var(--cc-shadow-rest,0 2px 14px rgba(40,60,120,.08))}
+.step.done{background:transparent;border-color:transparent;border-left-color:var(--c);padding:4px 14px}
+.step.done .ask{font-weight:500;color:var(--ink2);font-size:14.5px}
+.because{margin-top:3px;font-size:14.5px}
+.because::before{content:"✓ ";color:var(--ok);font-weight:700}
+.step.shown .because::before{content:"shown · ";color:var(--warm);font-weight:700;font-size:12px}
+.work{margin-top:5px;font-size:14.5px;background:var(--soft);border-radius:8px;padding:5px 10px;color:var(--ink2);display:inline-block}
+.work::before{content:"working  ";font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.final{margin-top:6px;border-radius:12px;background:var(--oksoft);color:var(--ok);padding:10px 14px;font-size:16px;font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.opt{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:14.5px var(--p2-font);cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--acc)}.opt.sel{border-color:var(--acc);background:var(--accsoft)}
+.reasons{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.reasons .opt{width:100%}
+.go{border:0;background:var(--acc);color:var(--onacc);border-radius:10px;padding:7px 14px;font:600 13.5px var(--p2-font);cursor:pointer}
+/* the reading screen outside the guided row (Admin, 13 Dec 2026, option A): a line, then the primary button made wider */
+.sx-read-first{margin:14px 0 8px;font-weight:600;color:var(--ink2)}
+.go.sx-start.wide{display:block;min-width:340px;padding:10px 40px;font-size:15px}
+.sx-feedback .sx-read-first{margin:0;font-weight:inherit;color:inherit}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:6px 11px;font-size:13px;cursor:pointer}
+.fb{font-size:14px;margin-top:8px;border-radius:8px;padding:6px 10px;display:none}
+.fb.bad{display:block;background:var(--badsoft);color:var(--bad)}.fb.ok{display:block;background:var(--oksoft);color:var(--ok)}.fb.info{display:block;background:var(--warmsoft);color:var(--warm)}
+input.in{border:0;border-bottom:2px solid var(--acc);background:var(--accsoft);color:var(--ink);border-radius:6px 6px 0 0;padding:3px 8px;font:600 15.5px var(--p2-font);width:100px;text-align:center}
+input.in.wide{width:200px}
+input.in[readonly]{cursor:pointer;caret-color:transparent}input.in.kfocus,.grid2 input.kfocus{outline:2px solid var(--acc);outline-offset:1px}
+.kpad{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-width:330px;margin:8px 0}
+.kpad .key{font:600 17px var(--p2-font);padding:9px 0;border:1px solid var(--line,var(--cc-line2));border-radius:8px;background:var(--card,var(--cc-surface));color:var(--ink);cursor:pointer}
+.kpad .key:active{transform:translateY(1px)}.kpad .key.fn{background:var(--accsoft);font-size:14px}.kpad .go{grid-column:span 2}
+.hint{background:var(--warmsoft);color:var(--warm);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14.5px}
+/* one whole cut into equal parts (Kishor, 11 Nov: separate boxes read as separate wholes): one outer border, parts touching, thin dividers */
+.cells{display:flex;width:max-content;max-width:100%;box-sizing:border-box;margin:6px 0;border:2px solid var(--ink);border-radius:3px;overflow:hidden}.cells span{width:54px;flex-shrink:1;min-width:20px;height:38px;cursor:pointer}.cells span+span{border-left:1px solid var(--ink)}.cells span.on{background:oklch(var(--cc-l-fill2,84%) var(--cc-c-fill2,.155) 85)}
+.cards{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.cards span{width:38px;height:50px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-weight:700;cursor:pointer;background:var(--card)}.cards span.on{background:var(--accsoft);border-color:var(--acc);color:var(--acc)}
+.pv{display:flex;gap:0;margin:8px 0}.pv button{width:56px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:4px 0;cursor:pointer;font:600 13px var(--p2-font);display:flex;flex-direction:column;align-items:center}.pv button span{font-size:22px}
+.pv button:hover{background:var(--accsoft)}
+.order .picked{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;border:1.5px dashed var(--line);border-radius:10px;padding:6px;margin:6px 0}
+.order .picked span{background:var(--accsoft);border-radius:8px;padding:6px 10px;font-size:14px}
+.tri input{width:58px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--card);color:var(--ink)}
+.slots{display:inline-flex;gap:4px;align-items:center;font-size:17px;margin:6px 0}.slots span{min-width:36px;height:34px;border:1.5px dashed var(--muted);border-radius:6px;display:inline-grid;place-items:center;padding:0 6px}
+/* 9 Nov: a tiles sentence wraps at the card's width; a filled box grows with its tile; the lead is plain text */
+.slots{display:flex;flex-wrap:wrap;max-width:100%;row-gap:6px}.slots span{height:auto;min-height:34px;line-height:1.25}.slots span:first-child{min-width:0;padding:0;place-items:center start;text-align:left}
+.vis .hit{fill:transparent;stroke:transparent;cursor:pointer;pointer-events:all}.vis .hit:hover{fill:color-mix(in srgb,var(--cc-base) 16%,transparent)}.vis line.hit{stroke-width:26}.vis line.hit:hover{stroke:color-mix(in srgb,var(--cc-base) 35%,transparent)}
+.vis .hit.sel{fill:color-mix(in srgb,var(--cc-base) 28%,transparent)}.vis line.hit.sel{stroke:color-mix(in srgb,var(--cc-base) 50%,transparent)}
+.grid2{display:grid;grid-template-columns:60px 110px 110px;gap:5px;align-items:center;margin:6px 0}.grid2 div{text-align:center;font-weight:700}.grid2 input{width:104px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--card);color:var(--ink)}
+.tapcue{display:inline-block;margin-top:8px;font-size:13.5px;color:var(--acc);background:var(--accsoft);border-radius:8px;padding:4px 10px}
+.phq{font-size:15.5px;line-height:1.9;background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:6px}
+.ph{border:0;border-bottom:2px dashed var(--acc);background:var(--accsoft);color:inherit;font:inherit;padding:0 4px;border-radius:5px;cursor:pointer}.ph.sel{background:var(--acc);color:var(--onacc)}
+.note{display:none;font-size:12.5px;color:var(--muted);margin-top:6px}
+body.notes .note{display:block}
+.details{margin:4px 20px 0;font-size:13px;color:var(--muted)}.details summary{cursor:pointer}.details .src{background:var(--soft);border-radius:8px;padding:8px 10px;margin:6px 0;color:var(--ink2)}
+/* see it done */
+.wt{display:flex;flex-direction:column;gap:10px}
+.stem{font-size:15.5px;background:var(--soft);border-radius:10px;padding:8px 12px}
+.wt-caption{font-size:14px;color:var(--ink2);min-height:22px}
+.wt ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.wt li{font-size:15px}
+.wt li.cur{font-weight:600}
+.wt li .ans{display:inline-block;background:var(--oksoft);color:var(--ok);border-radius:6px;padding:0 6px;margin-left:4px;animation:fadein var(--cc-beat)}
+.wt li .pending{display:inline-block;width:60px;height:16px;border-bottom:2px solid var(--acc);vertical-align:middle;animation:pulse var(--cc-draw) infinite}
+.stem mark.now,.stem mark.was{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 -2px 0 var(--c)}.stem mark.was{background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:none}
+.ex-steps{display:flex;flex-direction:column;gap:8px}
+.ex{border-left:4px solid var(--c);padding:6px 10px;border-radius:0 8px 8px 0;background:var(--card);opacity:.62;font-size:14px}
+.ex.now{opacity:1;background:color-mix(in srgb,var(--c) 9%,var(--card));animation:fadein var(--cc-beat)}
+.ex .lab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--c);font-weight:700}
+.ex .gl{font-weight:700;font-size:15px;margin:2px 0}
+.ex .say{line-height:1.5}.ex .work{font-family:ui-monospace,monospace;font-size:13.5px;margin-top:4px;animation:fadein var(--cc-beat)}
+.ex b.tie{color:inherit;background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:4px;padding:0 2px}
+.fig .enter{filter:drop-shadow(0 0 2px var(--c))}
+.wt-bar{position:relative;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.wt-fill{position:absolute;inset:0 auto 0 0;background:var(--acc);transition:width var(--cc-enter)}
+.wt-tick{position:absolute;top:0;width:2px;height:6px;background:var(--card)}
+.wt-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.wt-controls select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.find li{margin:7px 0}
+
+
+.fig{width:100%;height:auto;display:block;background:var(--card);border-radius:10px;color:var(--ink)}
+.fig .enter{animation:fadein var(--cc-draw) ease both}.fig .enter line{stroke-dasharray:700;stroke-dashoffset:700;animation:draw var(--cc-pulse) ease forwards}
+.fig .hit{fill:transparent;stroke:transparent;cursor:pointer;pointer-events:all}.fig .hit:hover{fill:color-mix(in srgb,var(--cc-base) 16%,transparent)}.fig line.hit{stroke-width:26}.fig line.hit:hover{stroke:color-mix(in srgb,var(--cc-base) 35%,transparent)}
+.fig .hit.sel{fill:color-mix(in srgb,var(--cc-base) 28%,transparent)}.fig line.hit.sel{stroke:color-mix(in srgb,var(--cc-base) 50%,transparent)}
+.player.solo{grid-template-columns:1fr}.player.solo>.stage{display:none}
+}
+.p2 .fwrap{align-items:center;gap:10px}
+.p2 .fstack{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.p2 .in.fbox{width:58px;height:42px;box-sizing:border-box;text-align:center;font-size:20px;font-weight:600;padding:4px}
+.p2 .in.fbox.whole{height:58px;font-size:26px}
+.p2 .fbar{display:block;width:66px;height:3px;background:currentColor;border-radius:2px}
+.p2 .funit{font-size:18px;font-weight:600}
+.p2 .mpick{stroke:var(--acc)!important;stroke-width:3.5!important;fill:var(--accsoft)!important}
+.p2 .opt.picopt{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:6px}
+.p2 .opt.picopt svg{width:150px;height:auto;display:block}
+.p2 .checknote{margin-top:10px;border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;background:var(--soft)}
+.p2 .checknote summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.p2 .ask.followup{margin-top:14px;font-weight:600}
+
+/* a tap part already right keeps its picks, in its own colour (5 Nov) */
+.p2 .mdone{stroke-width:2.5!important}.p2 .mdone0{fill:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 55)!important;stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 55)!important}.p2 .mdone1{fill:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 145)!important;stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 145)!important}.p2 .mdone2{fill:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 295)!important;stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 295)!important}.p2 .mdone3{fill:oklch(var(--cc-l-fill,92%) var(--cc-c-fill,.12) 95)!important;stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 95)!important}
+
+/* a question on a visual model (figure kind 'vm', WORK.17): the design team's scene, without its own page controls; the question's steps drive it */
+.p2 .pl2-vm .vm-bar,.p2 .pl2-vm .vm-opts,.p2 .pl2-vm .vm-steps,.p2 .pl2-vm .vm-now,.p2 .pl2-vm .vm-chips,.p2 .pl2-vm .vm-hint,.p2 .pl2-vm .vm-ex{display:none!important}
+.p2 .pl2-vm{width:100%}
+/* a label written on a part never takes the tap meant for the part under it (G4 pass 2, Q39): text in a question's own picture lets taps through */
+.p2 .stage svg text{pointer-events:none}
+
+/* G4 subtopic 1 (8 Nov): a tapped line's hit band 18 → 26 units, nearer KIT.37's 44 px on a phone; candidate lines are kept at least ~50 units apart */
+
+/* The player's look (Vinay, 9 Nov: "the whole thing needs to have one background except for the question and the boxes";
+   he picked option C2, "just make the question look like C1B"): one canvas; the question in its own card; the picture on
+   the canvas with no frame or paper of its own; the steps as parts (a), (b), (c) of the question on one rail, the part
+   being answered boxed on a band of its step's colour; the answer buttons are the only other boxes */
+.p2{background:var(--cc-room,#f8f5fe);--p2-paper:var(--cc-room,#f8f5fe)}
+.p2 .stage{background:transparent;padding:0;border-radius:0}
+.p2 .fig{background:transparent;border-radius:0}
+.p2 .q2{background:var(--cc-surface,#fff);border-radius:16px;margin:16px 20px 4px;padding:16px 20px;max-width:none;box-shadow:var(--cc-shadow-rest,0 2px 6px rgba(0,0,0,.08))}
+.p2 .q2::before{content:"Question";display:block;font:700 11px var(--p2-font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+@media (max-width:640px){.p2 .q2{margin:12px 12px 2px;padding:12px 14px}}
+.p2 .steps,.p2 .ex-steps{counter-reset:part;gap:14px}   /* no rail between the picture and the parts (9 Nov) */
+.p2 .steps::before,.p2 .ex-steps::before{content:"Answer it in parts";display:block;font:700 11px var(--p2-font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 -4px}
+.p2 .step,.p2 .step.done,.p2 .step.active,.p2 .ex,.p2 .ex.now{counter-increment:part;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
+.p2 .step .ask::before,.p2 .ex .gl::before{content:"(" counter(part,lower-alpha) ")  ";color:var(--c);font-weight:700}
+.p2 .step.active .ask{display:inline-block;background:var(--cc-surface,#fff);box-shadow:var(--cc-shadow-rest,0 2px 6px rgba(0,0,0,.08));color:var(--ink);font-size:19px;font-weight:700;padding:10px 16px;border-radius:14px;margin:4px 0 6px}   /* the part being answered is a card like the question's (9 Nov) */
+.p2 .step.done .ask{font-size:14px;color:var(--ink2);font-weight:500}
+.p2 .ex:not(.now){opacity:.7}
+.p2 .ex.now{opacity:1}
+.p2 .ex.now .gl{display:inline-block;background:var(--cc-surface,#fff);box-shadow:var(--cc-shadow-rest,0 2px 6px rgba(0,0,0,.08));padding:8px 14px;border-radius:14px}
+.p2 .final{background:transparent;padding:6px 0 6px 16px;border-left:3px solid var(--ok);border-radius:0}
+
+/* the question's statement, then its ask on a line of its own; a line breaks between sentences before inside one (stemLines) */
+.p2 .qs-g{display:block}.p2 .qs{display:inline-block;max-width:100%;text-wrap:balance;vertical-align:top}
+/* a stacked fraction in the statement keeps its own line's room: the drawings' .frac rule (moves.css) pulls it into the lines above and
+   below, which met once the ask took a line of its own (G4 Q372, Q97) */
+.p2 .q2 .frac-wrap .frac,.p2 .sc-qstem .frac-wrap .frac{margin-block:-.05em}
+/* the canvas (9 Nov): laid out at its design width, scaled as a whole; the layout no longer follows the window's width */
+.p2 .p2-fit{position:relative;width:100%;overflow:hidden}
+.p2 .p2-canvas{position:absolute;top:0;left:0;transform-origin:0 0}
+/* the canvas is a Content Canvas board in the practice context (.p2-canvas.cc-board[data-context=practice]; Aswin, 9 Dec 2026), so CC's practice
+   CSS reaches whatever CC draws on it, as its practice JS does. A board only in name: none of .cc-board's own box (canvas.css: the 924 x 519.75
+   stage, its padding, flex and isolation; margin 0 on all inside) reaches the canvas. Zero specificity, so every rule of the player wins and
+   Content Canvas (layer cc) loses. The boards inside it (.at-board, the CC picture's) keep their own margins. */
+:where(.p2-canvas.cc-board){position:revert;left:revert;top:revert;width:revert;height:revert;transform-origin:revert;background:revert;padding:revert;
+  display:revert;flex-direction:revert;gap:revert;justify-content:revert;isolation:revert;user-select:revert;-webkit-user-select:revert;-webkit-touch-callout:revert}
+:where(.p2-canvas.cc-board *):where(:not(.cc-board:not(.vm,.p2-canvas) *)){margin:revert}
+.p2 .p2-canvas .player{grid-template-columns:minmax(300px,440px) minmax(320px,1fr);gap:30px;padding:22px 26px 28px}
+.p2 .p2-canvas.narrow .player{grid-template-columns:1fr;padding:14px 16px 18px}
+.p2 .p2-canvas.narrow .q2{margin:12px 12px 2px;padding:12px 14px;font-size:17px}
+/* type on the design system's scale at its canvas width (924): the question at --cc-body-size, the rest in step with it */
+.p2 .p2-canvas:not(.narrow) .q2{font-size:var(--cc-body-size,24px);padding:20px 26px;margin:20px 26px 6px}
+.p2 .p2-canvas:not(.narrow) .q2::before,.p2 .p2-canvas:not(.narrow) .steps::before,.p2 .p2-canvas:not(.narrow) .ex-steps::before{font-size:13px}
+.p2 .p2-canvas:not(.narrow) .step .ask{font-size:20px}
+.p2 .p2-canvas:not(.narrow) .step.active .ask{font-size:24px;padding:12px 18px}
+.p2 .p2-canvas:not(.narrow) .step.done .ask{font-size:17px}
+.p2 .p2-canvas:not(.narrow) .step .lab,.p2 .p2-canvas:not(.narrow) .ex .lab{font-size:13px}
+.p2 .p2-canvas:not(.narrow) .because,.p2 .p2-canvas:not(.narrow) .work{font-size:18px}
+.p2 .p2-canvas:not(.narrow) .final{font-size:20px}
+.p2 .p2-canvas:not(.narrow) .ex{font-size:18px}.p2 .p2-canvas:not(.narrow) .ex .gl{font-size:19px}
+.p2 .p2-canvas:not(.narrow) .opt{font-size:18px;padding:10px 14px}.p2 .p2-canvas:not(.narrow) .go{font-size:16px;padding:9px 16px}
+.p2 .p2-canvas:not(.narrow) input.in{font-size:19px}.p2 .p2-canvas:not(.narrow) .kpad .key{font-size:21px}
+.p2 .p2-canvas:not(.narrow) .tapcue,.p2 .p2-canvas:not(.narrow) .meta,.p2 .p2-canvas:not(.narrow) .ghost{font-size:16px}
+.p2 .p2-canvas:not(.narrow) .details,.p2 .p2-canvas:not(.narrow) .hint,.p2 .p2-canvas:not(.narrow) .fb{font-size:16px}
+.p2 .p2-canvas:not(.narrow) .anim-n{font-size:14px}.p2 .p2-canvas:not(.narrow) .anim-ctl .anim-play{width:40px;height:40px}
+.p2 .p2-canvas .stage{position:static}
+
+/* the animation control on the picture (9 Nov): Play and a slider through every state the picture has been in so far */
+.p2 .anim-ctl{display:flex;align-items:center;gap:10px;margin:10px 4px 2px}
+.p2 .anim-ctl[hidden]{display:none}
+.p2 .anim-ctl .anim-play{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none}
+.p2 .anim-ctl input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:28px;cursor:pointer}
+.p2 .anim-ctl .anim-n{font:600 12px var(--p2-font);color:var(--muted);min-width:44px;text-align:right}
+/* 9 Nov (Vinay, on a single number answer: "it feels like you're taking a box from the fraction (the top box) and just laying
+   it. It does not feel like it is a single number entry box"): a single number box is the kit's Number answer box (design
+   file `numeric`, Hithesh, PR 228): a whole rounded box with a 2 px edge, 52 high, the number centred, the picked hue and a
+   ring when it is the box the keys type into. A fraction's boxes keep their own top-bar-bottom look. */
+.p2 .ctl>input.in:not(.fbox){box-sizing:border-box;height:52px;width:120px;padding:0 14px;border:2px solid var(--line2);border-radius:14px;background:var(--card);font-size:22px;font-weight:600}
+.p2 .ctl>input.in.wide:not(.fbox){width:170px}
+.p2 .ctl>input.in.kfocus:not(.fbox){outline:none;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
+.p2 .p2-canvas:not(.narrow) .ctl>input.in:not(.fbox){font-size:24px}
+/* and a key's word stays inside its key ("Clear" spilled out at the wide canvas's 21 px) */
+.kpad .key{min-width:0;overflow:hidden;white-space:nowrap}
+.p2 .p2-canvas:not(.narrow) .kpad .key.fn,.p2 .kpad .key.fn{font-size:14px}
+/* The wrong shake's mark (KIT.64): a wrong thing tapped on a drawn picture, a cell or a point turns the wrong role's red (hue 25,
+   as .joinline.bad); a visual model's own part takes the kit's own wrong state (data-state="wrong", models.js / moves.css) instead */
+.p2 .pl2-wrong:not(.vm *){stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25);stroke-width:3}
+.p2 .cells>span.pl2-wrong{outline:3px solid oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25);outline-offset:-3px}
+.p2 .pt circle.pl2-wrong{fill:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25)}
+
+/* a picture option drawn by a visual model (W-KIT-1, 10 Nov; KIT.102): a still of the scene, without its card or controls,
+   at one width; the stills of a question share one frame (frameStills), so they are at one scale. Nothing in it takes a tap:
+   the option is the target, and a wrong one is marked and shakes (KIT.64) */
+.p2 .opt.picopt .pl2-optvm{display:block;width:var(--picopt-w,170px);pointer-events:none}
+.p2 .opt.picopt .pl2-optvm .vm-board{border:0;padding:0;background:none;border-radius:0}
+.p2 .opt.picopt .pl2-optvm svg.vm-svg{width:100%;height:auto}
+.p2 .opt.picopt.pl2-wrong{border-color:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25);box-shadow:0 0 0 1px oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25)}
+/* the player as host of the StepPanels component (site/step-panels/, KIT.51): the question above it in a smaller type,
+   the component's grid in place of the player's own, the picture in its visual slot as it is */
+.p2 .p2-canvas.panels .q2{font-size:18px;padding:12px 18px;margin:14px 22px 2px}
+.p2 .p2-canvas.panels .player.sx-host{display:block;padding:16px 22px 24px}
+.p2 .sx-visual>.stage{position:static}
+/* See it done on the panels: the step being told is one card in the middle, at full strength (done steps are looked back on
+   from the nav, not dimmed in a list); its play bar sits under it in the component's foot */
+.p2 .sx-see .ex,.p2 .sx-see .ex:not(.now){opacity:1}
+.p2 .p2-canvas.panels .sx-see .ex{font-size:20px}.p2 .p2-canvas.panels .sx-see .ex .gl{font-size:22px}
+.p2 .p2-canvas.panels .sx-see .ex .lab{font-size:13px}
+.p2 .sx-foot{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.p2 .sx-foot:empty{display:none}   /* an empty foot takes no room (step-panels.css says so too; the room loads this sheet after it, so it says it here: 22 px of the middle, G4 Q994, 15 Dec 2026) */
+.p2 .sx-foot .wt-controls{font-size:14px}
+/* the guided flow (KIT.52–KIT.54): a widget's own reply and its Check button move to the fixed strip and the fixed row
+   of buttons under the panels, so they are hidden where the widget draws them */
+.p2 .sx-box .sx-mid .fb{display:none!important}
+.p2 .sx-box [data-proxied]{display:none!important}
+.p2 .sx-box .sx-own{gap:16px}
+.p2 .sx-box .sx-own .ask{font-size:22px;font-weight:700}
+.p2 .sx-box .sx-own .final{display:none}
+/* DL-parts (locked 13 Nov on the 16:9 frame): the parts at once in the middle, (a) (b) (c); the verdict on the letter pill
+   (right hue 145 ✓, wrong hue 25 ✕), the words in the strip; a waiting part rests at 0.4 (KIT.68); the list scrolls inside
+   its column (KIT.45), the picture, the strip and the buttons never move */
+.p2 .sx-box .sx-parts{overflow-y:auto;min-height:0}
+.p2 .parts{display:flex;flex-direction:column;gap:18px}
+.p2 .parts>.part[hidden]{display:none}   /* KIT.55 v8: a part not yet on screen (the one before it not answered) */
+.p2 .part{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);transition:opacity var(--cc-morph,240ms)}
+.p2 .part[data-state=wait]{opacity:.4;pointer-events:none}
+.p2 .part[data-state=open]{border-color:oklch(var(--cc-l-base,58%) var(--cc-c-base,.14) 250)}
+.p2 .part-head{display:flex;align-items:baseline;gap:10px}
+.p2 .part-pill{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:34px;justify-content:center;padding:2px 9px;border-radius:999px;font-weight:700;font-size:15px;background:var(--cc-surface2,#f1f3f5);color:var(--ink)}
+.p2 .part-pill[data-v=ok]{background:var(--oksoft);color:var(--ok)}.p2 .part-pill[data-v=ok]::after{content:"✓"}
+.p2 .part-pill[data-v=bad]{background:var(--badsoft);color:var(--bad)}.p2 .part-pill[data-v=bad]::after{content:"✕"}
+.p2 .part-ask{font-size:18px;font-weight:600;line-height:1.35}
+.p2 .p2-canvas:not(.narrow) .part-ask{font-size:20px}
+.p2 .part-wait{font-size:15px;color:var(--ink2);font-style:italic}
+.p2 .part .tapcue{display:none}
+/* one keypad (open point #14): with two or more number parts only the part in hand shows its pad; the others show their
+   boxes, and a tap on one takes it in hand */
+.p2 .parts.one-pad .part:not(.hand) :is(.kpad,.at-fl-pad){display:none}
+.p2 .parts.one-pad .part.hand[data-state=open]{border-color:oklch(var(--cc-l-base,58%) var(--cc-c-base,.14) 250);border-width:2.5px}
+/* tap_model.paint (locked 13 Nov): one chip per part, its letter pill, its colour swatch, its words and a running count; the
+   part in hand outlined in the action role, the others resting; each coloured piece carries its part's letter */
+.p2 .parts.paint{gap:10px}
+.p2 .parts.paint .part{padding:0;border:none;background:none}
+.p2 .paint-chip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.p2 .paint-chip:hover{border-color:var(--muted)}
+.p2 .paint-chip[aria-pressed=true]{border:2.5px solid oklch(var(--cc-l-base,58%) var(--cc-c-base,.14) 250);padding:11px 13px}
+.p2 .paint-chip:disabled{cursor:default}
+.p2 .parts.paint .part[data-state=rest] .paint-chip{opacity:.78}
+.p2 .paint-sw{flex:none;width:22px;height:22px;border-radius:6px;border:1px solid var(--line)}
+.p2 .paint-chip .part-ask{flex:1}
+.p2 .paint-n{flex:none;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vm .paint-l{font-weight:700;pointer-events:none;fill:var(--cc-ink,#1d2330)}
+.p2 .sx-replay .lab{color:var(--c)}
+.p2 .sx-box .sx-mid .at-act,.p2 .sx-box .sx-mid .at-fb,.p2 .sx-box .sx-mid .at-verdict{display:none!important}
+
+/* what the question taught (STEP.42, 11 Nov): after the answer, one sentence in the child's words; drafted for the design team */
+.learned{margin-top:10px;border:1.5px solid var(--ok);background:var(--oksoft);border-radius:12px;padding:10px 14px}
+.learned-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+.learned-t{font-size:17px;line-height:1.4}
+.p2 .p2-canvas:not(.narrow) .learned-t{font-size:19px}
+
+/* See it done and Step by step, cleaner (Vinay, 11 Nov: "This is a lot more cleaner" on the mock-up): the authoring stage
+   (Comprehend, Connect, Compute) is not shown to the child, and the step count is said once, in the head, not again in the
+   play bar. Drafted for the design team. */
+.p2 .sx-pane .lab, .p2 .ex .lab, .p2 .sx-see .lab { display: none }
+.p2 .sx-foot .wt-controls > span:last-child { display: none }
+.p2 .sx-say { font-size: 19px; font-weight: 600; line-height: 1.35 }
+.p2 .sx-why { margin-top: 6px; color: var(--mute, inherit); font-size: 15px }
+.p2 .sx-why > summary { cursor: pointer; font-weight: 600; color: var(--acc, inherit) }
+
+/* one bar under the telling (11 Nov): back · play / pause / watch again · next, then the speed; centred */
+.p2 .wt-controls.one-bar{justify-content:center;gap:10px}
+.p2 .wt-controls.one-bar .wt-arrow{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;font-size:15px;padding:0}
+.p2 .wt-controls.one-bar .go{border-radius:999px;min-width:150px;padding:9px 18px}
+.p2 .wt-controls.one-bar label{margin-left:6px}
+/* (11 Nov, #364: an empty strip or button row took no room, so full screen would fit without scrolling. Retired the same day
+   by the 16:9 frame, KIT.45: the frame always fits, and the strip and the row keep their places, empty or not, KIT.52.) */
+/* the 16:9 frame (KIT.45; Hithesh, 11 Nov): the guided flow on one fixed canvas, scaled whole to the host's width and
+   height. Fixed rows (Hithesh, 16 Nov: "the frame should have stayed the same"): the question's zone is a set height at the
+   top (--fr-q), and the panels, the strip and the buttons are StepPanels' fixed rows under it, so every zone is the same
+   size and in the same place for every question and every form. A question longer than its zone is set a size smaller
+   (fitQuestion in the player), and past that it scrolls inside its box; it never takes height from the panels. */
+.p2 .p2-canvas.frame{display:grid;grid-template-rows:var(--fr-q,130px) minmax(0,1fr);overflow:hidden}
+.p2 .p2-canvas.frame>.p2-qzone{min-height:0;overflow:hidden}
+.p2 .p2-canvas.frame>.p2-qzone>.q2{margin:10px 22px 0;padding:10px 18px;box-sizing:border-box;max-height:calc(var(--fr-q,130px) - 10px);overflow-y:auto;overscroll-behavior:contain}
+.p2 .p2-canvas.frame>.player.sx-host{min-height:0;display:flex;flex-direction:column;padding:8px 26px 12px}
+.p2 .p2-canvas.frame>.player.sx-host>.sx-box{flex:1 1 0;min-height:0}
+/* the picture fills its box (the box is the zone, a fixed size): every wrapper between the zone and the drawing takes the
+   whole of it, and the drawing is scaled to fit, centred, by its viewBox. A drawing that changes shape as it plays changes
+   its scale inside the box, never the box. */
+.p2 .sx.sx-z.sx-fillh .sx-visual>.stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-self:stretch}   /* .stage's own align-self:start (the page layout) would shrink it to its drawing */
+.p2 .sx.sx-z.sx-fillh .sx-visual :is(.art-live,.art-scrub){flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.p2 .sx.sx-z.sx-fillh .sx-visual :is(.art-live,.art-scrub)[hidden]{display:none}
+.p2 .sx.sx-z.sx-fillh .sx-visual :is(.art-live,.art-scrub)>*{flex:1 1 0;min-height:0}
+.p2 .sx.sx-z.sx-fillh .sx-visual .pl2-vm{display:flex;flex-direction:column}
+.p2 .sx.sx-z.sx-fillh .sx-visual :is(.vm-board,.vm-board>div){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.p2 .sx.sx-z.sx-fillh .sx-visual svg:not(svg svg){flex:1 1 0;min-height:0;width:100%;height:100%;max-height:none}
+.p2 .sx.sx-z.sx-fillh .sx-visual .shade-stage{min-height:0}
+/* the end, compact (12 Nov; endPane): a long answer of several parts, one to a line; the workings in one box, a line each */
+.p2 .sx-end .final-many{display:flex;flex-direction:column;gap:4px}
+.p2 .sx-end .final-parts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:.86em;line-height:1.35}
+.p2 .sx-end .final-parts b{color:var(--ok);margin-right:2px}
+.p2 .sx-worked{gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.p2 .sx-worked-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.p2 .sx-pane .sx-worked .work{display:block;margin:0;padding:2px 0;border:0;border-radius:0;background:none}
+.p2 .sx-pane .sx-worked .work::before{content:none}
+.p2 .sx-pane .sx-worked .work + .work{border-top:1px dashed var(--line);padding-top:5px;margin-top:3px}
+
+/* the shade strip on the stage (PIC.8): the strip is the whole, drawn big in the picture's place */
+.p2 .shade-stage{display:flex;align-items:center;justify-content:center;width:100%;min-height:160px;padding:16px;box-sizing:border-box}.p2 .shade-stage .cells{margin:0}.p2 .shade-stage .cells{max-width:100%}.p2 .shade-stage .cells span{width:140px;height:100px;min-width:28px}
+
+/* no picture beside picture options (Vinay, 16 Nov, G4 Q457): On your own answered in picture options, on an item with no
+   picture of its own, draws no picture; the picture's column and its gap close and the cards take the whole middle, as the
+   stage gives the picture the whole width (KIT.52). Step by step and See it done open the column again. */
+.p2 .sx.sx-z.sx-nopic{--sx-visw:0px;--sx-gap2:0px}
+.p2 .sx.sx-z.sx-nopic .sx-visual{visibility:hidden;padding:0;border:0;overflow:hidden}
+/* word options beside a picture whose shapes are lettered (16 Nov, G4 Q465): letters name the shapes only, so the options carry
+   no letter badge; a picked, right or wrong option still shows on its border and ground */
+.p2 .pl2-at-nolet .at-opt .at-let{display:none}
+
+/* 16 Nov (Vinay, on G4 M3 in the Methods page's panel: "when you're writing a fraction a/b, the line in between a and b is not
+   visible … this needs to be looked at for all players"): the player draws its own fraction bar, so a fraction it writes keeps its
+   line on every page it plays on (it had relied on the host page's .frac rule, which the Methods page scopes to #mtp only) */
+.frac-wrap{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 1px}
+.frac-wrap .frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.86em;line-height:1.05}
+.frac-wrap .frac>span:first-child{border-bottom:max(1.3px,.07em) solid currentColor;padding:0 2px}
+.frac-wrap .frac>span:last-child{padding:0 2px}
+.sx-it .sx-t:has(.frac-wrap){line-height:2.3}   /* Issues #322: a step's name with a stacked fraction keeps its lines apart (the nav item grows; nothing moves) */
+/* On your own's form at the end of Step by step and See it done (Vinay, 16 Nov, G4 Q213): See it done's closing frame shows On
+   your own's own input, filled with the answer, a still above "So: …"; its controls (Check, Clear, the keypad, a tap cue) are not
+   shown, since it takes no input. Step by step's closing step is On your own's input, answered as any step is. */
+.p2 .own-close{margin:0 0 12px}
+.p2 .own-close-h{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.p2 .own-close .parts{gap:10px}
+.p2 .own-solved :is(.kpad,.at-fl-pad,button.go,button.ghost,.at-act,.tapcue,.meta){display:none!important}
+.p2 .own-solved .part[data-state=open]{border-color:var(--line)}
+.p2 .own-step .own-close .part:only-child{padding:0;border:none;background:none}
+/* ===== one step card (STEP.24, 17 Nov) ===== a tried option stays where it was, crossed out and closed; the right one is the child's own last tap */
+/* a tried option takes a tap again: the tap clears it (B151, 10 Dec 2026) */
+.at-opt[data-tried],.at-tile[data-tried],button.opt[data-tried],.pv>button[data-tried]{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px;filter:saturate(.4)}
+.at-opt[data-tried] *,.at-tile[data-tried] *,button.opt[data-tried] *{text-decoration:inherit}
+/* the answer shown after three misses on an input that is not a pick: the child puts it in */
+.sx-show{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:10px 0;padding:10px 14px;border-radius:12px;font-size:18px;font-weight:600;color:var(--sx-ink,inherit);background:color-mix(in srgb,var(--sx-info,var(--cc-base)) 10%,var(--sx-card,transparent));border:1px solid color-mix(in srgb,var(--sx-info,var(--cc-base)) 40%,transparent)}
+.sx-show .sx-k{font:700 12px var(--sx-font,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--sx-muted,inherit)}
+.sx-show .sx-do{font-size:15px;font-weight:500;color:var(--sx-muted,inherit)}
+/* See it done: the option the player taps, the moment it is tapped */
+.sx-tapped{animation:sxTap var(--cc-beat) ease-out 1}
+@keyframes sxTap{0%{transform:scale(1)}40%{transform:scale(.96)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sx-tapped{animation:none}}
+/* a done card keeps its input, closed */
+.sx-pane.done .sx-answer[inert],.sx-card .sx-answer[inert]{cursor:default}
+/* ===== See it done as cards (5f, 17 Nov; opts.see 'cards'; seeCards in the player) =====
+   The approved storyboard, built: the question on top in the problem-statement style, the part being read lit in its hue; one
+   full card (a neutral cc-surface ringed in its hue) with the picture and the board centred together, the caption line, and
+   the dots, ‹ ›, the "n of N" chip and ↻ inside the card. The layout is planned once from all the cards (SEE.7): the picture's
+   box, a slot for every fact, the answer over the board's space, the foot row where the question's own form will show; nothing
+   changes size or place between cards. Every colour, size, radius, shadow and motion is a Content Canvas 2.4.0 token or
+   component (KIT.15, KIT.40 to KIT.42). The canvas is the design system's 924 x 520 board; a phone lays it out 520 wide. */
+.p2 .p2-canvas.sx-lay{display:flex;flex-direction:column;overflow:hidden}
+.p2 .sx-lay .pl2-vm{width:100%;height:100%;display:flex;flex-direction:column}
+.p2 .sx-lay .pl2-vm .vm-board{flex:1;min-height:0;border:0;padding:0;background:none;border-radius:0;display:flex}
+.p2 .sx-lay .pl2-vm .vm-board>div{flex:1;min-width:0;min-height:0;display:flex}
+.p2 .sx-lay .pl2-vm svg.vm-svg{width:100%;height:100%}
+.p2 .p2-canvas.sx-lay-cards{background:linear-gradient(180deg,var(--cc-room-top),var(--cc-room-bottom))}
+.p2 .p2-canvas.sx-lay.sx-lay-cards>.q2.sc-q{position:relative;left:auto;top:auto;width:auto;display:block;flex:none;margin:12px 34px 0;padding:0;max-width:none;
+ background:transparent;box-shadow:none;border-radius:0;-webkit-line-clamp:unset;overflow:visible;font-size:var(--cc-body-size);line-height:1.45;font-weight:var(--cc-w-content);color:var(--cc-body);z-index:auto}
+.p2 .p2-canvas.sx-lay-cards>.q2.sc-q::before{display:none}
+/* a read phrase lit or used changes only its colour and its highlight: no padding, no weight, no figures of another width, so the
+   question never reflows (SEE.7); the highlight's breathing room is a shadow, which takes no space */
+.p2 .sx-lay-cards .sc-q .sc-read{font-weight:inherit;font-variant-numeric:inherit;padding:0;border-radius:var(--cc-r-chip);-webkit-box-decoration-break:clone;box-decoration-break:clone;
+ transition:background var(--cc-enter) var(--cc-ease-out),box-shadow var(--cc-enter) var(--cc-ease-out),color var(--cc-enter) var(--cc-ease-out)}
+.p2 .sx-lay-cards .sc-q .sc-read.cc-problem-q{background:var(--cc-fill);box-shadow:0 0 0 4px var(--cc-fill);color:var(--cc-text)}
+.p2 .sx-lay-cards .sc-q .sc-read.sc-used{color:var(--cc-text)}
+.p2 .p2-canvas.sx-lay-cards>.player.sc-host{position:relative;flex:1 1 0;min-height:0;display:flex;padding:14px;gap:0;grid-template-columns:none}
+.p2 .sx-lay-cards .sc-card{position:relative;flex:1;min-width:0;min-height:0;padding:0;border-radius:var(--cc-r-shape);box-shadow:var(--cc-shadow-raised),inset 0 0 0 var(--cc-selected) var(--cc-base);touch-action:pan-y;overflow:hidden;--p2-paper:var(--cc-surface)}
+.p2 .sx-lay-cards .sc-qstem{position:absolute;left:84px;right:84px;top:56px;bottom:56px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;z-index:2;pointer-events:none}
+.p2 .sx-lay-cards .sc-qstem[hidden]{display:none}
+.p2 .sx-lay-cards .sc-qstem.sc-qstem-top{top:48px;bottom:auto}
+.p2 .sx-lay-cards.lay-narrow .sc-qstem{left:22px;right:22px}
+.p2 .sx-lay-cards .sc-refused{padding:var(--cc-gap-surface);display:flex;flex-direction:column;gap:var(--cc-gap-tight);--cc-base:var(--cc-line2)}
+.p2 .sx-lay-cards .sc-refused ul{margin:0;padding-left:20px}
+/* the body: the picture's box and the board's space, sized by the player once, centred together across and down */
+.p2 .sx-lay-cards .sc-body{position:absolute;left:84px;right:84px;top:12px;bottom:40px;display:flex;align-items:center;justify-content:center;gap:var(--cc-gap-block)}
+.p2 .sx-lay-cards .sc-body.sc-nopic>.sc-pic{display:none}
+.p2 .sx-lay-cards .sc-pic{position:relative;flex:none;min-width:0;min-height:0}
+.p2 .sx-lay-cards .sc-ring{position:absolute;border-radius:var(--cc-r-media);pointer-events:none;z-index:1}
+.p2 .sx-lay-cards .sc-ring[hidden]{display:none}
+.p2 .sx-lay-cards .sc-pic svg .sc-lit{stroke:var(--cc-base);stroke-width:var(--cc-emphasis-stroke)}
+.p2 .sx-lay-cards .sc-pic>.stage{position:absolute;inset:0;display:flex;padding:0;background:transparent;align-self:stretch;justify-self:stretch}
+.p2 .sx-lay-cards .sc-pic.sc-room>.stage{inset:24px}   /* room round the picture for tokens, kept on every card */
+.p2 .sx-lay-cards .sc-pic .art-live{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.p2 .sx-lay-cards .sc-pic .art-live>svg,.p2 .sx-lay-cards .sc-pic .art-live .fig{width:100%;height:100%;max-height:100%}
+.p2 .sx-lay-cards .sc-pic .fig .sc-enter{animation:sc-in var(--cc-enter) var(--cc-ease-out) both}
+@keyframes sc-in{from{opacity:0}to{opacity:1}}
+.p2 .sx-lay-cards .sc-boardbox{position:relative;flex:none;min-width:0}
+.p2 .sx-lay-cards .sc-col{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--cc-gap-tight);min-width:0;max-height:100%}
+.p2 .sx-lay-cards .sc-col>.sc-cap{position:static;flex:none;width:100%;display:block}
+/* the facts (SEE.11, SEE.13): every slot is there from the start, empty until its card brings its fact */
+.p2 .sx-lay-cards .sc-board{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--cc-gap-inner);min-width:0;height:100%}
+.p2 .sx-lay-cards .sc-board.sc-two{display:grid;grid-template-columns:repeat(2,max-content);align-content:center;gap:var(--cc-gap-inner)}
+.p2 .sx-lay-cards .sc-fact{display:flex;align-items:center;gap:var(--cc-gap-inner);padding:8px 18px;border-radius:var(--cc-r-row);transition:background var(--cc-enter) var(--cc-ease-out),color var(--cc-enter) var(--cc-ease-out)}
+.p2 .sx-lay-cards .sc-fact.sc-wait,.p2 .sx-lay-cards .sc-fact.sc-gone{visibility:hidden}
+.p2 .sx-lay-cards .sc-fact .sc-w{color:inherit;max-width:7.5em;text-wrap:balance}
+.p2 .sx-lay-cards .sc-wcol{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:inherit}
+.p2 .sx-lay-cards .sc-fact .cc-figure-value,.p2 .sx-lay-cards .sc-ppl{flex:none;white-space:nowrap}
+.p2 .sx-lay-cards .sc-fact[data-state=complete] .cc-figure-value{color:var(--cc-muted)}
+.p2 .sx-lay-cards .sc-fact .cc-fraction{font-size:inherit}
+.p2 .sx-lay-cards .sc-ppl{display:flex;gap:6px}
+.p2 .sx-lay-cards .sc-ppl.sc-sent{display:none}   /* its tokens gone to the picture: the panel keeps its size (min-height), its words centred */
+.p2 .sx-lay-cards .sc-ppl i,.p2 .sx-lay-cards .sc-tok{width:28px;height:28px;border-radius:var(--cc-r-circle);background:var(--cc-base);color:var(--cc-on-base);display:grid;place-items:center;font-size:var(--cc-label);font-weight:var(--cc-w-destination);font-style:normal;line-height:1}
+.p2 .sx-lay-cards .sc-fact[data-state=complete] .sc-ppl i{background:var(--cc-faint)}
+.p2 .sx-lay-cards .sc-many .sc-board{display:grid;grid-template-columns:repeat(2,max-content);align-content:center;gap:var(--cc-gap-tight)}
+.p2 .sx-lay-cards .sc-many .sc-fact .sc-w{max-width:8em}
+.p2 .sx-lay-cards .sc-many .sc-fact{padding:6px 14px;gap:var(--cc-gap-tight)}
+.p2 .sx-lay-cards .sc-many .sc-fact .cc-figure-value{font-size:var(--cc-label)}
+/* tokens on the picture (SEE.12), the numbers in flight */
+.p2 .sx-lay-cards .sc-tokens,.p2 .sx-lay-cards .sc-fly{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:visible}
+.p2 .sx-lay-cards .sc-tok{position:absolute;transform:translate(-50%,-50%)}
+.p2 .sx-lay-cards .sc-tok-n{position:absolute;transform:translate(-50%,-50%);font-size:var(--cc-label);font-weight:var(--cc-w-destination);color:var(--cc-text)}
+.p2 .sx-lay-cards .sc-ghost{position:absolute;margin:0;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;white-space:nowrap;z-index:4}
+/* the find card (SEE.9, SEE.14): the answer takes the board's space, at hero size */
+.p2 .sx-lay-cards .sc-ans{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+.p2 .sx-lay-cards .sc-ans>*{pointer-events:auto}
+.p2 .sx-lay-cards .sc-built{display:flex;flex-direction:column;align-items:center;gap:var(--cc-gap-tight);flex:none}
+.p2 .sx-lay-cards .sc-big{font-size:var(--cc-hero)}
+.p2 .sx-lay-cards .sc-fw{text-align:center}
+.p2 .sx-lay-cards .sc-part{display:flex;flex-direction:column;align-items:center;gap:2px}
+.p2 .sx-lay-cards .sc-part .cc-figure-value{font-size:var(--cc-hero)}
+.p2 .sx-lay-cards .sc-built[data-form=sort]{align-items:stretch;gap:var(--cc-gap-inner);padding-top:0}
+.p2 .sx-lay-cards .sc-group{display:flex;align-items:center;gap:var(--cc-gap-inner)}
+.p2 .sx-lay-cards .sc-glab{font-size:var(--cc-body-size);min-width:1.6em;text-align:center}
+.p2 .sx-lay-cards .sc-glab .cc-fraction{font-size:inherit}
+.p2 .sx-lay-cards .sc-items{display:flex;flex-wrap:wrap;gap:var(--cc-gap-tight)}
+.p2 .sx-lay-cards .sc-own{flex:none;overflow:hidden}
+.p2 .sx-lay-cards .sc-own-in{transform-origin:0 0}
+.p2 .sx-lay-cards .sc-own .own-close{margin:0}
+.p2 .sx-lay-cards .sc-own .fb{display:none}   /* the filled form needs no verdict line: the answer above is the verdict */
+/* the question's form on the cards is seen, not used (SEE.4, SEE.9): no instruction or hint to tap, no header; its contents centred in its row */
+.p2 .sx-lay-cards .sc-own :is(.own-close-h,.at-fl-note,.at-note,.at-hint,.at-q,.at-fb,.tapcue,.meta,.part-wait,.sx-show,.kpad,.at-fl-pad,.at-act,button.go,button.ghost){display:none!important}
+.p2 .sx-lay-cards .sc-own :is(.ctl,.at-stage,.at-bwrap){justify-content:center}
+/* the foot row, reserved from the first card where the question's own form will show (SEE.9) */
+.p2 .sx-lay-cards .sc-foot{position:absolute;left:84px;right:84px;bottom:34px;height:var(--sc-foot-h,0px);display:flex;align-items:center;justify-content:center;z-index:2}
+.p2 .sx-lay-cards .sc-foot[hidden]{display:flex;visibility:hidden}
+/* See it done reached from the flow (24 Nov): the flow's close after the last card, over the foot */
+.p2 .sc-flow-end{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100% - 32px);box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 16px;z-index:5;padding:12px 20px;border-radius:var(--cc-radius-lg,16px);background:var(--cc-surface,#fff);box-shadow:var(--cc-shadow-raised)}
+.p2 .sc-flow-end .cc-body{margin:0;text-align:center}
+.p2 .sx-lay-cards .sc-foot .own-close-h{display:none}
+.p2 .sx-lay-cards .sc-foot :is(.own-close,.parts,.part,.part-in){margin:0;padding:0;gap:0}
+.p2 .sx-lay-cards .sc-card.sc-has-foot .sc-body{bottom:calc(42px + var(--sc-foot-h,0px))}
+.p2 .sx-lay-cards .sc-card.sc-has-foot .sc-cap{bottom:calc(40px + var(--sc-foot-h,0px))}
+/* the chrome, inside the card (SEE.2) */
+.p2 .sx-lay-cards .sc-chip{position:absolute;left:14px;top:12px;z-index:3}
+.p2 .sx-lay-cards .sc-replay{position:absolute;right:14px;top:12px;min-width:44px;min-height:44px;padding:0;border-radius:var(--cc-r-circle);z-index:3}
+.p2 .sx-lay-cards .sc-nav{position:absolute;top:50%;margin-top:-32px;min-width:64px;min-height:64px;padding:0;border-radius:var(--cc-r-circle);font-size:var(--cc-statement);z-index:3}
+.p2 .sx-lay-cards .sc-prev{left:12px}.p2 .sx-lay-cards .sc-next{right:12px}
+.p2 .sx-lay-cards .sc-cap{position:absolute;left:84px;right:84px;bottom:42px;text-align:center;line-height:1.3;text-wrap:balance}
+.p2 .sx-lay-cards .sc-dots{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:var(--cc-gap-tight)}
+.p2 .sx-lay-cards .sc-dot{position:relative;width:10px;height:10px;padding:0;border:0;border-radius:var(--cc-r-pill);background:var(--cc-line2);cursor:pointer;transition:width var(--cc-enter) var(--cc-ease-move),background var(--cc-enter) ease}
+.p2 .sx-lay-cards .sc-dot::before{content:"";position:absolute;inset:-12px -4px}
+.p2 .sx-lay-cards .sc-dot.done{background:var(--cc-faint)}
+.p2 .sx-lay-cards .sc-dot.on{width:30px;background:var(--cc-base)}
+.p2 .sx-lay-cards .sc-dot:focus-visible,.p2 .sx-lay-cards .sc-nav:focus-visible,.p2 .sx-lay-cards .sc-replay:focus-visible{outline:2px solid var(--cc-base);outline-offset:3px}
+/* a phone: the question, then the card; in the card the picture's box on top, the board's space under it, the foot row */
+.p2 .p2-canvas.sx-lay.sx-lay-cards.lay-narrow>.q2.sc-q{margin:16px 22px 0}
+.p2 .sx-lay-cards.lay-narrow .sc-body{left:14px;right:14px;top:60px;bottom:calc(104px + var(--sc-cap-h,32px));flex-direction:column}
+.p2 .sx-lay-cards.lay-narrow .sc-board,.p2 .sx-lay-cards.lay-narrow .sc-many .sc-board{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:var(--cc-gap-tight);max-width:100%}
+.p2 .sx-lay-cards.lay-narrow .sc-nav{top:auto;bottom:14px;margin-top:0}
+.p2 .sx-lay-cards.lay-narrow .sc-cap{left:18px;right:18px;bottom:92px}
+.p2 .sx-lay-cards.lay-narrow .sc-dots{bottom:41px}
+.p2 .sx-lay-cards.lay-narrow .sc-foot{left:18px;right:18px;bottom:88px}
+.p2 .sx-lay-cards.lay-narrow .sc-card.sc-has-foot .sc-body{bottom:calc(110px + var(--sc-foot-h,0px) + var(--sc-cap-h,32px))}
+.p2 .sx-lay-cards.lay-narrow .sc-card.sc-has-foot .sc-cap{bottom:calc(98px + var(--sc-foot-h,0px))}
+
+/* Slide on the picture (KIT.72, 17 Nov): the design system's Slider under the picture, full width; its label is read by a screen reader
+   (the cue above already says it on screen) */
+.pl2-slide.cc-control{display:block;max-width:520px;margin:4px auto 0;padding:0 8px}
+.pl2-slide .cc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pl2-slide .cc-slider{max-width:none;width:100%;padding:24px 22px 20px}
+
+/* KIT.55 (Hithesh, 18 Nov 2026): a question in parts is a list of folding parts, one open at a time. A closed part is one
+   line: its letter, its words and its state (✓, ✕); the open part shows its answer under its words. */
+.p2 .parts.folded{gap:8px}
+.p2 .parts.folded>.part{padding:0;gap:0;border-color:var(--line);transition:border-color var(--cc-fast,150ms)}
+.p2 .parts.folded>.part.on{border-color:oklch(var(--cc-l-base,58%) var(--cc-c-base,.14) 250)}
+.p2 .parts.folded>.part.on[data-state=done]{border-color:var(--ok)}
+.p2 .parts.folded>.part>.part-head{min-height:48px;padding:8px 14px;align-items:center;cursor:pointer;border-radius:12px}
+.p2 .parts.folded>.part>.part-head::after{content:"";flex:none;margin-left:auto;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform var(--cc-restate) ease}
+.p2 .parts.folded>.part.on>.part-head::after{transform:rotate(-135deg) translate(-2px,-2px)}
+/* a part answered on the picture (KIT.55; Hithesh, 24 Nov, G4 Q100, Q34): its row is its words, nothing opens under it, so it has no arrow;
+   the part in hand is shown by its highlight alone */
+.p2 .parts.folded>.part.on-pic>.part-head::after{display:none}
+.p2 .parts.folded>.part.on-pic>.part-body{display:none}
+.p2 .parts.folded>.part>.part-head:focus-visible{outline:3px solid var(--accsoft);outline-offset:-3px}
+.p2 .parts.folded>.part:not(.on)>.part-head .part-ask{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;color:var(--ink2)}
+/* one-line text keeps a stacked fraction whole (Hithesh, 24 Nov 2026, G4 Q100: the 2/3 in part (b) was cut at top and bottom): the clamp
+   that cuts a long line to "…" also cut anything taller than the line, so the line has room above and below, given back by a negative margin */
+.p2 .parts.folded>.part:not(.on)>.part-head .part-ask{padding-block:.32em;margin-block:-.32em}
+/* a part's row is at least two lines tall, so a part never reads as a one-line answer option (Hithesh, 24 Nov 2026, G4 Q100); no second line of text */
+.p2 .parts.folded>.part>.part-head{min-height:64px}
+.p2 .p2-canvas:not(.narrow) .parts.folded>.part:not(.on)>.part-head .part-ask{font-size:17px}
+.p2 .parts.folded>.part[data-state=wait]>.part-head{cursor:default}
+.p2 .part-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--cc-restate) ease}
+.p2 .part.on>.part-body{grid-template-rows:1fr}
+.p2 .part-inner{min-height:0;overflow:hidden;padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.p2 .part.on>.part-body>.part-inner{padding:0 14px 12px}
+.p2 .part.on.settled>.part-body>.part-inner{overflow:visible}
+@media (prefers-reduced-motion:reduce){.p2 .part-body,.p2 .parts.folded>.part>.part-head::after{transition:none}}
+.p2 .sx-own.tight .parts.folded>.part>.part-head{min-height:44px;padding:6px 12px}
+.p2 .sx-own.tight .parts.folded>.part:not(.on)>.part-head{min-height:52px}   /* a closed part stays two lines tall even where the answer is set tighter (B079) */
+.p2 .sx-own.tight .part.on>.part-body>.part-inner{padding:0 12px 8px}
+
+/* KIT.55: one answer off the picture sits in one card, as each part's row does */
+.p2 .own-card{padding:14px 16px;border-radius:12px;border:1.5px solid oklch(var(--cc-l-base,58%) var(--cc-c-base,.14) 250);background:var(--card)}
+.p2 .p2-canvas:not(.narrow) .own-card .ctl>span{font-size:18px}
+
+/* DL.48 (Hithesh, 18 Nov 2026): one keypad, shown only while a box is being typed in; Done hides it */
+.p2 .pad-gate :is(.kpad,.at-fl-pad):not(.open){display:none!important}
+.p2 .pad-gate:not(.pad-open) :is(input.kfocus){outline:none;box-shadow:none}
+.p2 .pad-gate .kpad .pad-done{background:var(--sx-accent,var(--acc));color:var(--cc-on-base);font-weight:700;grid-column:span 2}   /* Done looks as Check does (Hithesh, 24 Nov) */
+.p2 .pad-gate .at-fl-pad .pad-done{display:none}   /* the fraction boxes' pad has no Done (Hithesh, 24 Nov 2026) */
+/* the fraction boxes in (a)/(b) parts only (Hithesh, 24 Nov 2026, G4 Q111; on S05's G4 Q66: "only inside the part A and part B kind of setup that
+   layout works ... In this kind of arrangement [one answer] keep everything center", the pad under the boxes): the boxes stand at the left, under the part's words, open or not, so
+   nothing jumps; the pad opens beside them on the right, sliding out from behind them; the hint stays under both, so the card keeps its height */
+.p2 .p2-canvas:not(.narrow) .pad-gate .parts.folded .at-fl{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"rows pad" "note note";align-items:center;column-gap:28px;justify-items:start}
+.p2 .p2-canvas:not(.narrow) .pad-gate .parts.folded .at-fl > .at-fl-rows{grid-area:rows}
+.p2 .p2-canvas:not(.narrow) .pad-gate .parts.folded .at-fl > .at-fl-note{grid-area:note;justify-self:stretch;text-align:left}
+.p2 .p2-canvas:not(.narrow) .pad-gate .parts.folded .at-fl > .at-fl-pad{grid-area:pad;margin:0;max-width:380px}
+.p2 .p2-canvas:not(.narrow) .kpad.open{max-width:none;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));margin:6px 0 0}
+.p2 .pad-gate .at-fl-pad.open{width:100%;max-width:520px;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px;gap:5px}   /* two rows: 1-7, then 8 9 0 ↑ ↓ ⌫ and one free slot (a mixed number's key) */
+.p2 .pad-gate .at-fl-pad.open .at-fl-key{min-height:42px;font-size:18px}
+.p2 .pad-gate .at-fl-pad.open .at-fl-key.bk{grid-column:auto}
+.p2 .pad-gate .at-fl:not(.parts.folded .at-fl):has(.at-fl-pad.open) .at-fl-note:empty,.p2 .pad-gate .at-fl:not(.parts.folded .at-fl):has(.at-fl-pad.open) .at-fl-note:not(.warn),.p2 .p2-canvas.narrow .pad-gate .at-fl:has(.at-fl-pad.open) .at-fl-note:not(.warn){display:none}   /* one answer: as before, the hint gives way to the pad under it; in (a)/(b) parts on a wide card the hint stays */   /* on a wide card the hint stays, so the card keeps its height (Hithesh, 24 Nov) */
+/* on a phone the open pad rises from the foot of the screen, as a phone's own keyboard does */
+.p2 .p2-canvas.narrow :is(.kpad,.at-fl-pad).open{position:fixed;left:0;right:0;bottom:0;z-index:50;width:auto;max-width:none;margin:0;
+  padding:10px max(10px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px));
+  border-radius:18px 18px 0 0;background:var(--soft);border-top:1px solid var(--line);box-shadow:var(--cc-shadow-raised);
+  grid-template-columns:repeat(5,minmax(0,1fr))}
+.p2 .p2-canvas.narrow .kpad.open .key{min-height:48px}
+/* KIT.55: a middle that would scroll is set tighter first (fitMid), then its option pictures smaller */
+.p2 .sx-own.tight .own-card{padding:8px 12px}
+
+.p2 .sx-own.tight .at-fl-note{min-height:0}
+.p2 .sx-own :is(.at-ixtray,.at-ixchips){width:100%;max-width:none}   /* sort chips use the card's width, so they wrap in rows, not one long column */
+.p2 .sx-own.tight .at-ixchip{min-height:44px}
+@container (min-width: 560px){ .p2 .sx-own.cols2 .at-opts{display:grid;grid-template-columns:repeat(2,minmax(0,460px));justify-content:center;gap:10px} .p2 .sx-own.cols2 .at-opt{width:100%} }   /* 560 (was 880, 22 Nov): Select all's six rows in a part beside a picture */
+/* options that wrapped (fitMid): one column as wide as the longest option's one line, up to the whole width, all one width */
+.p2 .sx-own.pl2-wide:not(.cols2) .at-opts:not(.short){width:max-content;min-width:min(460px,100%);max-width:100%;margin-inline:auto;align-items:stretch}
+.p2 .sx-own.pl2-wide:not(.cols2) .at-opts:not(.short) .at-opt{width:100%}
+/* a step with long options: set closer, so four of two lines each stand without scrolling (review of 11 Dec 2026; G4 Q819). The width the step
+   gains comes from the steps list and the gaps; the picture keeps its column */
+.p2 .p2-canvas:not(.narrow) .sx.sx-z.sx-longopts:not(.sx-stage):not(.sx-nopic):not(.sx-pg):not([data-mode=own]){--sx-navw:150px;--sx-gap1:14px;--sx-gap2:14px}
+.p2 .sx.sx-z.sx-longopts[data-mode=steps]>.sx-mid .at-opts{gap:6px}
+.p2 .sx.sx-z.sx-longopts[data-mode=steps]>.sx-mid .at-opts .at-opt.at-opt{min-height:44px;padding-block:5px}
+/* answers only (no picture beside them): the options take the whole width the card gives, in parts too (review of 11 Dec 2026;
+   G4 Q819: "the entire answer panel space itself has the entire width"; Q546, Q686). A filled area (own-fill) keeps its own measure */
+html.pl2-ladder .p2-canvas .sx.sx-z.sx-nopic[data-mode=own]>.sx-mid.sx-mid.sx-mid:has(.at-opts:not(.short)){width:100%}
+.p2 .sx.sx-z.sx-nopic[data-mode=own] .sx-own:not(.own-fill) .at-opts:not(.short){width:100%;max-width:none;margin-inline:0;align-items:stretch}
+.p2 .sx.sx-z.sx-nopic[data-mode=own] .sx-own:not(.own-fill) .at-opts:not(.short) .at-opt{width:100%;max-width:none}
+.p2 .sx.sx-z.sx-nopic[data-mode=own] .sx-own.cols2:not(.own-fill) .at-opts:not(.short){grid-template-columns:repeat(2,minmax(0,1fr))}
+.p2 .sx-own.pl2-wide .own-card>.ask{text-align:center}   /* its ask over the options, not out at the card's far left */
+.p2 .sx-own.tiles1 .at-tiles{max-width:100%}
+.p2 .sx-own.tw .at-tiles{--tw:var(--pl2-tw,200px)}
+.p2 .pad-gate .kpad .key.clr{display:none}   /* KIT.17: ⌫ and Done are the pad's own keys */
+.p2 .p2-canvas:not(.narrow) .pad-gate .kpad.open .key{padding:0;min-height:44px}
+/* ---- See it done's frame (4c, "See it done's frame"; 5f): the cards in a fixed 1920 x 1080 frame. Every box's size and place, the type
+   sizes and the timings come from rulebooks/practice/see-layouts.json (the player sets them inline); these rules give only the look. ---- */
+.p2 .p2-canvas.sx-lay-cards.sc-v2{display:block;--cc-body-size:50px;--cc-figure:88px;--cc-hero:96px;--cc-label:32px;--cc-micro:26px;--cc-statement:60px;--cc-title:72px}
+.p2 .p2-canvas.sx-lay.sx-lay-cards.sc-v2>.q2.sc-q{position:absolute;margin:0;padding:0;box-sizing:border-box;display:block;z-index:3;
+  font-weight:revert-layer;text-align:revert-layer;line-height:revert-layer}   /* B064, B106: its look is Content Canvas's practice problem statement (layer cc), not the player's .q2 rules; seeQ sets its size and place */
+.p2 .p2-canvas.sx-lay-cards.sc-v2>.player.sc-host{position:absolute;padding:0;display:block}
+.p2 .sx-lay-cards.sc-v2 .sc-card{position:absolute;inset:0}
+.p2 .sx-lay-cards.sc-v2 .sc-body{right:auto;bottom:auto;display:block}
+.p2 .sx-lay-cards.sc-v2 .sc-pic{overflow:hidden;border-radius:var(--cc-r-media)}
+.p2 .sx-lay-cards.sc-v2.sc-fam-E .sc-pic svg{overflow:hidden}
+.p2 .sx-lay-cards.sc-v2 .sc-col{display:block;position:static;max-height:none}
+.p2 .sx-lay-cards.sc-v2 .sc-col>.sc-cap{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;overflow:hidden}
+.p2 .sx-lay-cards.sc-v2 .sc-capin{display:block;max-width:100%}
+/* the board: a fixed grid, each fact in its own slot (the row height is set from the file) */
+.p2 .sx-lay-cards.sc-v2 .sc-board{display:grid;grid-template-columns:1fr;align-content:start;height:100%}
+.p2 .sx-lay-cards.sc-v2 .sc-board.sc-two{grid-template-columns:1fr 1fr}
+.p2 .sx-lay-cards.sc-v2 .sc-fact{height:100%;padding:0 28px;gap:24px;box-sizing:border-box;overflow:hidden}
+.p2 .sx-lay-cards.sc-v2 .sc-board.sc-two .sc-fact{padding:0 20px;gap:16px}
+.p2 .sx-lay-cards.sc-v2 .sc-fact .sc-w{max-width:none;line-height:1.15;overflow:hidden;max-height:100%}
+.p2 .sx-lay-cards.sc-v2 .sc-fact .sc-w:has(.frac-wrap){line-height:2.2}   /* G4 Q834: a fact's words with a stacked fraction get the line it needs (1.15 cut its digits); the words fit the column (fitWords) */
+.p2 .sx-lay-cards.sc-v2 .sc-wcol{min-width:0;flex:1;height:100%;justify-content:center}
+/* a value that is words, too wide to sit beside its words, takes its own line and its words the line below, whole (G4 W101, sc-stack) */
+.p2 .sx-lay-cards.sc-v2 .sc-fact.sc-stack{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.p2 .sx-lay-cards.sc-v2 .sc-fact.sc-stack .sc-wcol{flex:none;width:100%;height:auto}
+.p2 .sx-lay-cards.sc-v2 .sc-fact.sc-stack .sc-w{white-space:nowrap}
+.p2 .sx-lay-cards .sc-fact[data-state=complete]::before{content:none!important}   /* a fact already read turns grey; no tick (SEE.13), wide and on the phone */
+/* the built answer */
+.p2 .sx-lay-cards.sc-v2 .sc-ans{justify-content:center}
+.p2 .sx-lay-cards.sc-v2 .sc-built{gap:12px}
+.p2 .sx-lay-cards.sc-v2 .sc-part{max-width:300px}
+.p2 .sx-lay-cards.sc-v2 .sc-part .cc-label{font-size:30px;text-align:center;text-wrap:balance}
+.p2 .sx-lay-cards.sc-v2 .sc-part .cc-figure-value,.p2 .sx-lay-cards.sc-v2 .sc-big{font-size:96px}
+.p2 .sx-lay-cards.sc-v2 .sc-fw{font-size:28px}
+.p2 .sx-lay-cards.sc-v2 .sc-built[data-form=value] .sc-big .cc-fraction,.p2 .sx-lay-cards.sc-v2 .sc-built[data-form=parts] .sc-slot .cc-fraction{font-size:.62em}   /* a fraction built as one value is two lines tall: sized as a fraction fact is (about half), so it and its words keep clear of the caption (M03 review, 23 Nov; SEE.17) */
+.p2 .sx-lay-cards.sc-v2 .sc-card[data-st=find] .sc-built[data-form=parts]{flex-direction:row;align-items:flex-end;gap:56px}
+.p2 .sx-lay-cards.sc-v2 .sc-card[data-st=find] .sc-built[data-form=parts]:has(.cc-fraction){align-items:stretch}   /* a part that is a fraction stands two lines tall: the labels keep one line, each value centred under its own (G4 Q109) */
+.p2 .sx-lay-cards.sc-v2 .sc-card[data-st=find] .sc-built[data-form=parts]:has(.cc-fraction) .sc-part{justify-content:flex-start}
+.p2 .sx-lay-cards.sc-v2 .sc-card[data-st=find] .sc-built[data-form=parts]:has(.cc-fraction) .sc-part .cc-figure-value{flex:1;display:flex;align-items:center;justify-content:center}
+.p2 .sx-lay-cards.sc-v2 .sc-built[data-form=parts] .cc-figure-value .cc-fraction{font-size:.62em}   /* sized as a fraction fact is, as a value's is (line 628) */
+.p2 .sx-lay-cards.sc-v2.sc-fam-A .sc-built[data-form=parts],.p2 .sx-lay-cards.sc-v2.sc-fam-B .sc-built[data-form=parts]{flex-direction:column;align-items:center;gap:16px}
+/* no border round an inner box: only the frame has one */
+.p2 .sx-lay-cards.sc-v2 .sc-ring{display:none!important}
+.p2 .sx-lay-cards.sc-v2 .sc-own :is(.own-close,.parts,.part,.part-in,.sc-ownform){border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
+.p2 .sx-lay-cards.sc-v2 .sc-foot{right:auto;bottom:auto;align-items:center;justify-content:center}
+.p2 .sx-lay-cards.sc-v2 .sc-card.sc-move .sc-foot{transition:left var(--cc-morph) var(--cc-ease-move),top var(--cc-morph) var(--cc-ease-move),width var(--cc-morph) var(--cc-ease-move),height var(--cc-morph) var(--cc-ease-move),opacity var(--cc-beat) ease}
+.p2 .sx-lay-cards.sc-v2 .sc-card.sc-move .sc-own,.p2 .sx-lay-cards.sc-v2 .sc-card.sc-move .sc-own-in{transition:width var(--cc-morph) var(--cc-ease-move),height var(--cc-morph) var(--cc-ease-move),transform var(--cc-morph) var(--cc-ease-move)}
+/* the controls: ‹ › in their own columns; the replay, the dots and the counter in one row at the foot */
+.p2 .sx-lay-cards.sc-v2 .sc-nav{font-size:52px}
+.p2 .sx-lay-cards.sc-v2 .sc-chip{font-size:30px}
+.p2 .sx-lay-cards.sc-v2 .sc-dots{bottom:20px;align-items:center;gap:14px}
+.p2 .sx-lay-cards.sc-v2 .sc-dot{width:16px;height:16px}.p2 .sx-lay-cards.sc-v2 .sc-dot.on{width:48px}
+.p2 .sx-lay-cards.sc-v2 .sc-dots>.sc-chip{position:static;margin-left:22px;background:none;padding:0;color:var(--cc-muted)}
+.p2 .sx-lay-cards.sc-v2 .sc-dots>.sc-replay{position:static;min-width:56px;min-height:56px;margin-right:22px;font-size:28px}
+/* Next: locked while a card plays, then a gentle pulse until it is pressed */
+.p2 .sx-lay-cards .sc-next[data-state=attention]{animation:sc-nudge var(--cc-hint-loop) ease-in-out infinite}
+.p2 .sx-act[data-state=attention]{animation:sc-nudge var(--cc-hint-loop) ease-in-out infinite}   /* the ladder's Next step, once the step's moves have played (Admin, 3 Dec 2026) */
+@keyframes sc-nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in oklch,var(--cc-base) 0%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in oklch,var(--cc-base) 28%,transparent)}}
+.p2 .sx-lay-cards .sc-next:disabled{opacity:.35;cursor:default}
+.p2 .sx-lay-cards.lay-narrow .sc-built[data-form=parts]{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 22px}   /* the phone: the answer's parts in a row */
+/* The question heads the answer, as the answer types' Five moments show it (KIT.49; Hithesh, 22 Nov: "what we are having in the
+   5 moments is the main and final look and feel"): in the 16:9 frame the question's zone keeps its fixed place and height (KIT.45,
+   16 Nov), but the question is the kit's own heading (answer-types.css .at-q: 22 px, bold, centred), not a small labelled card,
+   and On your own's answer sits on the screen itself, not inside a second bordered box. The stem spans the frame's full width, as
+   the step panel below it does (KIT.49 v4; Hithesh, 7 Dec: "the question box width ... can use that entire available width"). */
+.p2 .p2-canvas.frame>.p2-qzone{display:flex;align-items:center;justify-content:center}
+.p2 .p2-canvas.frame>.p2-qzone>.q2{background:none;box-shadow:none;border-radius:0;margin:6px auto 0;padding:6px 26px;max-width:100%;
+  font-size:22px;font-weight:700;line-height:1.3;text-align:center;color:var(--ink)}
+.p2 .p2-canvas.frame>.p2-qzone>.q2::before{display:none}
+.p2 .p2-canvas.frame .sx-own .own-card{border:0;background:none;padding:0}
+/* Every answer type plays on the kit's own component (22 Nov, Hithesh: "what we have in the 5 moments is the main and final look and
+   feel … check all the answer types and their variations"): a picture option is the kit's picture tile (answer-types.css .at-tile),
+   and a visual model's still sits in the tile's drawing box, contained, as an svg option is; its controls and words are not drawn */
+.p2 .at-tileimg.pl2-tilevm{display:grid;place-items:center;pointer-events:none}
+.p2 .at-tileimg.pl2-tilevm{position:relative}
+.p2 .at-tileimg.pl2-tilevm>.pl2-optvm,.p2 .at-tileimg.pl2-tilevm .vm-board,.p2 .at-tileimg.pl2-tilevm svg.vm-svg{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.p2 .at-tileimg.pl2-tilevm .vm-board{border:0;padding:0;background:none;border-radius:0}
+.p2 .at-tileimg>svg.fig{width:100%;height:100%;max-width:none;margin:0}   /* a drawn option is contained in the tile, centred, as the kit's svg option is (not the player's figure sizing) */
+/* A tap on a drawn figure (Tap on the figure, AT-F01, and Join the dots, AT-F01.1, on the question's own figure in the picture zone): the
+   kit's component draws its own figure, so the player keeps the targets on its picture, drawn in the kit's looks (types-figure.css,
+   DL-tappable, DL-verdict): a part rests tinted violet with a dashed violet edge (a line's tap band, 26 px wide over the figure's labels, rests unseen
+   and shows on hover); picked fills violet
+   with a solid edge; a wrong one is red (the wrong shake marks it). Join the dots keeps its own dots (its figure draws them). Built from the same tokens the kit's --at-* colours are. */
+.p2 .fig:not(:has(.joinlayer)) .hit:not(line){fill:color-mix(in oklab,oklch(var(--cc-l-fill) var(--cc-c-fill) 295) 60%,transparent)!important;stroke:oklch(var(--cc-l-base) var(--cc-c-base) 295)!important;stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round;transition:fill var(--cc-fast) ease,stroke var(--cc-fast) ease}
+.p2 .fig:not(:has(.joinlayer)) .hit:not(line):hover{fill:oklch(var(--cc-l-fill) var(--cc-c-fill) 295)!important}
+.p2 .fig:not(:has(.joinlayer)) .hit.sel:not(line){fill:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 295)!important;stroke-dasharray:none;stroke-width:2.5}
+.p2 .fig:not(:has(.joinlayer)) .hit.pl2-wrong:not(line){fill:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 25)!important;stroke:oklch(var(--cc-l-base) var(--cc-c-base) 25)!important;stroke-dasharray:none;stroke-width:2.5}
+.p2 .fig line.hit{stroke-linecap:round}
+.p2 .fig line.hit:hover{stroke:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 295)!important;stroke-opacity:.6}
+.p2 .fig line.hit.sel{stroke:oklch(var(--cc-l-base) var(--cc-c-base) 295)!important;stroke-opacity:.45}
+.p2 .fig line.hit.pl2-wrong{stroke:oklch(var(--cc-l-base) var(--cc-c-base) 25)!important;stroke-opacity:.45}
+/* Shade squares on the stage (PIC.8: the strip is the whole, drawn big in the picture's place): the kit's grid (types-slide.js) with its
+   squares as large as the stage gives them, up to 140 px, and its Submit and verdict in the frame's own row and strip */
+.p2 .shade-stage>.pl2-at{width:100%}
+.p2 .shade-stage .pl2-grid .at-sl-grid{grid-template-columns:repeat(var(--pl2-cols,2),minmax(0,140px))!important}
+.p2 .shade-stage :is(.at-act,.at-fb,.at-verdict){display:none!important}
+/* a picture in a tile is contained in the tile's own box (answer-types.css: "an image or svg option is contained"): the kit's square
+   drawing box suits its 0 to 100 shapes, kept 10 to 90; a still or a drawing framed to what it draws fills the box edge to edge, so
+   the box takes the tile's 4:3 inner height and the picture is centred in it, never cut at the top and bottom */
+.p2 .at-tile .at-tileimg{aspect-ratio:auto;height:100%}
+/* The kit's resting cue on a figure's targets (23 Nov; types-figure.css .at-ixband/.at-ixring, DL-tappable), drawn by cueHits():
+   a line rests dashed violet over a faint violet band; picked, it goes solid and thick; wrong, red. A dot to join rests in a violet
+   ring; picked, the ring fills. A cue whose target has gone (a judged join) goes with it. */
+.p2 .fig :is(.pl2-cue,.pl2-cueband,.pl2-ring){pointer-events:none;transition:stroke var(--cc-fast) ease,fill var(--cc-fast) ease,opacity var(--cc-fast) ease}
+.p2 .fig .pl2-cueband{stroke:oklch(var(--cc-l-fill) var(--cc-c-fill) 295);stroke-width:10;stroke-linecap:round;opacity:.6}
+.p2 .fig .pl2-cue{stroke:oklch(var(--cc-l-base) var(--cc-c-base) 295);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}
+.p2 .fig .pl2-cueband:has(+.pl2-cue+line.hit:hover){stroke:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 295);opacity:1}
+.p2 .fig .pl2-cue:has(+line.hit.sel){stroke-dasharray:none;stroke-width:6}
+.p2 .fig .pl2-cue:has(+line.hit.pl2-wrong){stroke:oklch(var(--cc-l-base) var(--cc-c-base) 25);stroke-dasharray:none;stroke-width:6}
+.p2 .fig .pl2-cueband:has(+.pl2-cue+line.hit:is(.sel,.pl2-wrong)){opacity:0}
+.p2 .fig line.hit:is(:hover,.sel,.pl2-wrong){stroke:transparent!important}   /* the cue shows the state; the 26 px band stays unseen */
+.p2 .fig .pl2-ring{fill:color-mix(in oklab,oklch(var(--cc-l-fill) var(--cc-c-fill) 295) 70%,transparent);stroke:oklch(var(--cc-l-base) var(--cc-c-base) 295);stroke-width:1.5}
+.p2 .fig .pl2-ring:has(+circle.hit:hover){fill:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 295)}
+.p2 .fig .pl2-ring:has(+circle.hit.sel){fill:oklch(var(--cc-l-base) var(--cc-c-base) 295);stroke-width:2.5}
+.p2 .fig .pl2-ring:has(+circle.hit.sel)+circle.hit.sel{fill:transparent!important;stroke:none!important}
+.p2 .fig :is(.pl2-cue,.pl2-cueband):not(:has(+line[data-hit])):not(.pl2-cueband:has(+.pl2-cue+line[data-hit])),.p2 .fig .pl2-ring:not(:has(+circle[data-hit])){display:none}
+/* an object to tap in a visual model's scene (MO-06's pots …) rests on the kit's dashed violet disc (types-tap.css .at-tp-disc), drawn by
+   vmDiscs(); picked, the disc fills and its edge goes solid; closed to taps, it goes. A shape that takes taps itself (a whole, a part)
+   rests tinted with the kit's dashed violet edge (.at-tp-z default) until picked. */
+.p2 .pl2-disc{pointer-events:none;fill:color-mix(in oklab,oklch(var(--cc-l-fill) var(--cc-c-fill) 295) 60%,transparent);stroke:oklch(var(--cc-l-base) var(--cc-c-base) 295);stroke-width:1.5;stroke-dasharray:4 3;transition:fill var(--cc-fast) ease,stroke var(--cc-fast) ease}
+.p2 .pl2-disc:has(~.vm-pad[aria-pressed=true]){fill:oklch(var(--cc-l-fill2) var(--cc-c-fill2) 295);stroke-dasharray:none;stroke-width:2.5}
+.p2 .pl2-disc:has(~.vm-pad[data-tap-off]){display:none}
+.p2 .vm-pf[role=button]:not([data-tap-off]):not([aria-pressed=true]):not([data-picked]){fill:color-mix(in oklab,oklch(var(--cc-l-fill) var(--cc-c-fill) 295) 60%,transparent);stroke:oklch(var(--cc-l-base) var(--cc-c-base) 295);stroke-dasharray:4 3}   /* back with the rollback of the layer (24 Nov) */
+
+/* own_layout 'fill' (Admin, 23 Nov, M03 only): On your own's options fill the kit's answer area (OYO.1, the box under the question card), centred in it */
+.p2 .sx-own.own-fill{height:100%;display:flex;flex-direction:column;justify-content:center}
+.p2 .sx-own.own-fill .own-card,.p2 .sx-own.own-fill .pl2-at,.p2 .sx-own.own-fill .at{width:100%}
+.p2 .sx-own.own-fill .at-opts{width:min(780px,100%);margin-inline:auto;gap:16px}
+.p2 .sx-own.own-fill .own-card{flex:none;height:auto;min-height:0}
+.p2 .sx-own.own-fill .at-opt{width:100%;min-height:78px}
+.p2 .sx-own.own-fill .at-opt .at-lbl{font-size:26px}
+.p2 .sx-own.own-fill .at-opt .at-let{font-size:15px}
+/* Try it (STEP.45; Admin, 26 Nov 2026): the play before step 1. The goal is the pane's title; the moves are the picture's own,
+   tapped in any order; Undo and Reset sit under them; nothing here is marked right or wrong */
+.sx-try .sx-try-moves{display:flex;flex-wrap:wrap;gap:10px}
+.sx-try .sx-try-mv{min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--sx-accent);background:var(--sx-card);color:var(--sx-ink);font:700 16px var(--sx-font);cursor:pointer;transition:transform var(--cc-fast,150ms)}
+.sx-try .sx-try-mv:not(:disabled):active{transform:translateY(1px)}
+.sx-try .sx-try-mv:disabled{opacity:.45;cursor:default}
+.sx-try .sx-try-row{display:flex;flex-wrap:wrap;gap:10px}
+.sx-try .sx-try-ctl{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--sx-line);background:var(--sx-soft);color:var(--sx-ink);font:600 15px var(--sx-font);cursor:pointer}
+.sx-try .sx-try-ctl:disabled{opacity:.45;cursor:default}
+.sx-try .sx-try-note{color:var(--sx-muted);font:500 15px/1.4 var(--sx-font)}
+
+/* Playground (STEP.45, STEP.47): a tried cut stays as a faint grey line, the same for every cut */
+.vm-pg .vm-rec{stroke:var(--cc-muted)!important;opacity:.55!important;stroke-width:2!important}
+.vm-pg .vm-flap-front{fill:var(--cc-fill2)!important}   /* the part laid on the other is tinted, so what it leaves uncovered shows */
+.vm-pg .vm-lay[data-solid] .vm-flap-front.mo7-hue{fill:var(--cc-base)!important}   /* G23 (W724): a piece that stays laid (lay.stay) is a solid piece in its own colour, as See it done draws it */
+/* Playground (Admin, 26 Nov): the pane in three parts, the idea, the action, the controls */
+.sx-pg-pane{gap:0!important}
+.sx-pg-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;padding-bottom:12px}
+.sx-pg-head .lab{margin:0}
+.sx-pg-free{color:var(--sx-muted);font:500 14px/1.4 var(--sx-font)}
+.sx-pg-part{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--sx-line)}
+.sx-pg-k{color:var(--sx-muted);font:700 12px/1 var(--sx-font);letter-spacing:.06em;text-transform:uppercase}
+.sx-pg-do{color:var(--sx-ink);font:500 16px/1.5 var(--sx-font)}
+.sx-pg-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--sx-accent) 22%,transparent);color:var(--sx-ink);font:700 14px/1.2 var(--sx-font)}
+.sx-pg-pane .sx-try-goal{font-size:20px!important;line-height:1.3!important}
+.sx-pg-part{padding:10px 0!important}
+/* Q834: a Playground pane that would scroll tightens (pgTight): first the spacing, then the type */
+.sx-pg-tight .sx-pg-head{padding-bottom:4px}
+.sx-pg-tight .sx-pg-part{padding:5px 0!important;gap:5px}
+.sx-pg-tight .sx-try-row .sx-try-ctl{min-height:44px}
+.sx-pg-tighter .sx-try-goal{font-size:17px!important}
+.sx-pg-tighter .sx-pg-do{font-size:15px;line-height:1.35}
+.sx-pg-tighter .sx-try-note{font-size:14px;line-height:1.3}
+/* Playground: the slider takes the part's width; no counts on the copies in play; the picture wider while the child plays */
+.sx-pg-slide{width:100%;align-self:stretch}
+.sx-pg-slide .cc-slider{width:100%}
+/* (Admin, 26 Nov: the child must see how many are laid) the model's own count stays on each copy */
+.vm-pg .vm-lay .vm-n{opacity:1!important}   /* Playground: the laid pieces carry their count (Admin, 26 Nov: the child must see how many) */
+.pg-marks .pg-line{stroke:var(--cc-base,#7c6cf0);stroke-width:2.5;stroke-dasharray:6 5;fill:none}   /* Playground: the end of the child's picks, down the whole chart */
+.pg-marks .pg-badge{fill:var(--cc-base,#7c6cf0)}
+.pg-marks .pg-n{fill:var(--cc-on-base);font:800 17px var(--sx-font,system-ui)}
+/* Playground: while a cut or a lay plays, the picture takes no taps (a dot tapped mid-fold was picked but never cut) */
+[data-pg-busy] .vm-pad, [data-pg-busy] .vm-hit { pointer-events: none; }
+/* Playground on rows: each slider's count, above it (Admin, 26 Nov, G4 Q4: counts the child makes may show) */
+.sx-pg-count{font-size:14px;font-weight:600;color:var(--cc-text,#e6e6f0);margin:6px 0 -2px}
+.sx-pg-rows .cc-label{position:static;width:auto;height:auto;overflow:visible;clip:auto;display:block;font-size:14px;font-weight:600;padding:0 22px}
+.sx-pg-rows .cc-slider{padding:10px 14px 6px}
+.sx-pg-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.sx-pg-pair .sx-pg-rows{margin:2px 0 0;padding:0}
+.sx-pg-pair .sx-pg-rows .cc-label{padding:0 14px}
+/* Playground on folded paper (STEP.47): the names the paper takes (1/3 = 2/6 ...) are not drawn while the child folds */
+.vm-pg-noname .vm-frac{visibility:hidden!important}
+/* Playground on a tray (G4 Q39): each piece is counted as it lands (counts the child makes may show, STEP.47) */
+.vm-pg-count .vm-n{opacity:1!important}
+/* Playground on a tray: the piece the slider lays, picked from the tray's own kinds */
+.sx-pg-kind[aria-pressed=true]{background:var(--cc-base,#7c6cf0);color:var(--cc-on-base);border-color:transparent}
+.sx-pg-kinds{gap:8px;margin:6px 0 0}
+.sx-pg-kindrow{display:flex;align-items:flex-end;gap:10px;width:100%}
+.sx-pg-kindrow .sx-pg-kinds{flex:none;margin:0 0 8px}
+.sx-pg-kindrow .sx-pg-slide{flex:1;min-width:0}
+/* Playground on a tray: the piece picked under the whole, ringed; no taps while a piece travels */
+.vm-pg-count [data-pg-on].vm-part,.vm-pg-count path[data-pg-on]{stroke:var(--cc-base,#7c6cf0)!important;stroke-width:4px!important}
+[data-pg-busy] [data-key]{pointer-events:none}
+/* Playground on the chart and on candidate wholes (G22): a tap while a piece slides is kept and played after it, so the picture still takes taps */
+.vm-pg-q[data-pg-busy] [data-key],.vm-pg-q[data-pg-busy] .vm-pad,.vm-pg-q[data-pg-busy] .vm-hit{pointer-events:auto}
+.vm-pg-count path[data-pg-on]{filter:drop-shadow(0 0 3px var(--cc-base,#8f80ff)) drop-shadow(0 0 5px var(--cc-base,#8f80ff))}
+/* Playground on one whole in parts (MO-10): a tapped part is coloured with the model's own shade, not only ringed */
+.vm-pg-parts path.vm-part[data-picked] + path.vm-shade{opacity:1!important}
+/* Playground on one whole in parts (MO-10): the fractions the child makes, in the fraction answer type's own boxes, beside the whole and centred on it (Admin, 27 Nov 2026, G4 Q768) */
+.sx-pg-fxhost{position:relative}
+.sx-pg-fx{position:absolute;inset:0;pointer-events:none;background:none!important;padding:0;border:0}
+.sx-pg-fx .sx-pg-fxs{position:absolute;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.sx-pg-fx .sx-pg-fxk{font-size:13px;font-weight:600;color:var(--at-muted,#a9a9c0)}
+.sx-pg-fx .at-fl-box.sx-pg-fxbox{display:flex;align-items:center;justify-content:center;width:52px;height:46px;font-size:22px;font-weight:700;cursor:default}
+.sx-pg-fx .at-fl-bar{margin:6px 0}
+/* Playground on the chart (MO-07 wall, G4 W522): the laid pieces counted with the Play's badges, so the drawing's own numerals (read as the chart's "1") stay away */
+.vm-pg.vm-pg-wall .vm-lay .vm-n{opacity:0!important}
+.sx-pg-do + .sx-pg-readout{margin-left:0}
+/* Playground on candidate wholes (MO-08, G4 W603): the piece and the whole picked by letter */
+.sx-pg-chips2{flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.sx-pg-chip2{min-width:52px;text-align:center;font-size:17px}
+.sx-pg-chip2[aria-pressed=true]{border-color:var(--cc-base);box-shadow:0 0 0 2px color-mix(in srgb,var(--cc-base) 40%,transparent)}
+.sx-pg-k2{margin-top:10px}
+.sx-pg-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 6px}
+.sx-pg-pick .sx-pg-chips2{margin:0;gap:6px;flex-wrap:nowrap}
+.sx-pg-pick .sx-pg-chip2{min-width:44px;padding:8px 10px}
+.sx-pg-k3{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sx-muted,var(--cc-muted))}
+.sx-pg-moves{flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+.sx-pg-moves + .sx-pg-readout{margin-left:0}
+.sx-pg-pick .sx-pg-end{margin:0 0 0 auto}   /* Playground on a row of cards (G4 W115): Undo and Reset at the end of the moves' row */
+/* Playground on sharing (MO-06): how many in each group, live under the groups slider (G4 Q508) */
+.sx-pg-readout{margin:4px 22px 0;font-size:16px;font-weight:600;color:var(--sx-ink)}
+/* Playground on folded paper (MO-09): a fold doubles both numbers; the fraction changes once, both numbers together, with a ×2 badge (÷ going back), once the opened paper's parts are numbered again, coloured first (Admin, 30 Nov 2026) (Admin, 30 Nov 2026, G4 W501) */
+.sx-pg-fx .at-fl-bx:has(.sx-pg-x2){position:relative}
+.sx-pg-fx .sx-pg-x2{position:absolute;right:0;top:0;transform:translate(45%,-45%);padding:1px 6px;border-radius:999px;background:var(--at-accent,var(--cc-base));color:var(--cc-on-base);font-size:12px;font-weight:700;line-height:18px;opacity:0;white-space:nowrap;pointer-events:none}   /* a badge on the box's corner: it takes no room beside the paper */
+.sx-pg-fx .sx-pg-x2{transition:opacity var(--cc-enter) ease-out}
+.sx-pg-fx .sx-pg-x2.on{opacity:1}
+.sx-pg-fx .sx-pg-fx-parts .at-fl-bx:first-child,.sx-pg-fx .sx-pg-fx-parts .at-fl-bar{display:none}
+.sx-pg-fx .sx-pg-fxk-c{display:inline-flex;align-items:center;gap:5px}
+.sx-pg-fx .sx-pg-sw2{width:11px;height:11px;border-radius:3px;background:currentColor}
+.vm-pg .sx-pg-num{text-anchor:middle;dominant-baseline:central;font-weight:700;fill:var(--cc-body,#3a3a4a);pointer-events:none}
+.vm-pg .sx-pg-num.on{fill:var(--cc-on-base,#fff)}   /* the coloured parts' numbers, light on the coloured paper; the rest dark on the plain */
+
+/* Playground on one whole in parts with the question's own groups (Admin, 30 Nov 2026, G4 W839): a chip per group in its words and colour
+   (--pg-c, read off the picture's own hue), the chosen one framed in it; a fraction box per group, side by side, its boxes edged in its colour */
+.sx-pg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.sx-pg-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--sx-line);background:var(--sx-soft);color:var(--sx-ink);font:600 15px var(--sx-font);cursor:pointer}
+.sx-pg-chip .sx-pg-sw{flex:none;width:18px;height:18px;border-radius:5px;background:var(--pg-c,var(--sx-line))}
+.sx-pg-chip[aria-pressed=true]{border-color:var(--pg-c,var(--sx-ink));background:color-mix(in srgb,var(--pg-c,transparent) 18%,var(--sx-soft))}
+.sx-pg-fx .sx-pg-fxrow{flex-direction:row;align-items:flex-start;gap:18px}
+.sx-pg-fx .sx-pg-fxrow>.sx-pg-fxs{position:static;transform:none}
+.sx-pg-fx .sx-pg-fxs[style*="--pg-c"] .sx-pg-fxk::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--pg-c);margin-right:6px;vertical-align:-1px}
+.sx-pg-fx .sx-pg-fxs[style*="--pg-c"] .at-fl-box.sx-pg-fxbox{border-color:var(--pg-c)}
+
+/* See it done, a find card built as a picture (G41): the picture's end state on the board, at the board's width */
+.sc-built[data-form=picture]{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%!important}
+.sc-picans{width:100%;line-height:0;display:flex;justify-content:center}
+.sc-picans svg.sc-picbuilt{width:100%;height:auto;max-height:var(--sc-picans-h,320px);display:block}   /* the narrow card sets it (planLayout) */
+/* EXPERIMENT (the ladder trials, 1 Dec 2026): the act's Counter keeps its − and + at least 44 px on screen at any canvas scale (--p2-k, set by fit) */
+.p2 .p2-canvas .pl2-count .cc-step{min-width:max(56px,calc(44px / var(--p2-k,1)));min-height:max(56px,calc(44px / var(--p2-k,1)))}
+/* On your own with no picture: the input takes the middle, not the right of an empty picture column (Admin, 3 Dec 2026, G4 Q65; ledger 44);
+   so does On your own whose picture column is closed (.sx-nopic: picture options, KIT.130), its hidden picture drawn for the steps (AI Agent, 9 Dec 2026, G4 Q153, Q1) */
+html.pl2-ladder .p2-canvas .sx.sx-z[data-mode=own]:not(:has(.sx-visual svg)):not(:has(.sx-visual img)),html.pl2-ladder .p2-canvas .sx.sx-z.sx-nopic[data-mode=own]{grid-template-columns:0 0 0 0 minmax(0,1fr)!important}
+html.pl2-ladder .p2-canvas .sx.sx-z[data-mode=own]:not(:has(.sx-visual svg)):not(:has(.sx-visual img))>.sx-visual,html.pl2-ladder .p2-canvas .sx.sx-z.sx-nopic[data-mode=own]>.sx-visual{display:none}
+html.pl2-ladder .p2-canvas .sx.sx-z[data-mode=own]:not(:has(.sx-visual svg)):not(:has(.sx-visual img))>.sx-mid,html.pl2-ladder .p2-canvas .sx.sx-z.sx-nopic[data-mode=own]>.sx-mid{justify-self:center;width:min(100%,560px)}
+html.pl2-ladder .p2-canvas .sx.sx-z.sx-nopic[data-mode=own]:has(.at-tiles)>.sx-mid.sx-mid.sx-mid{width:100%}   /* B100: picture options take the whole width, in one row (fitMid sizes them) */
+/* parts, and options whose words would wrap, take the whole width under the question (OYO.3; Hithesh, 10 Dec 2026, G4 Q120, Q819) */
+html.pl2-ladder .p2-canvas .sx.sx-z[data-mode=own]:is(.sx-nopic,:not(:has(.sx-visual svg)):not(:has(.sx-visual img)))>.sx-mid.sx-mid.sx-mid:has(.parts,.sx-own.pl2-wide,.sx-own.cols2){width:100%}
+/* On your own whose answer is not on the picture (the stage, KIT.52, keeps the whole width: Admin, 3 Dec 2026, G4 Q11) gives the picture the larger share, the answer the rest (Admin, 3 Dec 2026, G4 Q64; ledger 40: the picture takes as much
+   of each form's space as the form allows; Design approves the look) */
+html.pl2-ladder .p2-canvas .sx.sx-z:not(.sx-stage):not(.sx-nopic)[data-mode=own]{grid-template-columns:0 0 minmax(0,1.45fr) 26px minmax(0,1fr)!important}
+html.pl2-ladder .p2-canvas .sx.sx-z:not(.sx-stage):not(.sx-nopic)[data-mode=own]>.sx-visual{width:auto!important}
+html.pl2-ladder .p2-canvas .sx.sx-z:not(.sx-stage):not(.sx-nopic)[data-mode=own]>.sx-visual svg{width:100%!important;height:auto!important;max-height:100%}
+/* the tap layer laid over a widget's picture is clear: it only catches taps; the picture shows what is picked (Admin, 3 Dec 2026, G4 Q97: "blink") */
+html.pl2-ladder svg.at-ptsvg .at-tp-base{fill:transparent!important;stroke:none!important}
+html.pl2-ladder svg.at-ptsvg .at-tp-z[aria-checked=true] .at-tp-base{fill:transparent!important}
+/* (each rule above from 'On your own with no picture' is the ladder's: html.pl2-ladder, so the bank plays as before)
+   a picture planned unseen (planHold's measuring host) is laid out in the box it will be shown in: its board fills the host, as the stage's
+   does, so a drawing that reads its board's shape (MO-06's words beside the things in a wide box) is planned as it will be drawn */
+.pl2-measure{display:flex;flex-direction:column}.pl2-measure>.pl2-vm,.pl2-measure .vm-board,.pl2-measure .vm-board>div{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+/* B063, B114 (10 Dec 2026): at phone width the CC board has a box to draw in. Its stage fills its box (cc-picture.css height 100%), and
+   the narrow player's stage and See it done's narrow picture had none, so the board was drawn 9 px or 0 px tall: the stage takes the
+   board's 16:9 and the card's picture takes the room left above the caption */
+.p2 .p2-canvas.narrow .player>.stage .wxcc-stage{height:auto;aspect-ratio:16/9}
+.p2 .sx-lay-cards.lay-narrow .sc-pic{flex:1 1 0;align-self:stretch}
+
+/* B247 (Hithesh, 11 Dec 2026): no panel labels. The step's stage (Comprehend, Connect, Compute) or form ("On your own"), the card
+   count ("2 of 5", "Question"), the walkthrough's "Step 1 of 5" and the stacked list's "Answer it in parts" are not drawn; they stay in the page for a screen reader */
+.p2 .step .lab, .p2 .sc-chip, .p2 .wt-controls > span:last-child, .p2 .steps::before, .p2 .ex-steps::before { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important }
+/* B170 (11 Dec 2026): an answer the player filled in after the misses (takeOver, data-shown) is shown, not the child's: the right look
+   with a dashed edge all round, as the kit's shown typed bar has */
+.p2 [data-shown] .at .at-fl-bx.ok .at-fl-box, .p2 [data-shown] .at .at-field.ok, .p2 [data-shown] .at :is(.at-tile.ok, .at-mtile.ok, .at-sl-cell.ok),
+.p2 [data-shown] .at .cc-option-box[data-state=correct]{border-style:dashed}
+/* B151, B189: a tried word button (the player's own choice tile) carries the cross on a red disc at its corner, as every wrong target does */
+.p2 .opt[data-tried]:not(.picopt){position:relative;opacity:1;color:var(--muted);border-color:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25)}
+.p2 .opt[data-tried]:not(.picopt)::after{content:'\00d7';position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;background:var(--cc-wrong-mark);color:var(--cc-on-base);font:700 15px/17px var(--p2-font);text-align:center;box-shadow:0 0 0 1.6px var(--card)}
+/* B191 (D1): a half-right fraction ticked its right box; green alone says a target is right */
+.p2 .at .at-fl-bx.part .at-fl-tick{display:none}
+/* B153: the cross of a wrong typed answer sat on the number itself, which read as an emptied box (G4 Q3 step 2) */
+.p2 .at-field.bad input{padding-left:40px}
+/* See it done's last card with what the question taught under its answer (STEP.42, B246) */
+.p2 .p2-canvas .sc-cap.sc-taught{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px}
+.p2 .p2-canvas .sc-cap.sc-taught .learned{align-self:stretch;margin:0;font-size:inherit;text-align:left;font-weight:400}
+/* a phone: the stacked panels' side room goes to the picture (B065: a shade strip's parts stood 29 px wide with 55 px of padding each side) */
+.p2 .p2-canvas.narrow .player.sx-host{padding-left:8px;padding-right:8px}
+.p2 .p2-canvas.narrow .player .sx.sx-stacked{padding-left:6px;padding-right:6px}
+.p2 .p2-canvas.narrow .player .sx.sx-stacked .sx-visual{padding-left:4px;padding-right:4px}
+/* B262: the number box's own keys (Content Canvas's, .at-kbwrap) rise from the foot of a phone as the other pads do, each 48 px high */
+.p2 .p2-canvas.narrow .at-kbwrap.open{position:fixed;left:0;right:0;bottom:0;z-index:50;width:auto;max-width:none;margin:0;
+  padding:10px max(8px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));
+  border-radius:18px 18px 0 0;background:var(--soft);border-top:1px solid var(--line);box-shadow:var(--cc-shadow-raised)}
+.p2 .p2-canvas.narrow .at-kbwrap.open .at-kb{width:100%}
+.p2 .p2-canvas.narrow .at-kbwrap.open .at-key{min-height:48px;font-size:20px}
+/* a tablet draws the whole frame smaller (--p2-k), so a finger's key is asked for in the screen's own pixels */
+@media (pointer:coarse){ .p2 .p2-canvas:not(.narrow) :is(.at-kbwrap.open .at-key,.pad-gate .at-fl-pad.open .at-fl-key){min-height:calc(40px / var(--p2-k,1))} }
+/* A chain (chainParts; G4 Q872, Admin, 15 Dec 2026): the parts as one row, "3/5 = □/□ = □/□ = □/□", in the open part's panel.
+   Each part keeps its own keypad; the open one (only one, DL.48) sits beside the row where it fits and under it in a narrow
+   column (Step by step's), so neither form scrolls. The parts' own wrappers (an answer box is a size container, which would
+   squeeze it to nothing in a row) take no box of their own: the fractions, the "="s and the mic of the fraction in hand are
+   one flat row */
+.p2 .parts.chain{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:14px 20px;border-radius:12px;border:2.5px solid oklch(var(--cc-l-base,58%) var(--cc-c-base,.14) 250);background:var(--card);min-height:150px;justify-content:center}
+.p2 :has(>.parts.chain){container-type:inline-size}
+.p2 .chain-row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:18px}
+.p2 .chain-first,.p2 .chain-eq{font-size:34px;font-weight:700;line-height:1;display:inline-flex;color:var(--ink)}
+.p2 .parts.chain .chain-part,.p2 .parts.chain .chain-part :is(.part-in,.pl2-at,.at,.at-stage,.at-col,.at-fl,.at-fl-rows,.at-fl-fld){display:contents}   /* one flat row: each fraction, its "=", one mic */
+.p2 .parts.chain .chain-part>.part-head,.p2 .parts.chain .chain-part :is(.at-fl-note,.at-q,.at-fb,.at-act,.at-flash,.part-wait){display:none!important}
+.p2 .parts.chain .chain-part .at{container-type:normal}   /* else it stays the nearest size container with no box, and the narrow layout never applies */
+.p2 .parts.chain .chain-part:not(.hand) .mic{display:none}
+.p2 .parts.chain .chain-part.hand .mic{order:99;margin-left:6px}
+.p2 .parts.chain .chain-part:not(.hand) .at-fl-pad{display:none!important}
+.p2 .parts.chain .chain-part .at-fl-pad.open{position:absolute;right:20px;top:0;bottom:0;height:max-content;margin:auto 0!important;width:400px;max-width:none;z-index:2}
+.p2 .parts.chain .chain-part.chain-bad .at-fl-box{border-style:solid;border-color:var(--at-r);background:var(--at-rb);color:var(--at-ri)}
+.p2 .parts.chain .chain-part.chain-bad .at-fl-mk{display:grid}
+.p2 .chain-got{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.p2 .chain-got>span{box-sizing:border-box;display:grid;place-items:center;min-width:82px;height:55px;padding:0 8px;border:2px solid var(--ok);border-radius:12px;background:var(--oksoft);color:var(--ok);font-size:30px;font-weight:700}
+.p2 .chain-got>i{display:block;align-self:stretch;height:3px;border-radius:2px;background:var(--ink)}
+@container (max-width:560px){
+  .p2 .parts.chain{padding:0;border:none;background:none;min-height:0;gap:10px}
+  .p2 .parts.chain:has(.at-fl-pad.open){padding-bottom:116px}
+  .p2 .parts.chain>.chain-head,.p2 .parts.chain .chain-part .mic{display:none}
+  .p2 .chain-row{gap:7px}
+  .p2 .chain-first,.p2 .chain-eq{font-size:22px}
+  .p2 .chain-got>span{min-width:46px;height:40px;font-size:22px;padding:0 4px}
+  .p2 .parts.chain .chain-part .at-fl-box{width:46px!important;min-width:46px!important;height:40px!important;font-size:22px!important}
+  .p2 .parts.chain .chain-part .at-fl-bar{width:46px!important}
+  .p2 .parts.chain .chain-part .at-fl-pad.open{left:0;right:0;top:auto;bottom:0;height:auto;margin:0!important;width:auto;grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+/* a chain: only the part in hand shows its selected box (each part keeps its own selection; the row has one) */
+.p2 .parts.chain .chain-part:not(.hand) .at-fl-bx.sel:not(.has) .at-fl-box{border-style:dashed;border-color:var(--at-line2);background:var(--at-surface);box-shadow:none}
+.p2 .parts.chain .chain-part:not(.hand) .at-fl-bx.sel.has:not(.ok):not(.bad) .at-fl-box{box-shadow:none;border-color:var(--at-v-fill2)}
+/* See it done's closing card for a chain: the chain on one line, 3/5 = 6/10 = 12/20 = 24/40 */
+.p2 .sc-built.sc-chain{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px}
+.p2 .sc-built.sc-chain .sc-chain-eq{font-weight:700}
+.p2 .sc-built.sc-chain .sc-chain-first{font-weight:700}

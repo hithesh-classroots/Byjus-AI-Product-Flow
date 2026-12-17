@@ -1,0 +1,181 @@
+/* Step by step and See it done, first played by practice-bank-player.js (deleted 4 Dec 2026: nothing loaded its PBPlayer). Its wt-*, sc-*
+   and frac classes are still drawn by practice-bank-player2.js, so this sheet stays until they move into it (note 21). Ported from the Practice app's lab.css
+   (classrootsedu/practice app/src/lab/lab.css: wt-*, ai-*, lab-*), mapped onto this site's tokens so both themes work. */
+.pl{--pl-card:var(--surface);--pl-paper:var(--surface-2);--pl-rule:var(--border-strong);--pl-ink:var(--ink);--pl-muted:var(--muted);
+  --pl-fg:var(--ink);display:flex;flex-direction:column;gap:12px;min-width:0;font-size:14px;line-height:1.5;color:var(--pl-fg);width:100%}
+.rr-phone .pl input,.rr-phone .pl button,.rr-phone .pl select{pointer-events:auto}
+.pl-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pl-muted)}
+.pl-row{display:flex;flex-wrap:wrap;gap:8px}
+.pl-btn{background:var(--pl-ink);color:var(--pl-card);border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.pl-btn.sec{background:transparent;color:var(--pl-ink);border:1.5px solid var(--pl-ink)}
+.pl-btn:focus-visible,.ai-key:focus-visible,.ai-cell:focus-visible,.ai-big:focus-visible,.ai-pad:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pl-small{font-size:12px;color:var(--pl-muted)}
+.pl-small select{font:inherit;color:var(--pl-fg);background:var(--pl-card);border:1px solid var(--pl-rule);border-radius:6px}
+.pl-muted{color:var(--pl-muted)}
+.pl-miss,.pl .lab-miss{background:#fbe9ea;color:#6b1016;border-radius:10px;padding:8px 12px}
+.pl .lab-right{background:#e4f4ec;color:#0d4a2c;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.pl .lab-right .pl-small{color:#2b5a40}
+.pl-steps{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:10px}
+.pl-steps li{font-size:14px;line-height:1.5}
+.pl-steps li.done{color:var(--pl-muted)}
+.pl-steps li.cur{display:flex;flex-direction:column;gap:8px;font-weight:600}
+.pl-peek{font-weight:400}
+.pc-shown{margin:4px 0 8px;padding-left:20px}
+
+/* the answer pads (AnswerInput.tsx), small */
+.ai-pad{display:grid;grid-template-columns:auto auto;gap:12px;align-items:center;justify-content:start;border-radius:12px;padding:2px}
+.ai-display{min-width:90px;min-height:64px;border:2px solid var(--pl-ink);border-radius:12px;background:var(--pl-card);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;font:700 1.5rem ui-monospace,Menlo,monospace}
+.ai-display .ph{color:var(--pl-muted)}
+.ai-display.ai-mixed{font-size:1.2rem}
+.ai-frac{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.ai-bar{width:100%;height:3px;background:var(--pl-ink);border-radius:2px}
+.ai-cell{min-width:46px;height:34px;font:inherit;font-weight:700;border:2px dashed var(--pl-rule);border-radius:8px;background:var(--pl-paper);color:var(--pl-fg);cursor:pointer}
+.ai-cell.whole{height:48px;font-size:1.5rem}
+.ai-cell.on{border:2.5px solid #e67700;background:#fff4db;color:#3d2f00}
+.ai-keypad{display:grid;grid-template-columns:repeat(3,40px);gap:5px}
+.ai-key{height:34px;font:inherit;font-size:1rem;font-weight:700;border:1px solid var(--pl-rule);border-radius:9px;background:var(--pl-card);color:var(--pl-fg);cursor:pointer}
+.ai-key:active{transform:scale(.94)}
+.ai-key.fn{background:var(--pl-paper)}
+.ai-key.check{grid-column:span 3;background:var(--pl-ink);color:var(--pl-card);border-color:var(--pl-ink)}
+.ai-key.check:disabled{opacity:.45;cursor:default}
+.ai-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.ai-big{min-width:72px;height:46px;font:inherit;font-size:1.2rem;font-weight:800;border:2px solid var(--pl-rule);border-radius:12px;background:var(--pl-card);color:var(--pl-fg);cursor:pointer;padding:0 14px}
+.ai-big:hover{border-color:var(--pl-ink)}
+.ai-text{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ai-text input{font:inherit;padding:6px 10px;border:1.5px solid var(--pl-rule);border-radius:8px;background:var(--pl-card);color:var(--pl-fg);min-width:0;flex:1 1 140px}
+@media (max-width:560px){.ai-pad{grid-template-columns:1fr}.ai-keypad{grid-template-columns:repeat(3,1fr)}}
+
+/* See it done (Walkthrough.tsx) */
+.seeit{display:flex;flex-direction:column;gap:12px}
+.wt-stem{margin:0;font-weight:600}
+.wt-hl{background:#ffe066;color:#3d2f00;border-radius:5px;padding:0 3px;animation:wt-pulse 1.4s ease-in-out infinite}
+@keyframes wt-pulse{50%{box-shadow:0 0 0 4px rgba(255,224,102,.45)}}
+.wt-stage{min-height:120px;border-radius:14px;background:var(--pl-paper);border:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-width:0}
+.wt-stage svg{max-width:100%;height:auto}
+.wt-stage .sc-fig{margin:0;width:100%}
+.wt-caption{font-size:1.05rem;font-weight:700;color:var(--pl-fg);text-align:center}
+.wt-caption.fresh{animation:wt-fade .5s ease}
+@keyframes wt-fade{from{opacity:0;transform:translateY(6px)}}
+.wt-pieces{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center}
+.wt-loose{display:flex;gap:6px;position:relative;align-items:flex-end}
+.wt-piece{width:38px;height:54px;border:2px solid #c2255c;border-radius:7px;background:#fde2e4;color:#6b1016;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;line-height:1;}
+.wt-piece.fresh{animation:wt-in .35s cubic-bezier(.3,1.6,.5,1)}
+.wt-piece span:first-child{border-bottom:1.5px solid #6b1016;padding:0 3px 2px;margin-bottom:2px}
+.wt-piece.glow{background:#ffe066;border-color:#e67700;color:#3d2f00;transform:translateY(-8px);box-shadow:0 0 0 5px rgba(255,224,102,.5);transition:all .3s}
+@keyframes wt-in{from{opacity:0;transform:scale(.4) translateY(20px)}}
+.wt-whole{display:flex;position:relative;height:54px;border:2.5px solid #2b8a3e;border-radius:8px;overflow:hidden}
+.wt-whole.fresh{animation:wt-join .55s cubic-bezier(.3,1.6,.5,1)}
+.wt-whole span{flex:1;background:#9fdcbc;border-right:1.5px dashed #2b8a3e;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#0d4a2c}
+.wt-whole span:last-of-type{border-right:0}
+.wt-whole em{position:absolute;top:-2px;right:4px;font-style:normal;font-weight:800;color:#0d4a2c;font-size:.75rem}
+@keyframes wt-join{from{transform:scaleX(1.5);opacity:.2}60%{transform:scaleX(.94)}}
+.wt-tag{position:absolute;top:-26px;left:0;background:#ffe066;color:#3d2f00;border-radius:6px;padding:1px 7px;font-weight:700;animation:wt-fade .4s ease;white-space:nowrap}
+.wt-mixed{display:flex;gap:8px;align-items:flex-start;animation:wt-fade .5s ease}
+.wt-brace{border-top:3px solid var(--ink);text-align:center;padding-top:4px;font-weight:700;color:var(--pl-fg);min-width:38px}
+.wt-pieces.compact .wt-piece{width:var(--pw);height:calc(var(--pw)*1.4);font-size:.6rem;border-width:1.5px;border-radius:4px}
+.wt-pieces.compact .wt-loose{flex-wrap:wrap;gap:3px;max-width:100%}
+.wt-pieces.compact .wt-whole{height:calc(var(--pw)*1.4)}
+.wt-steps{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:8px;line-height:1.6}
+.wt-steps li.fresh{animation:wt-fade .45s ease}
+.wt-steps li.past{color:var(--pl-muted)}
+.wt-steps li.cur{font-weight:600}
+.wt-done-line{background:#e4f4ec;color:#0d4a2c;border-radius:6px;padding:1px 6px}
+.wt-blank{display:inline-block;min-width:46px;text-align:center;border-bottom:3px solid #e67700;margin:0 4px;animation:wt-blink 1s ease-in-out infinite}
+.wt-blank.filled{animation:wt-pop .5s cubic-bezier(.3,1.8,.5,1);background:#ffe066;color:#3d2f00;border-radius:6px 6px 0 0;font-weight:800}
+@keyframes wt-blink{50%{border-color:transparent}}
+@keyframes wt-pop{from{transform:scale(2.2);opacity:0}}
+.wt-final .wt-big{font-size:1.4rem;font-weight:800}
+.wt-bar{position:relative;height:6px;background:var(--border);border-radius:99px}
+.wt-fill{position:absolute;inset:0 auto 0 0;background:var(--pl-ink);border-radius:99px;transition:width .3s linear}
+.wt-tick{position:absolute;top:-3px;width:3px;height:12px;background:#e67700;border-radius:2px}
+.wt-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wt-line{width:100%}
+.wt-glowpart{filter:drop-shadow(0 0 4px #ffe066)}
+.step-stage{margin:2px 0 4px}
+/* the student view frame: the live player sits in the answer column */
+.sv-live .sv-ans .pl{color:#1d2333;--pl-fg:#1d2333;--pl-card:#fff;--pl-paper:#f6f4ff;--pl-rule:#cfd3e0;--pl-ink:#2b2f4a;--pl-muted:#6a6f86;max-width:560px}
+.sv-live .sv-ans .pl .wt-stage{border-color:#e3e0f5}
+.sv-live .sv-ans .pl .wt-caption,.sv-live .sv-ans .pl .wt-brace{color:#1d2333}
+@media (prefers-reduced-motion:reduce){.pl *,.pl *::before{animation:none!important;transition:none!important}}
+/* the picture always sits on paper, as in the product, so the drawings' dark ink reads in both themes */
+.pl .wt-stage{background:#fdf9ee;border-color:#ece3c8;color:#1d2333}
+.pl .wt-stage .wt-caption,.pl .wt-stage .wt-brace{color:#1d2333}
+/* a review card is narrow: the pad stacks under its display */
+.rr-phone .pl .ai-pad{grid-template-columns:1fr;justify-items:start}
+.rr-phone .pl .ai-keypad{grid-template-columns:repeat(3,36px)}
+.rr-phone .pl .ai-key{height:30px}
+.rr-phone .pl .ai-display{min-height:48px;min-width:80px;font-size:1.2rem}
+.rr-phone .pl .wt-caption{font-size:.95rem}
+.rr-phone .pl{font-size:12.5px}
+.sv-live .pl select{background:#fff;color:#1d2333;border-color:#cfd3e0;color-scheme:light}
+.sv-live .pl input[type=checkbox]{color-scheme:light}
+/* one look for every fraction on the slide (Kishor, 2 Nov): stacked, full size, the same in the question, the steps,
+   the captions, the answer and the picture's labels */
+.sv .frac,.pl .frac{font-size:1em;line-height:1.12;font-weight:inherit}
+.sv .frac span,.pl .frac span{padding:0 3px}
+.sv .frac span:first-child,.pl .frac span:first-child{border-bottom-width:1.6px}
+.sv .frac-wrap,.pl .frac-wrap{margin:0 2px;vertical-align:middle}
+.sv-q,.wt-stem,.pl-steps li,.wt-steps li{line-height:1.9}
+/* the figure scene: the question's own picture, drawn on (a cut line draws itself, tints and labels fade in) */
+.wt-figure{display:flex;justify-content:center;width:100%}
+.wt-figure svg{width:100%;max-width:280px;height:auto}
+.wt-cut.fresh{animation:wt-draw .9s ease-out both}
+@keyframes wt-draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.wt-tint.fresh{animation:wt-tintin .6s ease both}
+@keyframes wt-tintin{from{opacity:0}}
+/* a label on the picture reads on any tint: dark ink with a white edge */
+.wt-figure .wt-lab text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+/* On your own and Options + hint, live */
+.pl-opts{display:grid;gap:8px;width:100%}
+.pl-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--pl-rule);background:var(--pl-card);color:var(--pl-fg);cursor:pointer}
+.pl-opt:hover{border-color:var(--pl-ink)}
+.pl-opt.right{border-color:#2b8a3e;background:#e4f4ec;color:#0d4a2c}
+.pl-opt.wrong{border-color:#c92a2a;background:#fbe9ea;color:#6b1016}
+.pl-opt.struck{opacity:.55;text-decoration:line-through;cursor:default}
+.pl-l{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pl-paper);display:grid;place-items:center;font-weight:700;font-size:12px}
+.pl-ot{display:flex;align-items:center;gap:8px;min-width:0}
+.pl-ofig svg{max-width:120px;height:auto}
+.pl-res:empty{display:none}
+.pl-in{width:100%}
+.ai-line{display:block;cursor:pointer;background:#fdf9ee;border:1px solid #ece3c8;border-radius:12px}
+.ai-line:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ai-line .ai-pt{cursor:grab}
+.ai-shade{display:block}
+.ai-many{display:flex;flex-direction:column;gap:10px;width:100%}
+.ai-line,.ai-shade{user-select:none;-webkit-user-select:none}
+.pl-opt.on{border-color:#3b5bdb;background:#edf2ff;color:#1d2333}
+.pl-sub{font-size:13px;color:var(--pl-muted)}
+/* the student view without the app template's decoration: the form alone, sized to its content */
+.sv-clean{min-height:0}
+.sv-clean .sv-top{padding:14px 22px 0}
+.sv-clean .sv-crumb{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6a6f86}
+.sv-clean .sv-crumb b{color:#4c2fd1}
+.sv-clean .sv-stage{padding:12px clamp(16px,4cqw,48px) 24px}
+.sv-hintline{margin-top:4px;padding:10px 14px;border-radius:12px;background:#f3f0ff;color:#343a40;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sv-note{padding:10px 14px;border-radius:12px;background:#fff4e6;color:#6b3f00;font-size:14px}
+/* the hint reads as one line of text, a fraction inline in it; the reviewer's marks go under it */
+.sv-hintline{display:block}
+.sv-hintline .rv{display:inline-block;margin:6px 6px 0 0}
+/* See it done explains: the step's key value is marked in its sentence */
+.wt-key{background:#ffe066;color:#3d2f00;border-radius:5px;padding:0 4px;font-weight:800}
+.wt-steps li.cur .wt-done-line{font-weight:600}
+/* the options beside Step by step and See it done, when a step's answer names one (KIT.104) */
+.pl-split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr);gap:18px;align-items:start}
+.rr-phone .pl-split,.sv:not(.sv-live) .pl-split{grid-template-columns:1fr}
+@media (max-width:900px){.pl-split{grid-template-columns:1fr}}
+.pl-main{min-width:0;display:flex;flex-direction:column;gap:12px}
+.pl-side{position:sticky;top:8px;display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--pl-card);border:1px solid var(--pl-rule)}
+.pl-side-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pl-muted)}
+.pl-side-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pl-sopt{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--pl-rule);background:var(--pl-card);min-width:0}
+.pl-sopt .pl-ofig svg{max-width:110px;height:auto}
+.pl-sopt.right{border-color:#2b8a3e;background:#e4f4ec;box-shadow:0 0 0 3px rgba(43,138,62,.18);transition:all .4s}
+.pl-sopt .pl-ot{flex:1;min-width:0}
+.pl-sopt .pl-ofig{display:block;width:100%}
+.pl-sopt .pl-ofig .sc-fig,.pl-sopt .pl-ofig figure{margin:0;width:100%}
+.pl-sopt .pl-ofig svg{width:100%;max-width:100%;height:auto;display:block}
+.pl-split{grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr)}
+.pl-sopt{flex-direction:column;align-items:stretch;gap:4px;padding:8px 10px}
+.pl-sopt .pl-l{align-self:flex-start}
+.pl-sopt .pl-ofig svg{min-height:96px;max-height:150px}

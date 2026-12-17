@@ -1,0 +1,1 @@
+{"file":"frame-layouts.json","sha1":"62d949aad1e428f95394bd717acad48389a411b9","git_commit":"e754c6bb","at":"2026-12-11T13:06:11Z","body":{"order":["nav","visual","mid"],"columns":{"nav":210,"picture":400},"gap":26,"canvas":[1280,720],"from":{"DL-layout-own-beside":3,"DL-layout-own-parts":6,"DL-layout-steps-panels":9,"DL-layout-see-panels":3}}}

@@ -1,0 +1,12 @@
+/* The widget's own looks, added by Design in widget version 1.1 (experiment). Scoped to a board drawn by 1.1, and kept at the
+   same weight as Books' pizza and chocolate rules (:where adds nothing), so an owner's colour and a judged part still win. */
+:where(.w-art-11) [data-material=dhokla], :where(.w-art-11) [data-material=pizza] { --cc-h: 95; }
+:where(.w-art-11) [data-material=cake], :where(.w-art-11) [data-material=chikki] { --cc-h: 40; }
+:where(.w-art-11) [data-material=roti], :where(.w-art-11) [data-material=chapati] { --cc-h: 70; }
+:where(.w-art-11) [data-material=barfi] { --cc-h: 85; }
+:where(.w-art-11) [data-material=dhokla] .vm-whole, :where(.w-art-11) [data-material=dhokla] .vm-part,
+:where(.w-art-11) [data-material=roti] .vm-whole, :where(.w-art-11) [data-material=roti] .vm-part,
+:where(.w-art-11) [data-material=chapati] .vm-whole, :where(.w-art-11) [data-material=chapati] .vm-part,
+:where(.w-art-11) [data-material=barfi] .vm-whole, :where(.w-art-11) [data-material=barfi] .vm-part { fill: var(--cc-fill); }
+:where(.w-art-11) [data-material=cake] .vm-whole, :where(.w-art-11) [data-material=cake] .vm-part,
+:where(.w-art-11) [data-material=chikki] .vm-whole, :where(.w-art-11) [data-material=chikki] .vm-part { fill: var(--cc-fill2); }

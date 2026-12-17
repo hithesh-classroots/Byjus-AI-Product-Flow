@@ -234,7 +234,7 @@
   function paint(T) {
     var q = T._qsQ && T._qsQ(), st = T.state;
     var box = document.getElementById('qsFigBox');
-    if (box) {
+    if (box && !window.GRBoard) {   /* with the books' board on (gr-books-board.js) the picture box is the board's */
       var h = box.querySelector('.bk-fig'), own = box.querySelector(':scope > svg');
       if (q && q.bk && q.svg) {
         if (!h || h.getAttribute('data-q') !== q.id) {
@@ -340,6 +340,7 @@
 
   /* First-time cue: the first time each kind of answer comes up, the books' hand shows where to answer */
   function cue(T, q) {
+    if (window.GRBoard) return stopCue();   /* the board's page plays the books' own cue */
     var st = T.state; if (!q || !q.bk || st.qsSubmitted || st.qsBreak || st.qsDone) return stopCue();
     var v = T._vh ? T._vh() : {};
     var kind = null, target = null, many = null;

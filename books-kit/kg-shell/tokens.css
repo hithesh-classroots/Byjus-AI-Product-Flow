@@ -1,0 +1,54 @@
+/* COPY of classrootsedu/kg-portal pages/kg/tokens.css at commit f0511be38246cefc7edcd34c658efa6494b2cfe2 (2026-10-13).
+ * Do not edit here: re-copy from kg-portal and update the SHA, so drift is visible. Books-only styles live in site/books.css. */
+/* THE PALETTE — one file, every page of this portal.
+ *
+ * WHY THIS EXISTS. Each page carried its own inline token block, and two
+ * palettes had grown apart: index.html and extraction-runs.html on one set,
+ * dashboard/rulebook/chapter-research on another. Measured, EVERY token differed
+ * — --surface #131b26 vs #151a24, --accent #5a90f7 vs #6ea8ff, --ink #e9eef5 vs
+ * #e6ecff, and so on down the list. Nothing was obviously wrong on any one page;
+ * the whole scheme shifted a shade every time you moved between them, which is
+ * what "the view changes on every switch" actually was.
+ *
+ * WHICH SET WON. This one — index.html's — because it is the asset platform's.
+ * Measured there: the rail renders rgb(19,27,38) = #131b26. The two portals are
+ * one product to the people using them, so they get one palette.
+ *
+ * Tokens only. Layout belongs in shell.css, which is shared with the asset
+ * platform byte for byte; this file is this portal's colours.
+ */
+/* Dark is the default: most pages never set the attribute at all, and until
+   now they were falling through to shell.css's hard-coded fallbacks — which
+   is why half the portal rendered a slightly different grey. */
+:root, body[data-theme="dark"]{
+  --bg:#0c1118;--surface:#131b26;--surface-2:#1a2431;--surface-3:#22303f;
+  --border:#26313f;--border-strong:#37424f;
+  --ink:#e9eef5;--ink-2:#c3ccd9;--muted:#8b98a9;--faint:#5e6b7b;
+  --accent:#5a90f7;--accent-soft:#182640;--accent-ink:#a9c6ff;
+  --ok:#4faa7c;--ok-soft:#13271e;--warn:#d3922f;--warn-soft:#2a2213;
+  --danger:#e26a6a;--danger-soft:#2b1717;--purple:#a58be6;--purple-soft:#201c33;
+  --brand:#5a90f7;--brand-soft:#182640;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+  --shadow:0 2px 8px rgba(0,0,0,.4);
+  --line:#26313f;--line-2:#37424f;
+  /* carried over from theme.css, whose palette this replaced */
+  --accent-2:#9cc0ff;
+  color-scheme:dark;
+}
+
+body[data-theme="light"]{
+  --bg:#f4f6f9;--surface:#ffffff;--surface-2:#eef1f6;--surface-3:#e6eaf1;
+  --border:#e4e8ef;--border-strong:#d0d7e2;
+  --ink:#151d2b;--ink-2:#3a4658;--muted:#6a7688;--faint:#9aa4b4;
+  --accent:#2563eb;--accent-soft:#e8effe;--accent-ink:#1b4fd0;
+  --ok:#15794a;--ok-soft:#e3f4ea;--warn:#b06a00;--warn-soft:#fbf0d8;
+  --danger:#c22f2f;--danger-soft:#fbe7e7;--purple:#7a5bd0;--purple-soft:#efeafb;
+  --brand:#2563eb;--brand-soft:#e8effe;
+  --shadow-sm:0 1px 2px rgba(16,25,45,.06);
+  --shadow:0 2px 4px rgba(16,25,45,.06),0 4px 12px rgba(16,25,45,.05);
+  /* --line is shell.css's name for --border. Both are defined so a page written
+     against either keeps working; they are the same colour by construction. */
+  --line:#e4e8ef;--line-2:#d0d7e2;
+  --accent-2:#1b4fd0;
+  color-scheme:light;
+}

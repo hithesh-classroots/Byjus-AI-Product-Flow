@@ -1,0 +1,126 @@
+{
+ "widget_id": "CBFDW14",
+ "name": "CC · Compare through 1 or 1/2",
+ "built_on": "Content Canvas 2.5.0",
+ "canvas_commit": "d960f07e",
+ "package": "Compare through 1 or 1/2",
+ "replaces": [],
+ "state": "ai_proposed",
+ "by": "AI Agent",
+ "on": "2026-12-16",
+ "rule": "KIT.128",
+ "says": "A widget that draws one Content Canvas block (reference-compare.pair) through cc-blocks.js, its play in CBFDW14.js. The lean manifest (AI proposed, KIT.128, 2026-12-16): written by hand for the makers' packs (rule_pack.py, cc_packet.py), build.py's kit digest and cc_check.py's reveals. Its name, proves and widget_moves are the registration's in CBFDW14.js, its verbs those moves; the settings' labels are from the header of CBFDW14.js. No parameters, components, derives or interactions are held here: the code and the derives file hold them.",
+ "proves": "Of two fractions, the one past the mark (1, or 1/2) is the greater.",
+ "extension": {
+  "kind": "added",
+  "says": "A widget the G5 chapter adds with fewer than the 20 questions WIDGET.17 asks, kept apart from the G4 widgets so their G4 solutions stay as they are.",
+  "for": "G5 CBG05P1C02 (Fractions)",
+  "ruling": "#447, Admin, 16 Dec 2026: an exception to WIDGET.17",
+  "recount": "WIDGET.17's count of this widget's questions is taken again after the next G5 chapter"
+ },
+ "on_screen": "On the screen: two fractions with empty places between them; each is set against one whole (or half of one) written in its own pieces, the sign written, and the two references joined into one line.",
+ "settings": [
+  {
+   "key": "left",
+   "group": "maths",
+   "label": "Fractions: the one on the left",
+   "values": null,
+   "list": null,
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "right",
+   "group": "maths",
+   "label": "Fractions: the one on the right",
+   "values": null,
+   "list": null,
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "reference",
+   "group": "maths",
+   "label": "Fractions: the mark between them, 1 or 1/2",
+   "values": [
+    "one",
+    "half"
+   ],
+   "list": null,
+   "min": null,
+   "max": null
+  }
+ ],
+ "defaults": {
+  "reference": "one"
+ },
+ "verbs": [
+  {
+   "verb": "verb:open",
+   "name": "Show the two fractions",
+   "child_sees": "the two fractions, the places between them empty",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:whole",
+   "name": "Write the whole (or half) in a fraction’s own pieces",
+   "child_sees": "the reference beside it, the other side dimmed",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:compare",
+   "name": "Write the sign",
+   "child_sees": "less, equal or more",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:count",
+   "name": "Say how many wholes each makes",
+   "child_sees": "the wholes in words",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:join",
+   "name": "Join the two references",
+   "child_sees": "the two as one, and the comparison in one line",
+   "state": "ai_proposed"
+  }
+ ],
+ "widget_moves": [
+  {
+   "k": "open",
+   "l": "Show the two fractions",
+   "t": "the two fractions",
+   "n": "nothing",
+   "lv": "the two fractions, the places between them empty"
+  },
+  {
+   "k": "whole",
+   "l": "Write the whole (or half) in a fraction’s own pieces",
+   "t": "one side",
+   "n": "the fraction",
+   "lv": "the reference beside it, the other side dimmed"
+  },
+  {
+   "k": "compare",
+   "l": "Write the sign",
+   "t": "one side",
+   "n": "its reference",
+   "lv": "less, equal or more"
+  },
+  {
+   "k": "count",
+   "l": "Say how many wholes each makes",
+   "t": "the line under them",
+   "n": "fractions that make whole numbers",
+   "lv": "the wholes in words"
+  },
+  {
+   "k": "join",
+   "l": "Join the two references",
+   "t": "the middle",
+   "n": "both references and signs",
+   "lv": "the two as one, and the comparison in one line"
+  }
+ ]
+}

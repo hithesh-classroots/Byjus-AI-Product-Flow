@@ -1,0 +1,86 @@
+/* Answer types: hotspot · label · sort (drag and drop) · order (types-figure.js). Colours, sizes and transitions are the Practice Room template's. Scoped under .at. */
+.at-ix{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;user-select:none;}
+
+/* the 320 x 200 drawing the student taps */
+.at-ixfig{position:relative;width:400px;max-width:100%;aspect-ratio:320/200;}
+.at-ixfig>.at-board.cc-board{position:absolute;inset:0}   /* the drawing's practice board (Content Canvas paints what is tapped on it) */
+.at-ixfig>.at-board>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.at-ixbg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+.at-ixbg>svg{width:100%;height:100%;display:block;}
+.at-ixover{position:absolute;inset:0;pointer-events:none;}
+.at-ixtxt{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-weight:700;line-height:1;}
+.at-ixtxt.big{font-size:16px;}
+.at-ixspot{outline:none;}   /* a tap area takes Content Canvas's focus ring (D4) */
+.at-ixspot:focus-visible rect{stroke-width:3;}
+
+/* a token held by the pointer (sort items, build tiles): lifted, deeper shadow; the tilt is set from the script with the pointer */
+.at-lift{position:relative;z-index:30;box-shadow:var(--cc-shadow-raised);cursor:grabbing!important;}
+.at-ixlive{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* chips (label, sort tray) */
+.at-ixchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px;}
+.at-ixchip{min-width:44px;min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:2px solid var(--at-n);background:var(--at-surface);color:var(--at-ink);
+  font-family:inherit;font-size:18px;line-height:1.25;font-weight:700;cursor:pointer;transition:border-color var(--cc-fast) ease,background var(--cc-fast) ease,opacity var(--cc-fast) ease;}
+.at-ixchip.sel{border-color:var(--at-v);background:var(--at-vb);}
+.at-ixchip:focus-visible,.at-ixtile:focus-visible,.at-ixbucket:focus-visible,.at-ixtray:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--at-v-base) 35%,transparent);}
+.at-ixchip.used{opacity:.35;}
+.at-ixchip svg,.at-ixtile svg{display:block;flex:none;overflow:visible;}
+.at-ixct{overflow-wrap:anywhere;min-width:0;}
+.at-ixpic{display:block;flex:none;object-fit:contain;}
+.at-ixpic>svg{width:100%;height:100%;display:block;}
+
+/* sort: the tokens are dragged, so the pointer owns the touch */
+.at-ixtray .at-ixchip,.at-ixtile{touch-action:none;-webkit-user-drag:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.at-ixtray{width:520px;min-height:64px;padding:6px;box-sizing:border-box;border-radius:12px;border:2px dashed transparent;align-content:flex-start;transition:border-color var(--cc-fast) ease,background var(--cc-fast) ease;}
+.at-ixtray.on{border-color:var(--at-line2);}
+.at-ixtray.over{border-color:var(--at-v);background:var(--at-vb2);}
+
+/* sort buckets */
+.at-ixbuckets{display:grid;gap:12px;width:520px;max-width:100%;}
+.at-ixbucket{min-height:150px;padding:12px;border-radius:12px;border:2px dashed var(--at-line2);background:var(--at-surface2);display:flex;flex-direction:column;gap:10px;transition:border-color var(--cc-fast) ease,background var(--cc-fast) ease;}
+.at-ixbucket.on{border-color:var(--at-v-hover);}
+.at-ixbucket.over{border-color:var(--at-v);background:var(--at-vb2);}
+.at-ixbname{font-size:12px;line-height:1.25;font-weight:800;letter-spacing:.06em;color:var(--at-dim);text-align:center;overflow-wrap:anywhere;}
+.at-ixitems{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;}
+.at-ixtile{position:relative;cursor:grab;min-width:52px;height:52px;padding:0 6px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--at-n);background:var(--at-surface);font-size:16px;line-height:1.2;font-weight:700;color:var(--at-ink);}
+.at-ixtile.sel{border-color:var(--at-v);background:var(--at-vb);}
+.at-ixtile.ok{border-color:var(--at-g);background:var(--at-gb);}
+.at-ixtile.bad{border-color:var(--at-r);background:var(--at-rb);}
+.at-ixtile.show{border-color:var(--at-g);background:var(--at-surface);}
+/* the mark sits outside the token's corner and above it. Only a wrong token has one: a cross. A right token is green. */
+.at-ixmk{position:absolute;z-index:3;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;display:none;place-items:center;font-size:12px;line-height:1;font-weight:800;color:var(--at-on-base);pointer-events:none;}
+.at-ixtile.bad .at-ixmk{display:grid;background:var(--at-r);}
+
+/* order: numbered slots and draggable rows */
+.at-ixord{display:flex;gap:12px;max-width:100%;touch-action:none;user-select:none;justify-content:center;}
+.at-ixnums{position:relative;width:28px;flex:none;}
+.at-ixslot{position:absolute;left:0;top:0;width:28px;height:56px;display:grid;place-items:center;}
+.at-ixn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--at-surface2);color:var(--at-dim);transition:background var(--cc-restate) ease,color var(--cc-restate) ease;}
+.at-ixlist{position:relative;flex:0 1 358px;width:358px;min-width:0;max-width:100%;}
+.at-ixghost{position:absolute;left:0;right:0;top:0;height:56px;border-radius:10px;border:2px dashed var(--at-v-hover);background:color-mix(in srgb,var(--at-v-fill) 70%,transparent);transition:transform var(--cc-restate) cubic-bezier(.2,.8,.3,1);display:none;}
+.at-ixrow{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:10px;border:2px solid var(--at-n);background:var(--at-surface);
+  font-size:18px;line-height:1.25;font-weight:600;color:var(--at-ink);outline:none;}
+.at-ixrow:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--at-v-base) 35%,transparent);}
+.at-ixrl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;}
+.at-ixrt{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.at-ixrl .at-ixpic{width:36px;height:36px;}
+.at-ixmark{flex:none;font-size:12px;font-weight:600;white-space:nowrap;}
+.at-ixicon{flex:none;width:18px;height:18px;display:block;}
+.at-ixicon svg{width:18px;height:18px;display:block;}
+
+/* On the picture: a line, a point or a shape to tap is a Content Canvas target (types-figure.js figTarget): CC paints it in every state, its
+   hover and press, shakes a wrong one and draws its cross (canvas.css, the practice rules; D1-D8). Only its tap area takes a tap. */
+.at-ixt>:not(.at-ixhit){pointer-events:none}
+/* Join the dots (no CC term yet): the dot that waits for its second pulses; the line the child draws runs from the first dot to the second
+   (0.45 s) and is judged when drawn, so no Submit; wrong, it carries a cross and shakes once */
+.at-ixt[data-st=wait] .at-ixring{animation:at-jwait var(--cc-draw) ease-in-out infinite}   /* the first dot pulses until the second */
+@keyframes at-jwait{0%,100%{opacity:1}50%{opacity:.4}}
+.at-jline{fill:none;stroke:var(--at-v-base);stroke-width:4;stroke-linecap:butt;stroke-dasharray:100 100;stroke-dashoffset:100;pointer-events:none;transition:stroke-dashoffset var(--cc-beat) var(--cc-ease-out,cubic-bezier(.2,.8,.2,1)),stroke var(--cc-restate) ease}
+.at-jline.drawn{stroke-dashoffset:0}
+.at-jl[data-st=ok] .at-jline{stroke:var(--at-g-base);stroke-width:5}
+.at-jl[data-st=bad] .at-jline{stroke:var(--at-r-base);stroke-width:5}
+.at-jline.show{stroke:var(--at-g-base);stroke-width:5;stroke-dasharray:8 6;stroke-dashoffset:0;transition:none;animation:at-reveal var(--cc-morph) ease-out both}
+.at.at-autojudge .at-act .at-btn:not(.retry):not(.next){display:none!important}
+.at-jcue{font-size:15px;font-weight:600;color:var(--at-muted)}
+.at-ixt.at-snap *,.at-ixt.at-snap{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.at-jline{transition:none!important}.at-ixt[data-st=wait] .at-ixring{animation:none}}

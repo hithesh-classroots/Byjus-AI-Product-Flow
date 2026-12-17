@@ -1,0 +1,91 @@
+/* Answer types, tap family: tap_model (types-tap.js). Scoped under .at, class prefix at-tp. Every colour is a token (--at-*, from --cc-*), no literals.
+   A part (zone) or an object (thing) to tap is a Content Canvas target on the picture's practice board (types-tap.js tpZoneEl): CC paints it in
+   each state (canvas.css, the practice rules), shakes a wrong one and draws its cross (judge); data-from says the edge its fill opens from (D3). What CC has no
+   term for stays here: a given part in its own hue, a part outside `within`, the step's focus, and an object's own drawing and its reward. */
+.at .at-tp{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;user-select:none;-webkit-user-select:none;}
+.at .at-tp-fig{width:var(--tp-w,440px);max-width:100%;}
+.at .at-tp-svg{display:block;width:100%;height:auto;overflow:visible;touch-action:none;}   /* none: a drag across parts paints them instead of scrolling the page */
+.at .at-tp-svg.locked{touch-action:auto;}
+
+/* the picture: paper under the parts, lines and labels */
+.at .at-tp-paper{fill:var(--at-surface2);stroke:var(--at-ink);stroke-width:2.5;stroke-linejoin:round;pointer-events:none;}
+.at .at-tp-paper:not(.whole){stroke:none;}
+.at .at-tp-ln{stroke:var(--at-body);stroke-width:2;fill:none;stroke-linecap:round;pointer-events:none;}
+.at .at-tp-ln.thick{stroke:var(--at-ink);stroke-width:3;}
+.at .at-tp-ln.thin{stroke:var(--at-muted);stroke-width:1.2;}
+.at .at-tp-ln.dash{stroke:var(--at-body);stroke-width:2;stroke-dasharray:7 6;}
+.at .at-tp-ring{fill:none;stroke:var(--at-muted);stroke-width:2;stroke-dasharray:6 5;}
+.at .at-tp-brace{fill:none;stroke:var(--at-body);stroke-width:2;stroke-linejoin:round;}
+.at .at-tp-chip{fill:var(--at-body);}
+.at .at-tp-t{fill:var(--at-body);font-size:16px;font-weight:700;font-family:inherit;pointer-events:none;}
+.at .at-tp-t.small{font-size:13px;font-weight:600;fill:var(--at-muted);}
+.at .at-tp-pic{color:var(--at-ink);}
+.at .at-tp-ov{pointer-events:none;stroke:none;fill:oklch(var(--cc-l-fill2) var(--cc-c-fill2) var(--tp-h,250));}
+
+/* a part: CC paints its face (.cc-face) and an object's disc (.cc-target-disc); a part that is not a target (given, or out of play) keeps a plain edge */
+.at .at-tp-z{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;}
+.at .at-tp-base{stroke-linejoin:round;pointer-events:all;}
+.at .at-tp-z:not([data-cc-target]) .at-tp-base{fill:transparent;stroke:var(--at-body);stroke-width:1.5;}   /* CC sits in a cascade layer (answer-types-base.css): no rule here paints a target's face */
+.at .at-tp-hit{fill:transparent;stroke:none;pointer-events:all;}
+.at .at-tp-disc{pointer-events:none}
+.at .at-tp-svg.locked .at-tp-z{cursor:default;}
+.at .at-tp-z.at-snap,.at .at-tp-z.at-snap *{transition:none!important;animation:none!important}   /* Try again: the parts clear at once */
+
+/* no CC term yet (an ask to CC, the glossary's given): a part painted in its own hue (a part that was right earlier), inert */
+.at .at-tp-z[data-state=given]{cursor:default;}
+.at .at-tp-z[data-state=given] .at-tp-base{fill:oklch(var(--cc-l-fill2) var(--cc-c-fill2) var(--tp-h,55));stroke:oklch(var(--cc-l-base) var(--cc-c-base) var(--tp-h,55));stroke-width:2;}
+.at .at-tp-fig.has-ov .at-tp-z[data-state=given] .at-tp-base{fill-opacity:.78;}   /* over a given overlay it lets the overlay show */
+/* outside `within`: cannot be tapped and looks inert */
+.at .at-tp-z.at-out{cursor:default;opacity:.5;}
+.at .at-tp-z.at-out .at-tp-base{stroke:var(--at-line2);stroke-dasharray:3 4;}
+/* focus: only the step's parts are bright */
+.at .at-tp-z.dim{opacity:.3;transition:opacity var(--cc-enter,340ms) ease;}
+@media (prefers-reduced-motion:reduce){.at .at-tp-z.dim{transition:none!important;}}
+
+/* Clear */
+.at .at-tp-clear{min-height:44px;min-width:96px;padding:8px 22px;border:0;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;background:var(--at-surface2);color:var(--at-body);box-shadow:0 3px 0 var(--at-line2);transition:transform var(--cc-fast) ease,box-shadow var(--cc-fast) ease,color var(--cc-fast) ease;}
+.at .at-tp-clear:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 var(--at-line2);}
+.at .at-tp-clear:focus-visible{outline:3px solid color-mix(in srgb,var(--at-v-base) 45%,transparent);outline-offset:2px;}
+.at .at-tp-clear[disabled]{color:var(--at-faint);box-shadow:none;cursor:default;}
+.at .at-tp-clear{display:none}
+
+/* an object's reward (no CC term yet): the flower on a pot taken, the object itself drawn plain on its disc, recoloured with its state, a count's
+   pop and a choose's lift and tick badge; unpicked, both run back */
+.at .at-tp-flower{opacity:0;transform:scale(.2);transition:opacity var(--cc-restate) ease,transform var(--cc-enter) cubic-bezier(.2,.8,.3,1.4);pointer-events:none}
+.at .at-tp-z:is([data-state=selected],[data-state=correct],[data-state=wrong]) .at-tp-flower{opacity:1;transform:scale(1)}
+.at .at-tp-stem{stroke:var(--at-g-base);stroke-width:2}
+.at .at-tp-petal{fill:var(--at-v-fill2)}
+.at .at-tp-heart{fill:var(--at-y-base)}
+.at .at-tp-z[data-state=correct] .at-tp-petal{fill:var(--at-g-fill2)}
+.at .at-tp-z[data-state=wrong] .at-tp-petal{fill:var(--at-r-fill2)}
+.at .at-tp-z.obj .at-tp-base{fill:var(--at-surface);stroke:var(--at-body);stroke-dasharray:none;stroke-width:1.5}
+.at .at-tp-z.obj:has(> .pt-art) > .pt-art{opacity:0}   /* a model's object: its own drawing stays in sight; the layer's copy is not drawn over it */
+.at .at-tp-z.obj[data-state=selected] .at-tp-base{stroke:var(--at-v-base)}
+.at .at-tp-z.obj:is([data-state=correct],[data-state=revealed]) .at-tp-base{stroke:var(--at-g-base)}
+.at .at-tp-z.obj[data-state=wrong] .at-tp-base{stroke:var(--at-r-base)}
+.at .at-tp-z.obj[data-state=revealed] .at-tp-base{stroke-dasharray:4 3}
+.at .at-tp-z.obj.v-count .at-tp-base,.at .at-tp-z.obj.v-choose .at-tp-base{transform-box:fill-box;transform-origin:center;transition:transform var(--cc-enter) cubic-bezier(.2,.8,.3,1.8),fill var(--cc-fast) ease,stroke var(--cc-fast) ease}
+.at .at-tp-z.obj.v-count.on .at-tp-base{transform:scale(1.14);fill:transparent}
+.at .at-tp-z.obj.v-choose.on .at-tp-base{transform:translateY(-4px)}
+.at .at-tp-tick{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform var(--cc-enter) cubic-bezier(.2,.8,.3,1.7),opacity var(--cc-fast) ease;pointer-events:none}
+.at .at-tp-tick circle{fill:var(--at-v-base);stroke:var(--at-surface);stroke-width:1.6}
+.at .at-tp-tick path{fill:none;stroke:var(--at-on-base);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.at .at-tp-z:is([data-state=selected],[data-state=correct]) .at-tp-tick{transform:scale(1);opacity:1}
+.at .at-tp-z[data-state=correct] .at-tp-tick circle{fill:var(--at-g-base)}
+/* the running count under a set */
+.at .at-tp-tally{min-height:22px;font-size:15px;font-weight:700;color:var(--at-muted)}
+@media (prefers-reduced-motion:reduce){.at .at-tp-z.obj .at-tp-base,.at .at-tp-tick{transition:none!important}}
+
+/* the On the picture targets over a visual model (AnswerTypes.pictureTargets; Hithesh, 24 Nov 2026): the layer is these components' own targets
+   on a practice board of its own, laid over the model's drawing (.at-ptboard); only its frame is set here, and the model's own tap looks give way
+   while it is on (.vm-kitted) */
+.at-ptboard.cc-board{pointer-events:none;touch-action:none;z-index:2}
+.at-ptsvg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;touch-action:none}
+.at-ptsvg .at-ixhit,.at-ptsvg .at-tp-z{pointer-events:auto}
+.at-ptsvg.locked .at-ixhit,.at-ptsvg.locked .at-tp-z{cursor:default}
+.vm-kitted [data-kit-drawn]{visibility:hidden}
+.vm-kitted [role=button][data-key]{pointer-events:none!important}
+.vm-kitted :is(.vm-selring,.vm-halo,.pl2-disc,.pl2-cue,.pl2-cueband,.pl2-ring){display:none!important}
+.vm-kitted :is(.vm-ln.cand,.vm-dot){visibility:hidden}
+/* a row line's knob (MO-05.1, 24 Nov): never shown while the kit's layer is over the picture; the kit's line is the target */
+svg:has(~ .at-ptboard) .vm-knob{visibility:hidden}

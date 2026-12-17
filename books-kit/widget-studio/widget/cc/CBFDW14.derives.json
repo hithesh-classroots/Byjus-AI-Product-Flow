@@ -1,0 +1,624 @@
+{
+ "widget": "CBFDW14",
+ "version": "1.0",
+ "state": "ai_proposed",
+ "content_canvas": "ea290a6e",
+ "sources": {
+  "a.act": {
+   "family": "method_design",
+   "field": "spec.acts[].act"
+  },
+  "q.left": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key left",
+   "type": "[7, 8]",
+   "state": "ai_proposed"
+  },
+  "q.reference": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key reference",
+   "type": "one | half",
+   "state": "ai_proposed"
+  },
+  "q.right": {
+   "family": "question",
+   "field": "call.params",
+   "note": "key right",
+   "type": "[8, 6]",
+   "state": "ai_proposed"
+  }
+ },
+ "fns": {},
+ "shared": [],
+ "serves": [
+  {
+   "method": "CBG05P1C02M09",
+   "act": "A01",
+   "teaches": "A story share each side of 1.",
+   "binding": "staged G5 method design, CBG05P1C02M09 acts[A01].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.left",
+    "q.right",
+    "q.reference"
+   ],
+   "opens": "the two fractions, the places between them empty",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.left",
+       "q.right",
+       "q.reference"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the first against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the second against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "join",
+       "is": "join"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "join"
+        ]
+       },
+       "why": "the two references are one, so the comparison reads in one line"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M09",
+   "act": "A02",
+   "teaches": "Bare fractions each side of 1.",
+   "binding": "staged G5 method design, CBG05P1C02M09 acts[A02].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.left",
+    "q.right",
+    "q.reference"
+   ],
+   "opens": "the two fractions, the places between them empty",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.left",
+       "q.right",
+       "q.reference"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the first against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the second against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "join",
+       "is": "join"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "join"
+        ]
+       },
+       "why": "the two references are one, so the comparison reads in one line"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M09",
+   "act": "A03",
+   "teaches": "Both past 1, so 1 does not decide: count the wholes.",
+   "binding": "staged G5 method design, CBG05P1C02M09 acts[A03].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.left",
+    "q.right",
+    "q.reference"
+   ],
+   "opens": "the two fractions, the places between them empty",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.left",
+       "q.right",
+       "q.reference"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the first against 1"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the second against 1"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "count",
+       "is": "count"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "count"
+        ]
+       },
+       "why": "the wholes each makes, which decide"
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "act_step": 4,
+     "acts": [
+      {
+       "id": "join",
+       "is": "join"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s4",
+       "how": {
+        "moves": [
+         "join"
+        ]
+       },
+       "why": "the comparison said in one line"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M09",
+   "act": "A04",
+   "teaches": "A story share each side of 1/2, or on it.",
+   "binding": "staged G5 method design, CBG05P1C02M09 acts[A04].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.left",
+    "q.right",
+    "q.reference"
+   ],
+   "opens": "the two fractions, the places between them empty",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.left",
+       "q.right",
+       "q.reference"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the first against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the second against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "join",
+       "is": "join"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "join"
+        ]
+       },
+       "why": "the two references are one, so the comparison reads in one line"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CBG05P1C02M09",
+   "act": "A05",
+   "teaches": "Bare fractions each side of 1/2, odd bottom numbers too.",
+   "binding": "staged G5 method design, CBG05P1C02M09 acts[A05].widget_id (not loaded; Design approves)",
+   "reads": [
+    "a.act",
+    "q.left",
+    "q.right",
+    "q.reference"
+   ],
+   "opens": "the two fractions, the places between them empty",
+   "derives": [
+    {
+     "kind": "routing_need",
+     "target": "need",
+     "how": {
+      "fn": "need",
+      "uses": [
+       "q.left",
+       "q.right",
+       "q.reference"
+      ]
+     },
+     "why": "the router is asked for the block by its idea, with the question's own numbers"
+    },
+    {
+     "kind": "component_and_slot",
+     "target": "components.model.component",
+     "how": {
+      "router": "offer"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "act_step": 1,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s1",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the first against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "act_step": 2,
+     "acts": [
+      {
+       "id": "whole",
+       "is": "whole"
+      },
+      {
+       "id": "compare",
+       "is": "compare"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s2",
+       "how": {
+        "moves": [
+         "whole",
+         "compare"
+        ]
+       },
+       "why": "the second against the reference in its own pieces"
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "act_step": 3,
+     "acts": [
+      {
+       "id": "join",
+       "is": "join"
+      }
+     ],
+     "derives": [
+      {
+       "kind": "move",
+       "target": "steps.s3",
+       "how": {
+        "moves": [
+         "join"
+        ]
+       },
+       "why": "the two references are one, so the comparison reads in one line"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

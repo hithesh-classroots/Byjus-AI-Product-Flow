@@ -1,0 +1,442 @@
+/* Visual models: tokens and scene styles (moves.js, models.js). Every colour is a --cc-* token (role and hue through data-hue, data-role, data-state); every duration, easing and distance
+   is a --cc-* token read through a --vm-* alias. No keyframes here: motion is moves.js, called by name.
+
+   TOKENS. The site loads Content Canvas itself (site/answer-types/content-canvas.css, a link into the content-canvas/
+   submodule: the classrootsedu repo's own file), so every --cc-* value below is the design system's own and wins. The value after each comma is
+   the same 2.4.0 value, kept only for a page that loads moves.css without the design system (11 Nov 2026: until then several
+   were chosen here, e.g. --cc-hold 900ms, --cc-shake 6px, --cc-type-gap 45ms; Relay's are 1800ms, 3px, 110ms).
+   --cc-overshoot is a ratio in 2.4.0 (.07 of the lift); moves.js converts it to px as canvas.js does.
+   Anything else with a literal number here is geometry (a stroke width, a 44px touch target, the 12px text floor), not a design-system value. */
+.vm{--vm-enter:var(--cc-enter,340ms);--vm-morph:var(--cc-morph,600ms);--vm-fast:var(--cc-fast,150ms);--vm-draw:var(--cc-draw,900ms);
+  --vm-beat:var(--cc-beat,450ms);--vm-stagger:var(--cc-stagger,70ms);--vm-hold:var(--cc-hold,1800ms);--vm-type-gap:var(--cc-type-gap,110ms);
+  --vm-rise:var(--cc-rise,10px);--vm-arc-lift:var(--cc-arc-lift,50px);--vm-hop-lift:var(--cc-hop-lift,8px);--vm-shake:var(--cc-shake,3px);
+  --vm-teeter:var(--cc-teeter,6deg);--vm-overshoot:var(--cc-overshoot,.07);
+  --vm-knife:var(--cc-knife,520ms);--vm-wheel:var(--cc-wheel,750ms);--vm-trail:var(--cc-trail,160ms);
+  --vm-ease-move:var(--cc-ease-move,cubic-bezier(.65,0,.35,1));--vm-ease-in:var(--cc-ease-in,cubic-bezier(.32,0,.67,0));--vm-ease-out:var(--cc-ease-out,cubic-bezier(.33,1,.68,1));
+  --vm-rest:var(--cc-rest,.4);--vm-recede:var(--cc-recede,.2);
+  --vm-take:var(--cc-base);   /* a taken part: far darker (or lighter) than an untaken one, checked at 1.5:1 or more by audit.js, and its edges are heavier */
+  background:transparent;color:var(--cc-ink);display:grid;gap:12px}
+.vm *{box-sizing:border-box}
+/* the host is a Content Canvas board in the practice context (.vm.cc-board[data-context=practice], models.js mount; Aswin, 9 Dec 2026), so CC's
+   practice looks and its wrong shake reach the model's targets. A board only in name: none of .cc-board's own box (canvas.css: the 924 x 519.75
+   stage, its padding, flex and isolation; margin 0 on all inside) reaches the host. Zero specificity, so every rule of the page that hosts it wins,
+   and Content Canvas (layer cc, answer-types-base.css) loses. A board nested inside keeps its own margins. */
+:where(.vm.cc-board){position:revert;left:revert;top:revert;width:revert;height:revert;transform-origin:revert;background:revert;padding:revert;
+  display:revert;flex-direction:revert;gap:revert;justify-content:revert;isolation:revert;user-select:revert;-webkit-user-select:revert;-webkit-touch-callout:revert}
+:where(.vm.cc-board *):where(:not(.cc-board:not(.vm,.p2-canvas) *)){margin:revert}
+.vm-board{border:1px solid var(--cc-line);border-radius:14px;background:var(--cc-surface);padding:8px}
+.vm-svg{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+.vm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Dashed lines (Design, 23 Nov: Hithesh, "all the dotted lines we will have to reduce the thickness of them by 25% or 50% at least"): every dashed stroke
+   below is half its old weight, 1 (the compare line .vm-edge 1.25, ink on a taken part), down from 2 and 2.5 (Hithesh, 23 Nov: "go to 50%"); the ghost (1.25)
+   was already thin. A solid line keeps its weight. */
+/* the drawing: pieces are fills; their edges are separate strokes in the layer above every fill */
+.vm-whole{fill:var(--cc-surface2);stroke:var(--cc-ink);stroke-width:2.5;stroke-linejoin:round}
+.vm-part{fill:var(--cc-surface);cursor:pointer}
+.vm-pf{stroke:none}
+.vm-pf:hover{fill:var(--cc-fill)}
+.vm-pf:focus-visible{outline:3px solid var(--cc-base);outline-offset:2px}
+.vm-pf[data-picked]{fill:var(--cc-fill2)}
+.vm-pe{fill:none;stroke:var(--cc-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.vm-break .vm-pe{stroke-width:8px;vector-effect:non-scaling-stroke}.vm-break .vm-pe.vm-break-gap{stroke:var(--cc-surface);stroke-width:3px}   /* MO-05 v20 (G31): a given cut on a shape with printed lines is a break: two ink edges with the gap between them */
+.vm-pair-box{fill:none;stroke:none;pointer-events:none}   /* MO-05 (G30): a lettered piece's pair, as its tap target's shape; never drawn */
+.vm-pg[data-taken] .vm-pe{stroke:var(--cc-ink);stroke-width:3}   /* a divider between two taken parts stays visible: ink, never the fill's own hue */
+.vm [data-state=correct].vm-pg .vm-pe,.vm [data-state=wrong].vm-pg .vm-pe{stroke:var(--cc-ink);stroke-width:3.5}
+.vm-shade{fill:var(--vm-take);stroke:none;pointer-events:none;opacity:0}
+.vm .vm-shade[data-cc-shade]{fill:var(--vm-take)}.vm .vm-shade.vm-ccsh:not([data-cc-shade]){fill:transparent}   /* Content Canvas's shadePart on an overlay: the taken part's colour, clear until the shade reaches it */
+.vm [data-state=correct] .vm-shade,.vm [data-state=wrong] .vm-shade{fill:var(--cc-base)}   /* judged: still a taken part, so still far from an untaken fill; only the hue says right or wrong */
+.vm [data-state=wrong].vm-part,.vm [data-state=wrong] .vm-part{fill:var(--cc-fill)}
+.vm-ln{stroke:var(--cc-ink);stroke-width:2.5;stroke-linecap:round;fill:none;pointer-events:none}
+.vm-ln.cand{stroke:var(--cc-muted);stroke-width:1;stroke-dasharray:7 6}   /* a line that could be cut; picked or not, it keeps its dash (KIT.63: the halo says picked) */
+.vm-edge{stroke:var(--cc-ink);stroke-width:1.25;stroke-dasharray:6 5;fill:none;pointer-events:none}   /* visible on a taken part and on the board */
+.vm-hit{stroke:transparent;fill:none;cursor:pointer}   /* a touch target in screen pixels: its width is set from the scale */
+.vm-hit:focus-visible{stroke:var(--cc-fill)}
+.vm-brace{fill:none;stroke:var(--cc-ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.vm-frame{fill:none;stroke:var(--cc-base);stroke-width:3;rx:10;pointer-events:none;opacity:0}
+.vm-mark{fill:var(--cc-edge);paint-order:stroke;stroke:var(--cc-surface);stroke-width:3px;stroke-linejoin:round;font:800 22px/1 var(--cc-font,system-ui,sans-serif);text-anchor:middle;pointer-events:none;opacity:0}
+/* polish (10 Nov): the wrong mark is a graphic that must keep 3:1 against whatever it sits on, in both themes. The wrong role's base (light 48%) fell to 2.9:1 on some fills, so in light
+   it takes the role's darker edge step (36%: 3.3:1 or more on every kit fill and surface), and in dark its edge step is lifted inside the ladder to 72% (3.4:1 or more on every dark fill);
+   the surface halo the kit's texts have keeps it apart from a shaded fill too */
+.vm[data-theme=dark] .vm-mark{--cc-l-edge:72%;--cc-c-edge:.13}
+.vm-group{fill:none;stroke:var(--cc-muted);stroke-width:1;stroke-dasharray:6 5;pointer-events:none}
+.vm-tick{stroke:var(--cc-ink);stroke-width:2.5;stroke-linecap:round}
+.vm-pt{fill:var(--cc-base);stroke:var(--cc-surface);stroke-width:2.5}
+.vm-dot{fill:var(--cc-ink);stroke:none;pointer-events:none;transition:none}   /* MO-05: a dot on the outline to join (no stroke, so it never doubles the outline) */
+.vm-dot[data-picked]{fill:var(--cc-base)}   /* KIT.63 below: filled in the hue, a ripple behind, the same size */
+.vm-crease{stroke:var(--cc-muted);stroke-width:2;opacity:0;pointer-events:none}
+.vm-axis{stroke:var(--cc-muted);stroke-width:1;stroke-dasharray:6 5;pointer-events:none;opacity:0}
+.vm-hole{fill:var(--cc-surface);opacity:0;pointer-events:none}
+.vm-shade-soft{fill:var(--cc-ink);opacity:0;pointer-events:none}
+.vm-flap-front{fill:var(--cc-surface);stroke:var(--cc-ink);stroke-width:2;stroke-linejoin:round}
+.vm-flap-back{fill:var(--cc-surface2);stroke:var(--cc-ink);stroke-width:2;stroke-linejoin:round}   /* an uncoloured flap's back is neutral, never a tint */
+.vm-flap-front.col,.vm-flap-back.col{fill:var(--vm-take);stroke:var(--cc-base)}
+/* materials, by hue token only: the hue is set on the board, so a judged piece's own hue wins */
+[data-material=chocolate]{--cc-h:55}[data-material=pizza]{--cc-h:95}
+[data-material=chocolate] .vm-whole,[data-material=chocolate] .vm-part{fill:var(--cc-fill2)}
+[data-material=pizza] .vm-whole,[data-material=pizza] .vm-part{fill:var(--cc-fill)}
+[data-material=paper] .vm-whole,[data-material=paper] .vm-part{fill:var(--cc-surface)}
+/* a picked part shows on every material (10 Nov, Vinay on G4 Q157: "on the images, I am not able to do multi select"). The
+   material fills above came later than .vm-pf[data-picked] at the same weight, so a tapped shape on MO-05's paper never
+   changed: the picks were kept but not seen, and only the focus ring of the last tap showed. */
+[data-material] .vm-pf[data-picked]{fill:var(--cc-fill2)}
+[data-material=chocolate] .vm-pf[data-picked]{fill:var(--cc-fill)}
+
+/* text: never under 12 rendered px (the scale --vm-k is set by the player); every label carries a halo (IR19) */
+.vm-t,.vm-ft,.vm-n{paint-order:stroke;stroke:var(--cc-surface);stroke-width:3px;stroke-linejoin:round;font-family:var(--cc-font,system-ui,sans-serif);text-anchor:middle;pointer-events:none}
+/* the words in a picture are sized in the drawing's own units and scale with it, so they keep their place and size beside the shapes at every
+   zoom and window (Hithesh, 25 Nov 2026: "in some scaling it would have looked correct ... it is not acting responsive to the available
+   space"; option A). Before, a floor of 12 screen px (12px / --vm-k) grew them whenever the picture was drawn small, and they ran over each
+   other. KIT.37's 12 px is a design target at the lesson frame's own size, not forced on screen. Tap areas keep their finger-sized floor. */
+.vm-t{fill:var(--cc-text);font-weight:700;font-size:18px}
+.vm-t.sm{font-size:16px}.vm-t.lg{font-size:28px}.vm-t.mut{fill:var(--cc-muted);font-weight:600}.vm-t.start{text-anchor:start}
+.vm-n{fill:var(--cc-text);font-weight:700;font-size:17px}
+.vm-n.act{fill:var(--cc-on-base);stroke:none}   /* a numeral inside a taken part */
+.vm-n.actc{--cc-h:250;fill:var(--cc-base);stroke:var(--cc-surface)}   /* a numeral travelling over the board */
+.vm-ft{fill:var(--cc-text);font-weight:700}
+.vm-fbar{stroke:var(--cc-text);stroke-linecap:butt;pointer-events:none}
+.vm-frac.mut .vm-ft{fill:var(--cc-muted)}.vm-frac.mut .vm-fbar{stroke:var(--cc-muted)}
+.vm-frac.onbase .vm-ft{fill:var(--cc-on-base);stroke:none}.vm-frac.onbase .vm-fbar{stroke:var(--cc-on-base)}
+
+/* the player */
+.vm-bar,.vm-opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vm-opts{gap:6px 18px}
+.vm-grp{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vm-lab{font-size:13px;font-weight:700;color:var(--cc-muted);margin-right:2px}
+.vm-btn{border:0;border-radius:10px;padding:8px 14px;min-height:44px;min-width:44px;font:600 14px/1.1 inherit;font-family:inherit;cursor:pointer;background:var(--cc-fill);color:var(--cc-text)}
+.vm-btn[data-primary]{background:var(--cc-base);color:var(--cc-on-base)}
+.vm-btn[aria-pressed=true]{background:var(--cc-base);color:var(--cc-on-base)}
+.vm-btn:disabled{opacity:.5;cursor:default}
+.vm-btn:focus-visible,.vm-pill:focus-visible{outline:3px solid var(--cc-base);outline-offset:2px}
+.vm-steps{display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:0;list-style:none}
+.vm-pill{border-radius:999px;padding:4px 14px;min-height:44px;font:600 13px/1 inherit;font-family:inherit;background:var(--cc-surface2);color:var(--cc-muted);border:2px solid transparent;cursor:pointer}
+.vm-steps li[data-done] .vm-pill{background:var(--cc-fill);color:var(--cc-text)}
+.vm-pill[aria-current=step]{border-color:var(--cc-base);color:var(--cc-text)}
+.vm-now{font-size:14px;line-height:1.45;color:var(--cc-ink);min-height:2.9em}
+.vm-now b{color:var(--cc-text)}
+.vm-chips{display:flex;gap:6px;flex-wrap:wrap}
+.vm-chip{font:600 12.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 9px;border-radius:8px;background:var(--cc-fill);color:var(--cc-text)}
+.vm-hint{font-size:13px;color:var(--cc-muted)}
+
+/* the cutting tools are Content Canvas's (toolArt), styled by its own CSS; the cut trail is Books' (moves.js slice) */
+.vm .cc-tool{pointer-events:none}
+.vm .cc-cut-trail{stroke:var(--cc-base);stroke-width:4;stroke-linecap:round;pointer-events:none}
+
+/* a fraction in text: numerator on top, a bar, denominator below */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:-.38em .1em;font-size:.84em;line-height:1.08;white-space:nowrap}
+.frac>.n{padding:0 .22em;border-bottom:max(1.5px,.07em) solid currentColor}
+.frac>.d{padding:0 .22em}
+.frac-w{margin-right:.04em}
+.vmc-chip .frac,.pd-st .frac{margin:-.3em .06em}
+
+/* the catalogue section on the Visual models page */
+.vmc-m{color:var(--muted);font-size:12.5px}
+.vmc-chip{display:inline-block;font:600 12px/1.3 'IBM Plex Mono',monospace;padding:2px 8px;margin:1px 2px 1px 0;border-radius:7px;background:var(--surface-3);color:var(--ink-2)}
+.vmc-cov td{vertical-align:top}
+.vmc-bar{margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vmc .pd-hl{font-size:14px;color:var(--muted);margin:0 0 12px}
+.vmc-card .vm{min-width:0}
+.vmc-snd{cursor:help}
+.vmc-hear{font:600 12px 'IBM Plex Mono',monospace;min-height:44px}
+.vmc-rules{font-size:12.5px;color:var(--muted)}
+@media(max-width:820px){.vmc .pd-split{grid-template-columns:minmax(0,1fr)}
+  .vmc .pd-t.vmc-steps-t thead{display:none}.vmc .pd-t.vmc-steps-t tr{display:block;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+  .vmc .pd-t.vmc-steps-t td{display:block;border:0;padding:2px 0}.vmc .pd-t.vmc-steps-t td::before{content:attr(data-h) ": ";font-weight:700;color:var(--muted);font-size:12px}}
+
+/* a transparent touch pad on a small part: never under 44 CSS px across; hover is the piece's own fill only (below every edge and label), a pointer cursor only over the hit area */
+.vm-pad{fill:transparent;stroke:none;cursor:pointer;r:max(24px,calc(22px / var(--vm-k,1)))}
+.vm-pad:focus-visible{stroke:var(--cc-base);stroke-width:3px}
+.vm-pf.vm-hov{fill:var(--cc-fill)}
+
+/* MO-03: the second fraction's shading in a second hue; where both meet, both show (fill opacity, not element opacity) */
+.vm-shade-a,.vm-shade-b{fill-opacity:.62}
+.vm-shade-b{fill:var(--cc-base)}
+/* MO-03 area model: each colour names one thing and carries its label on the figure. Hue A (data-hue) the second fraction's part, a hatch in hue B the first fraction OF that part,
+   the cells shaded twice the answer in the action role */
+.vm-shade.vm-ar-a{fill:var(--cc-base);fill-opacity:.45}
+.vm-shade.vm-ar-b{fill-opacity:1}
+.vm-hatch{fill:var(--cc-base);stroke:none}
+.vm-shade.vm-ar-ans{fill:var(--cc-base)}
+.vm-brace[data-hue]{stroke:var(--cc-edge)}
+.vm[data-theme=dark] .vm-brace[data-hue]{stroke:var(--cc-base)}
+.vm-t[data-hue]{fill:var(--cc-text)}
+.vm-frac[data-hue] .vm-fbar{stroke:var(--cc-text)}
+.vm-n.lg{font-size:26px}
+.vm-t.ob{fill:var(--cc-on-base);stroke:none}   /* text on a taken part */
+
+/* the final answer's surface: the design system's answerFrame, a rounded surface in the action role with its edge; one per scene, behind the whole expression */
+.vm-answer{fill:var(--cc-fill);stroke:var(--cc-base);stroke-width:2;pointer-events:none}
+/* a counted numeral that travelled into a fraction leaves its place in the muted role (history) */
+.vm-n.mut{fill:var(--cc-muted);font-weight:600}
+/* presets and Try values */
+.vm-presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vm-try{font-size:13px;color:var(--cc-ink)}.vm-try summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.vm-try textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--cc-surface2);color:var(--cc-ink);border:1px solid var(--cc-line);border-radius:8px;padding:6px;margin:4px 0}
+.vm-err{color:var(--cc-text);font-size:13px;min-height:1em}.vm-err:not(:empty){--cc-h:25}
+
+/* a folded part's ghost: where it was, thin dotted, muted (history), no fill; under the flap and under every label */
+.vm-ghost{fill:none;stroke:var(--cc-muted);stroke-width:1.25;stroke-dasharray:4 4;pointer-events:none}
+.vm-t.ink{fill:var(--cc-ink)}   /* MO-05: words printed on a part (Ikra's "One Half"), in ink */
+
+.vm-n.vm-n-arrived{fill:var(--cc-text);stroke:var(--cc-surface);font-weight:700}   /* a counted numeral that became the fraction's top or bottom */
+
+/* MO-01: the split ticks (short, in the fraction's hue); a highlighted number in a fraction (its role) */
+.vm-tick-s{stroke:var(--cc-base);stroke-width:2}
+.vm-ft[data-role=action]{fill:var(--cc-base)}
+.vm-n.sm{font-size:15px}
+
+/* MO-11 to MO-14 (7 Nov): dotted second cuts, numbers in an expression, counted numerals in the action role, the radical sign, the construction arc, the translucent compass (IR16) */
+.vm-ln.dot{stroke-width:1;stroke-dasharray:4 5}
+.vm-ln.thin{stroke-width:1.5}
+.vm-ln.arc{stroke:var(--cc-base);stroke-width:2.5}
+.vm-t.vm-num{font-weight:700}
+.vm-t tspan[data-role=action]{fill:var(--cc-base)}
+.vm-n[data-role=action]{fill:var(--cc-text)}
+.vm-root{fill:none;stroke:var(--cc-text);stroke-linecap:round;stroke-linejoin:round}
+
+/* the example switch on a card with a second example; the copies of the smallest piece; text in the action role */
+.vm-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.vm-ex .vm-btn[aria-pressed=true]{background:var(--cc-base);color:var(--cc-on-base)}
+.vm-tile{fill:var(--cc-fill);fill-opacity:.55;stroke:var(--cc-base);stroke-width:2}
+.vm-t[data-role=action]{fill:var(--cc-base)}
+.vm-ln.vm-walk{stroke:var(--cc-ink)}
+.vmc-vh{font-size:14px;margin:14px 0 2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+
+/* gold reads gold in both themes: a yellow at the theme's base lightness turns olive, so the gold hue lifts its lightness and keeps its chroma inside the role-token ladder
+   (--cc-l-base, --cc-c-base, --cc-h; the same oklch scheme, no literal colour). In dark a hued area fill is near-opaque so the dark surface does not muddy it, and numerals on a
+   hued fill take the on-base colour there. A rested hued fill recedes by chroma and a little opacity, never by darkening toward olive. */
+.vm [data-hue=gold]{--cc-h:82;--cc-l-base:76%;--cc-c-base:.16;--cc-l-text:42%;--cc-c-text:.12;--cc-l-edge:46%;--cc-c-edge:.12}
+.vm[data-theme=dark] [data-hue=gold]{--cc-h:84;--cc-l-base:82%;--cc-c-base:.15;--cc-l-text:86%;--cc-c-text:.12;--cc-l-edge:70%;--cc-c-edge:.14}
+/* a Content Canvas part in a tint (MO-10's groups, a food's own colour), judged: the state's hue wins over the kit's gold above, as on Books' own parts (1 Dec 2026) */
+.vm .vm-cc [data-hue][data-state=correct]{--cc-h:145}.vm .vm-cc [data-hue][data-state=wrong]{--cc-h:25}
+/* polish (10 Nov): grape reads purple in both themes. At hue 320 its light steps (a kit piece's fill, a rested tint) turned pale pink, so grape moves to hue 316 (redder than the picked
+   role's 295 and the action role's 250, far from pink's 350), its fill steps sit lower in lightness with more chroma and its base is deeper (a grape purple), inside the same role-token ladder (no literal colour) */
+.vm [data-hue=grape]{--cc-h:316;--cc-l-fill:72%;--cc-c-fill:.13;--cc-l-fill2:64%;--cc-c-fill2:.15;--cc-l-base:40%;--cc-c-base:.19;--cc-l-edge:30%;--cc-c-edge:.15;--cc-l-text:34%;--cc-c-text:.15}
+.vm[data-theme=dark] [data-hue=grape]{--cc-h:316;--cc-l-fill:36%;--cc-c-fill:.12;--cc-l-fill2:42%;--cc-c-fill2:.14;--cc-l-base:58%;--cc-c-base:.19;--cc-l-edge:70%;--cc-c-edge:.13;--cc-l-text:88%;--cc-c-text:.06}
+.vm[data-theme=dark] .vm-shade.vm-ar-a{fill-opacity:.82}
+.vm[data-theme=dark] .vm-n.on-hue{fill:var(--cc-on-base);stroke:none}
+.vm .vm-shade[data-hue][data-rested]{--cc-c-base:.09}
+.vm .vm-shade[data-hue][data-rested][data-rest]{opacity:.72}   /* a hued fill resting (Content Canvas's rest) recedes by chroma and a little opacity, at either level */
+.vm-n.mut.act{fill:var(--cc-on-base);fill-opacity:.72;stroke:none}
+.vm[data-theme=dark] .vm-n.mut.on-hue{fill:var(--cc-on-base);fill-opacity:.86;stroke:none;font-weight:600}   /* a ghost numeral on a fill: the on-fill colour, faded (history) */
+.vm-tile.vm-tile-on{fill-opacity:0}
+
+/* MO-05, 9 Nov (stage 1 kit): decor, the record of each line tried, and a piece laid on another.
+   decor: paths that make a shape look like its object (stem, leaf, spots), in a kit role: a fill with no outline, or a stroke (data-line); never right green or wrong red.
+   a tried line stays drawn solid: right (hue 145) when it makes halves, wrong (hue 25) when not, its cross beside its label; the lines not tried stay dashed.
+   a laid piece is a little see-through, so the piece under it shows where it is not covered (the kit has no gap style yet: a kit ask). */
+.vm-decor{pointer-events:none;stroke:none;fill:var(--cc-ink)}
+.vm-decor[data-decor=body]{fill:var(--cc-body)}.vm-decor[data-decor=muted]{fill:var(--cc-muted)}.vm-decor[data-decor=line]{fill:var(--cc-line)}.vm-decor[data-decor=surface2]{fill:var(--cc-surface2)}
+.vm-decor[data-hue],.vm-decor[data-role=emphasis]{fill:var(--cc-base)}
+.vm-decor[data-line]{fill:none;stroke:var(--cc-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.vm-decor[data-line][data-decor=body]{stroke:var(--cc-body)}.vm-decor[data-line][data-decor=muted]{stroke:var(--cc-muted)}.vm-decor[data-line][data-decor=line]{stroke:var(--cc-line)}.vm-decor[data-line][data-decor=surface2]{stroke:var(--cc-surface2)}
+.vm-decor[data-line][data-hue],.vm-decor[data-line][data-role=emphasis]{stroke:var(--cc-base)}
+.vm-ln.vm-rec{stroke:var(--cc-base);stroke-width:3;stroke-dasharray:none}
+.vm-t[data-state=correct],.vm-t[data-state=wrong]{fill:var(--cc-text)}
+.vm-lay .vm-flap-front,.vm-lay .vm-flap-back{fill-opacity:.62}
+.vm-lay[data-solid] .vm-flap-front{fill-opacity:1}.vm-lay[data-solid] .vm-flap-front.mo7-hue{fill:var(--cc-base)}   /* lay.stay: the laid piece stays, solid (S01 review, 24 Nov) */
+.vm-hit-box{fill:transparent;stroke:none;cursor:pointer}
+.vm-hit-box:focus-visible{stroke:var(--cc-base);stroke-width:3px}
+.vm-pg[data-tone] .vm-pe,.vm .vm-pg[data-tone] .vm-pe,.vm [data-state].vm-pg[data-tone] .vm-pe{stroke:var(--cc-base);stroke-width:3}   /* a laid piece back in its place keeps its result (MO-05 pieces): right role or wrong role, never ink */
+/* PIC.15 (gap 16, 21 Nov): a shape that keeps its result keeps it after the judge too: the selector above outranks the judged ink of line 34 (.vm [data-state].vm-pg .vm-pe), so a row's covering shapes stay green, as its wrong ones stay red */
+
+/* MO-10, stage 2 (9-10 Nov): tint groups (a hued shade fills in its own hue: gold, pink, teal, azure, grape; never right green or wrong red), a second level of cut (a lighter stroke,
+   so the two kinds of cut stay apart), printed grooves, labels printed in parts (on a shaded part the on-fill colour; on gold, ink), the row's letter tabs and the frame of a picked whole,
+   and the parts gathered beside the whole. */
+.vm-shade.mo10-tint{fill:var(--cc-base)}
+.vm .vm-shade.mo10-tint[data-hue][data-rested]{--cc-c-base:.09}
+.vm-ln.mo10-cut2{stroke-width:1.5}
+.vm-ln.mo10-groove{stroke:var(--cc-line2);stroke-width:1.25;pointer-events:none}
+.vm-t.mo10-lab{font-weight:700}
+.vm-t.mo10-lab[data-shaded]{fill:var(--cc-on-base);stroke:none}
+.vm-t.mo10-lab[data-shaded][data-gold],.vm-n.act.mo10-ink{fill:var(--cc-ink);stroke:none}
+.mo10-sw.vm-shade{opacity:1}
+.mo10-sw.vm-part{stroke:var(--cc-ink);stroke-width:1.5;pointer-events:none}
+.mo10-tab{fill:var(--cc-surface);stroke:var(--cc-ink);stroke-width:2}
+.mo10-tab[data-picked]{fill:var(--cc-fill2)}
+.mo10-frame{fill:none;stroke:none;pointer-events:none}
+.mo10-frame[data-picked]{--cc-h:250;stroke:var(--cc-base);stroke-width:2.5}   /* KIT.63: a picked whole's rounded ring, in the action role */
+.mo10-cell .vm-whole,.mo10-cell .vm-ln,.mo10-cell .vm-pe{pointer-events:none}
+.mo10-gp{pointer-events:none}
+.mo10-gpe{fill:none}
+.mo10-verdict{font-weight:700}
+.mo10-cell .vm-hit-box{fill-opacity:0}   /* a whole's tap target is invisible (and read as nothing under its numerals) */
+.vm-n[data-mo10-gold]:not(.actc){fill:var(--cc-ink);stroke:none}   /* a numeral on a gold part, and its faded record after it travels: ink (white on gold is under 3:1) */
+/* MO-07, 9 Nov (stage 2): the chart as printed and the lay. A piece's printed name on a shaded piece takes the on-fill colour; mo7-ref paths are the lay's two runs for the audit (never seen) */
+.vm-frac.mo7-ob .vm-ft{fill:var(--cc-on-base);stroke:none}.vm-frac.mo7-ob .vm-fbar{stroke:var(--cc-on-base)}.vm-t.mo7-ob{fill:var(--cc-on-base);stroke:none}
+.mo7-ref{fill:none;stroke:none;opacity:0;pointer-events:none}
+/* MO-07 rows (9 Nov, stage 2): a shaded piece in the story's colour (hue: teal, gold, azure, grape, pink; never right green or wrong red); the part of the bigger piece that still shows
+   after a lay, outlined; the sharers' tokens (an initial each, KIT.56), the ones apart pale; the wholes' materials (PIC.9: a roti looks like a roti), each a hue on the kit's fill ladder */
+.vm-shade.mo7-hue{fill:var(--cc-base)}.vm-flap-front.mo7-hue{fill:var(--cc-fill)}
+.mo7-shows{--cc-h:55;fill:none;stroke:var(--cc-base);stroke-width:3.5;stroke-linejoin:round;pointer-events:none;opacity:0;filter:drop-shadow(0 0 1.5px var(--cc-surface))}   /* the emphasis hue, haloed: seen on a shaded piece and on a plain one */
+.mo7-tok .vm-pf{fill:var(--cc-surface2)}.mo7-apart{opacity:.5}
+.mo7-row[data-material]{--cc-h:75}.mo7-row[data-material] .vm-whole,.mo7-row[data-material] .vm-part{fill:var(--cc-fill)}
+.mo7-row[data-material=plain] .vm-whole{fill:var(--cc-surface2)}.mo7-row[data-material=plain] .vm-part,.mo7-row[data-material=paper] .vm-whole,.mo7-row[data-material=paper] .vm-part{fill:var(--cc-surface)}
+.mo7-row[data-material=chocolate],.mo7-row[data-material=chikki],.mo7-row[data-material=cake],.mo7-row[data-material=garden]{--cc-h:55}.mo7-row[data-material=chocolate] .vm-part,.mo7-row[data-material=chocolate] .vm-whole{fill:var(--cc-fill2)}
+.mo7-row[data-material=pizza],.mo7-row[data-material=dhokla]{--cc-h:95}.mo7-row[data-material=barfi],.mo7-row[data-material=sugarcane]{--cc-h:85}
+.mo7-row[data-material=watermelon]{--cc-h:350}.mo7-row[data-material=cucumber]{--cc-h:105}.mo7-row[data-material=ribbon]{--cc-h:220}
+.mo7-row .vm-pf[data-picked]{--cc-h:250;fill:var(--cc-fill2)}
+.mo7-row[data-material][data-state=correct]{--cc-h:145}.mo7-row[data-material][data-state=wrong]{--cc-h:25}
+.mo7-hit{fill-opacity:0}   /* a row's tap target: painted (it takes the tap), never seen, and never counted as a fill under the row's names */
+/* MO-05 stage 2 (10 Nov): a cut shape's parts are fills over the paper, clear until tapped (picked) or shaded (vm-shade in the group's tint); a joined line (d<i>-d<j>) shows while it
+   is picked, in the action role, so Clear empties it with the picks */
+.mo5-pf{fill:transparent}
+.mo5-join{stroke:var(--cc-base);stroke-width:1;stroke-dasharray:7 6}
+.mo5-join:not([data-picked]){opacity:0}
+.vm-shade[data-group][data-hue],.vm-shade[data-group][data-role=emphasis]{fill:var(--cc-base)}   /* a tint group's shade in its own hue's base (teal, gold, emphasis); take keeps the kit's taken colour */
+.mo5-rec{stroke-width:6}   /* a laid part's result: its outline clipped to the part, a rim inside it (the stroke's inner half) in the right or wrong role */
+/* MO-06, 9-10 Nov (stage 2 kit): an arranged collection's container and parting lines (W-MO06-1), a ring that carries a verdict (right hue 145, wrong hue 25: solid, in the role). */
+.vm-mo6-box{fill:var(--cc-surface2);stroke:var(--cc-ink);stroke-width:2.5;pointer-events:none}
+.vm-mo6-box[data-box=card]{fill:var(--cc-surface)}
+.vm-mo6-box[data-box=ring]{fill:none;stroke:var(--cc-muted);stroke-width:1;stroke-dasharray:4 5}
+.vm-mo6-box[data-box=crate]{stroke-width:4}
+.vm-mo6-part{fill:none;stroke:var(--cc-line);stroke-width:2;pointer-events:none}
+.vm-group.vm-mo6-ring[data-state]{stroke:var(--cc-base);stroke-width:3}
+/* MO-06 icons (W-MO06-7): a thing's decor lines are thinner than a shape's, the icon being small */
+.vm-decor[data-mo6][data-line]{stroke-width:2}
+/* MO-06 frames (W-MO06-5): a picture A-D is tapped whole; a printed ring in a still picture is ink, solid */
+.vm-pf.vm-mo6-frame{fill:var(--cc-surface)}
+.vm-mo6-printed{fill:none;stroke:var(--cc-ink);stroke-width:2;pointer-events:none}
+/* MO-06 printed holders (W-MO06-2): packet, basket, box, tray, plate on a light fill; a pair or ring dashed; none is spacing only. A checked holder takes its verdict's role. */
+.vm-pf.vm-mo6-hold{fill:var(--cc-surface2)}
+.vm-pf.vm-mo6-hold:is([data-holder=pair],[data-holder=ring],[data-holder=none]){fill:var(--cc-surface)}
+.vm-pg[data-holder=pair] .vm-pe,.vm-pg[data-holder=ring] .vm-pe{stroke:var(--cc-muted);stroke-width:1;stroke-dasharray:6 5}
+.vm-pg[data-holder][data-state] > .vm-pe{stroke:var(--cc-base);stroke-width:3;stroke-dasharray:none}
+.vm-t.vm-num[data-state]{fill:var(--cc-text)}
+.vm-mo6-plain.vm-mo6-hold{fill:var(--cc-surface2);pointer-events:none}
+.vm-mo6-plain.vm-mo6-hold:is([data-holder=pair],[data-holder=ring],[data-holder=none]){fill:none}
+/* MO-10 row, round 2 (10 Nov): a whole's own material (per-whole `material`), on its cell; a judged whole keeps the right / wrong hue */
+.mo10-cell[data-material]{--cc-h:95}.mo10-cell[data-material] .vm-whole,.mo10-cell[data-material] .vm-part{fill:var(--cc-fill)}
+.mo10-cell[data-material=chocolate],.mo10-cell[data-material=chikki],.mo10-cell[data-material=cake]{--cc-h:55}.mo10-cell[data-material=chocolate] .vm-whole,.mo10-cell[data-material=chocolate] .vm-part,.mo10-cell[data-material=chikki] .vm-whole,.mo10-cell[data-material=chikki] .vm-part{fill:var(--cc-fill2)}
+.mo10-cell[data-material=chapati],.mo10-cell[data-material=roti],.mo10-cell[data-material=barfi]{--cc-h:85}
+.mo10-cell[data-material=plain] .vm-whole{fill:var(--cc-surface2)}.mo10-cell[data-material=plain] .vm-part,.mo10-cell[data-material=paper] .vm-whole,.mo10-cell[data-material=paper] .vm-part{fill:var(--cc-surface)}
+.mo10-cell[data-material=apple]{--cc-h:40}   /* Issues #147: an apple in a row */
+.mo10-cell[data-material][data-state=correct]{--cc-h:145}.mo10-cell[data-material][data-state=wrong]{--cc-h:25}
+.vm-pf.mo7-card:not([data-picked]){fill:var(--cc-surface)}   /* MO-07 round 2: a claim card under the chart reads as a card, not a piece */
+/* polish (10 Nov): a row line's knob, where its pad is (MO-05 row: one round pad per line, none overlapping): a small ring on the dashed line, filled in the action role once picked */
+.vm-knob{fill:var(--cc-surface);stroke:var(--cc-muted);stroke-width:2;pointer-events:none}
+.vm-knob[data-picked]{fill:var(--cc-base);stroke:var(--cc-base)}
+/* polish (10 Nov): MO-07 rows lay.rest: the piece under the laid one keeps its edge in sight, a rim inside its outline (clipped to it) in its hue's edge step, above the laid piece */
+.mo7-under{fill:none;stroke:var(--cc-edge);stroke-width:6;stroke-linejoin:round;pointer-events:none}
+/* MO-05 stage 3 (10 Nov, W-MO05-13): mark:<n>, a numbered cell or part in the step's hue (the action role): a soft tint of the base over the paper, its number badge in the role's text colour */
+.mo5-mark{fill:var(--cc-base);fill-opacity:.2;stroke:none;pointer-events:none}
+/* MO-05 stage 3 (W-MO05-15): a label spread along the outline is joined to its own line's end by a short leader */
+.vm-ln.mo5-leader{stroke:var(--cc-muted);stroke-width:1.5;stroke-dasharray:none}
+
+/* ===== Tap selection (KIT.63, locked by Hithesh 11 Nov from the sample sheet): what a child's tap on the picture looks like,
+   on the object itself. A point fills in the hue with a ripple behind it (the one alpha Content Canvas allows on a point) and keeps
+   its size; a line keeps its dash and gets a band of the tint under it; a shape takes the tint fill and a rounded ring round it in
+   the action role (Content Canvas's selected frame). Never the browser's focus box: keyboard focus is Content Canvas's focus outline,
+   drawn only after a key press (<html data-input=key>, moves.js). Checked: the hue turns right or wrong and the mark sits beside. */
+.vm [role=button]:focus,.vm [role=button]:focus-visible{outline:none}
+.vm .vm-hit:focus-visible{stroke:transparent}
+.vm .vm-pad:focus-visible,.vm .vm-hit-box:focus-visible{stroke:none}
+html[data-input=key] .vm [role=button]:focus{outline:3px solid var(--cc-base);outline-offset:3px}
+html[data-input=key] .vm .vm-pad:focus{outline:none;stroke:var(--cc-base);stroke-width:3;r:13px}   /* a point's focus: a ring round the point, not a box round its 44 px target */
+.vm-dot{fill:var(--cc-surface);stroke:var(--cc-muted);stroke-width:2}
+.vm-dot[data-picked]{fill:var(--cc-base);stroke:var(--cc-base);stroke-opacity:.22;stroke-width:16px;paint-order:stroke}
+.vm-halo{fill:none;stroke:var(--cc-fill2);stroke-width:12;stroke-linecap:round;stroke-dasharray:none;pointer-events:none;opacity:0}
+.vm-ln.cand[data-state]{stroke:var(--cc-base);stroke-width:3;stroke-dasharray:none}   /* checked: drawn in, right or wrong */
+.vm-selring{fill:none;stroke:var(--cc-base);stroke-width:2.5;pointer-events:none;display:none}
+.vm-pg[data-picked]>.vm-selring{display:inline}
+/* KIT.63 on every other tap (11 Nov): a line on a knob or a strip takes the line's band and its knob the point's fill and ripple;
+   a whole picked as one (a row, a pair, a heap) takes the shape's look on its own button: the tint on its pieces or its cell and a
+   rounded ring round it in the action role */
+.vm-knob[data-picked]{fill:var(--cc-base);stroke:var(--cc-base);stroke-opacity:.22;stroke-width:16px;paint-order:stroke}
+.vm .vm-group-hit[aria-pressed=true]{--cc-h:250;stroke:var(--cc-base);stroke-width:2.5}
+.vm-group[data-picked]{fill:var(--cc-fill2)}
+.vm .vm-group[data-full]{--cc-h:145;stroke:var(--cc-base);stroke-width:3;stroke-dasharray:none}   /* MO-08 fill's whole named full (whole): its outline in the right hue, solid (28 Nov 2026, W321) */
+.vm-svg[data-count-old-opacity] text.vm-n[data-count-old]:not(.act):not(.on-hue){fill:var(--cc-muted)}   /* MO-10: a number that has stepped back reads in the muted colour at full strength, never faded twice (Hithesh, 3 Dec: light mode looked greyed out) */
+.mo10-ask{fill:none;stroke:var(--cc-ink);stroke-width:4;stroke-linejoin:round;pointer-events:none}   /* a part asked about, on a whole that opens shaded (take): its own outline */
+.vm-selring-trace{stroke-width:3;stroke-linejoin:round}   /* a ring on the piece's own outline (KIT.63): a wedge or a triangle */
+
+/* ===== One way to answer (QUESTION.27, 12 Nov, G4 Q34) =====
+   A target the question's input cannot judge takes no tap (models.js tapOnly): no pointer, no hover, no focus ring, and its point marker
+   (a line's knob) is not drawn, so nothing on the picture invites a tap that cannot count. A picture that is a still (the answer is
+   given in options or boxes) has every target off. */
+.vm [data-tap-off]{pointer-events:none!important;cursor:default!important}
+.vm .vm-knob[data-tap-off]{visibility:hidden}
+/* a line the picture shows as made (no ask, nothing picked): drawn in solid, as a cut, not with the picked band (KIT.63, QUESTION.27) */
+.vm .vm-ln.cand[data-shown]{stroke:var(--cc-ink);stroke-width:2.5;stroke-dasharray:none}
+/* a Relay component in a scene (17 Nov): its frame is padded so its pieces may part past its own view box (ccMount, CC_PAD); the pad takes no taps, the component does */
+.vm-cc{overflow:visible}.vm-cc-pad{pointer-events:none}.vm-cc-pad>*{pointer-events:auto}.vm-cc svg{overflow:visible}
+/* MO-05 on Canvas (1 Dec): a row's components may reach past their cells; only their own buttons take taps, so a neighbour's stay reachable */
+.vm-cc5 .vm-cc-pad>*,.vm-cc5 svg{pointer-events:none}.vm-cc5 .cc-svg-button,.vm-cc5 [role=button]{pointer-events:auto}
+
+/* KIT.84 (17 Nov): the grid under compared shapes: light, above the fills, under the edges, never a target */
+.vm-grid path{fill:none;stroke:var(--cc-muted);stroke-width:1;opacity:.38;pointer-events:none}
+/* KIT.26 the spotlight: the strip of every figure under the one in hand */
+.vm-cam-bg{fill:var(--cc-surface,#fff)}
+.vm-cam-cell{fill:none;stroke:var(--cc-line2,#ced4da);stroke-width:1.5}
+.vm-cam-cell.on{stroke:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 295);stroke-width:3}
+/* a figure already done (Hithesh, 24 Nov 2026, G4 Q34): it rests in the strip, dimmed, with a tick in hue 145 */
+.vm-cam-was{opacity:.4}
+/* the spotlight's zoom never enlarges the words in the picture (Hithesh, 24 Nov 2026, G4 Q34: "the fonts inside the visual model are not responsive"):
+   each text is scaled back about its own middle by 1 / the zoom, so a label or a verdict is the size it is on every other picture */
+/* the words fit their room (fitWords, Hithesh 24 Nov 2026): each label, a stacked fraction as one, keeps its designed size and is only ever
+   scaled down about its own middle by --vm-fit (and, under the spotlight, back by 1 / the zoom) */
+.vm-svg :is(text,.vm-frac){transform-box:fill-box;transform-origin:center;scale:var(--vm-fit,1)}
+.vm-svg .vm-frac text{scale:none}
+.vm-cam-view :is(text,.vm-frac){scale:calc(var(--vm-cam-k,1) * var(--vm-fit,1))}
+/* a row shape's verdict words (MO-05 v18, say; Admin, 30 Nov 2026, G4 W115: "the size of the text coming up below the image is extremely small"): they sit inside the shape's own column, so they grow with the shape under the spotlight */
+.vm-cam-view text[data-say]{scale:1}
+.vm-cam-view .vm-frac text{scale:none}
+.vm-svg [data-fit-off]{visibility:hidden}
+/* a verdict under a figure ("4 equal parts") is never drawn in the strip's thumbnails: the strip sets --vm-thumb-words, which reaches its copies */
+[data-verdict]{visibility:var(--vm-thumb-words,visible)}
+.vm-cam-tick{fill:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 145);font-weight:700}
+.vm-cam-tick[data-state=wrong]{fill:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 25)}
+
+.vm-split{stroke:var(--cc-muted);stroke-width:1;stroke-dasharray:6 6;pointer-events:none}   /* Split the stage (21 Nov): the line between the given piece and the choices */
+
+/* One focus at a time (Design, 23 Nov: Hithesh on MO-08.1 and MO-07, "everything is in the same colour; when something moves the others are not
+   de-highlighted"). While a piece is laid or tried, the piece, its copies and the target it lands on take the picked look (KIT.63: the action role's
+   tint on what moves, the action role's edge on what it lands on, so the copies read against the target) and everything else in the picture recedes (M.rest at the kit's --cc-recede). A copy in focus is opaque, so nothing
+   under it reads through; the labels it covers have given way. When the verdict has been read, the focus goes and the picture returns to full strength. */
+.vm [data-lay-focus]{--cc-h:250}
+.vm [data-lay-move]>path.vm-pf{fill:var(--cc-fill2)}
+.vm .vm-group[data-lay-focus]{stroke:var(--cc-base);stroke-width:1.5}
+.vm .vm-pg[data-lay-focus] .vm-pe{stroke:var(--cc-base);stroke-width:3}
+.vm .vm-lay[data-lay-focus] .vm-flap-front,.vm .vm-lay[data-lay-focus] .vm-flap-back{fill:var(--cc-fill2);fill-opacity:1;stroke:var(--cc-base)}
+.vm .vm-lay[data-lay-focus] .vm-n{fill:var(--cc-text)}
+
+/* The right answer stands out (Design, 23 Nov; models.js answerStands): the choices that are not answers rest at --cc-rest, keeping their red and cross;
+   each answer takes a mark that is not colour alone. VMoves.answerMark 'ring': KIT.63's rounded ring (the selected frame, action role), shown on an answer
+   without a pick; 'tick': a tick in the right role where a wrong one's cross sits (reverses KIT.27 if chosen: a rule change). */
+.vm .vm-selring.vm-ansring{display:inline}
+.vm .vm-mark.vm-tick{opacity:1}
+/* VMoves.misfitOnto (Design to choose, 23 Nov): a misfit laid onto its target, sticking out, in the wrong role, before it goes back */
+.vm .vm-lay[data-misfit=onto]{--cc-h:25}
+.vm .vm-lay[data-misfit=onto] .vm-flap-front{fill:var(--cc-fill2);fill-opacity:.85;stroke:var(--cc-base)}
+/* MO-08 v17 (W603 review, 30 Nov 2026): the copy that goes past its whole stays, numbered: faint and dashed past the whole's edge; inside it a copy clipped
+   to the whole (data-over-in) as every copy; no wrong role */
+.vm .vm-lay[data-over] .vm-flap-front{fill-opacity:.3;stroke-dasharray:6 4}
+.vm .vm-lay[data-over] .vm-unit{opacity:.4}
+/* MO-08 v18 (W603 review, 30 Nov 2026): a match acted out (pair:<piece>.<whole>) tags the whole's letter with the piece's, in the action role, kept */
+.vm .vm-pair{--cc-h:250;pointer-events:none}
+.vm .vm-pair rect{fill:var(--cc-fill2);stroke:var(--cc-base);stroke-width:1.5px}
+.vm .vm-pair text{fill:var(--cc-text);font-weight:700}
+/* Unit divisions (Design, 23 Nov; models.js unitGrid / unitRays): faint unit lines inside a shape, clipped to its outline, so a child can count */
+.vm .vm-unit path{fill:none;stroke:var(--cc-muted);stroke-width:1px;vector-effect:non-scaling-stroke;opacity:.7;pointer-events:none}
+
+/* Issues #302 (Design, 26 Nov): a plain Relay whole the child cuts opens with no score lines; ccCut shows each one as the knife reaches it */
+.vm-cc-unscored [data-cc-part=score]{opacity:0}
+/* Issues #147 (Design, 26 Nov): an apple (MO-10 material 'apple'), a red apple's flesh seen from the top: the food hue of the kit's warm range, its parts in the fill step */
+[data-material=apple]{--cc-h:40}
+[data-material=apple] .vm-whole,[data-material=apple] .vm-part{fill:var(--cc-fill)}
+
+/* A plain picture (Admin, 26 Nov 2026: in Try it "you don't say whether they are right or they are wrong ... Only during step-by-step would you give
+   feedback"; and a step's first miss, STEP.24, writes nothing): the player sets .vm-plain on the picture's host. Every move still plays, but no cross or tick,
+   no verdict words ("They cover exactly"), and a part or line the move judged keeps the in-play hue, not right's green or wrong's red. */
+.vm-plain .vm-mark,.vm-plain text[data-verdict],.vm-plain [data-verdict] text{visibility:hidden!important}
+/* the cut Playground (Admin, 28 Nov 2026 on G4 W01: "it should fold or it should translate, and then say whether it is equal or not"): the drawing's own verdict shows */
+.vm-plain.vm-pg-cut text[data-verdict]{visibility:visible!important}
+.vm-plain [data-state=correct],.vm-plain [data-state=wrong],.vm-plain [data-tone=correct],.vm-plain [data-tone=negative]{--cc-h:250!important}
+.vm-ln.ref{stroke:var(--cc-base);stroke-width:3;stroke-dasharray:8 5}   /* MO-02:compare, the reference point (1 or 1/2) across both rows */
+/* pads over a Content Canvas chart's pieces (MO-07 wall, MO-08, 1 Dec 2026): Books' taps and marks over the chart, the piece showing through: clear until hovered or picked */
+.vm-ccpad .vm-pf{fill:transparent}.vm-ccpad .vm-pf:hover,.vm-ccpad .vm-pf.vm-hov{fill:var(--cc-fill);fill-opacity:.35}.vm-ccpad .vm-pf[data-picked]{fill:var(--cc-fill2);fill-opacity:.5}.vm .vm-ccpad [data-state] .vm-pf,.vm .vm-ccpad[data-state] .vm-pf{fill:var(--cc-fill2);fill-opacity:.7}.vm-ccpad .vm-pe{stroke:none}
+/* MO-07 rows on Content Canvas (1 Dec 2026): Books' wholes and shading stay clear over each row's chart (its pads, picks and marks still show) */
+.vm-ccrows .mo7-row .vm-whole{fill:transparent!important;stroke:none!important}.vm-ccrows .mo7-row .vm-shade{fill:transparent!important}
+.vm .vm-ccrows .mo7-row .vm-ccpad .vm-pf{fill:transparent}.vm .vm-ccrows .mo7-row .vm-ccpad .vm-pf[data-picked],.vm .vm-ccrows .mo7-row .vm-ccpad[data-state] .vm-pf{fill:var(--cc-fill2);fill-opacity:.6}   /* over a food's material, Books' pads stay clear too */
+

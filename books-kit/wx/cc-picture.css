@@ -1,0 +1,48 @@
+/* The CC picture (wx/cc-picture.js): Content Canvas's board in today's player's picture box. The tap rules are the thin player's
+   (wx/cc-player.css, retired 7 Dec 2026), moved as they were; the box itself is the player's. */
+.wxcc-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.wxcc-stage > .cc-theme { width: 100%; padding: 6px; }
+/* a picture drawn wider while a tap is awaited, never past the stage (cc-picture.js fitTaps); far-apart small parts get a 44 px target of
+   their own over them (.wxcc-hit) instead */
+.wxcc-stage.wide { justify-content: flex-start; align-items: flex-start; } .wxcc-stage.wide > .cc-theme { flex: none; max-width: none !important; }
+/* (align-items too: a widened picture taller than the stage stood centred above its top, where the stage cannot scroll, G4 Q868; from the
+   top it scrolls, and fitTaps brings it round) */
+.wxcc-hit { position: absolute; z-index: 6; cursor: pointer; background: transparent; border-radius: 50%; }
+/* a picture of "pick every one that fits" picked on the board, until Check (cc-picture.js pictures): a plain ring, never the judged green */
+[data-cc-choosable][data-wx-picked] > .cc-component-frame { outline: var(--cc-ring, 3px) solid var(--cc-focus); }
+.cc08-row [data-cc-part="row-hit"][data-wx-picked] { box-shadow: inset 0 0 0 var(--cc-ring, 3px) var(--cc-focus); }
+.cc08-row-cell:is([data-state="correct"], [data-state="wrong"]) > [data-cc-part="row-hit"][data-wx-picked] { box-shadow: none; }   /* the verdict's own ring (Content Canvas's card) shows over it */
+/* a judged cell's tap box draws no target look of its own (its picked or resting edge in the base hue would stand over the verdict's ring:
+   one verdict paint, 9 Dec 2026); it takes taps as before */
+.cc-board[data-context=practice] .cc08-row-cell:is([data-state="correct"], [data-state="wrong"]) > [data-cc-target-set] { outline: none; background: none; }
+/* a part the board arms for a tap (Content Canvas's board.js tapStep) that was drawn to take no pointer gets one from the board's arm(), as
+   pointer-events: auto (data-cc-tap-pe marks it). On SVG, auto takes only the painted area, and some such parts are drawn unpainted (the
+   cut sheet's grid parts: fill and stroke none), so a finger fell through to the sheet and nothing answered (G4 Q866, Q867, Q868, Q869,
+   Q111, Q820). visible takes the part's whole shape, painted or not, while it is armed; disarm() takes the mark away again */
+svg [data-cc-tap-pe] { pointer-events: visible !important; }
+/* a whole tapped on wholes side by side: its own frame takes the verdict, never the first whole's. The paint is Content Canvas's (judge on a
+   practice board: the frame judged as a zone, its x at its corner; Books' one verdict path, 9 Dec 2026), no longer Books' red or green stroke */
+/* KIT.57 (7 Dec 2026): a board held to its frame (cc-picture.js FR) takes the whole picture box; refit scales and places the board inside
+   it so the frame of what the form draws fills the box, as an older question's picture fills it */
+.wxcc-stage.framed > .cc-theme { height: 100%; max-width: none !important; box-sizing: border-box; }
+.wxcc-stage.framed > .cc-theme .cc-viewport { aspect-ratio: auto; height: 100%; }
+/* DL-tappable v6 (armTaps): a target that is an HTML box over the drawing (a whole's row-hit) takes Content Canvas's zone look, which
+   canvas.css paints on SVG only: at rest its dashed edge, picked its solid edge, in the target hue Content Canvas sets on a practice
+   board's targets (asked of Content Canvas: an HTML zone's look) */
+.cc-board[data-context=practice] [data-cc-target-set]:not(svg *):is([data-state=default],:not([data-state])) { outline: 1.6px dashed var(--cc-base); outline-offset: -2px; border-radius: 8px; }
+.cc-board[data-context=practice] [data-cc-target-set]:not(svg *)[data-state=selected] { outline: var(--cc-geometry-stroke, 2.5px) solid var(--cc-base); outline-offset: -2px; border-radius: 8px; background: color-mix(in oklab, var(--cc-fill2) 35%, transparent); }
+/* the same for a target in a widget's own tap layer beside the board (cc08-ai's tap parts, Books' until Phase 4 moves them into Content
+   Canvas): Content Canvas's practice target hue and its zone's dashed edge, no fill over the drawing under it.
+   A judged target keeps the hue Content Canvas's verdict gives it (Books' one verdict path, 9 Dec 2026: this rule held violet on a right or a
+   wrong line too, so a right line stood violet and a wrong one kept its picked look: F5, F6) */
+.wxcc-stage .cc08-ai-layer [data-cc-target-set]:where(:not([data-state=correct], [data-state=wrong], [data-state=revealed])) { --cc-h-fill: 295; --cc-h-fill2: 295; --cc-h-base: 295; --cc-h-edge: 295; --cc-h-text: 295; }
+.wxcc-stage .cc08-ai-layer rect[data-cc-target-set]:is([data-state=default],:not([data-state])) { stroke: var(--cc-base); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.wxcc-stage .cc08-ai-layer rect[data-cc-target-set][data-state=selected] { stroke: var(--cc-base); stroke-width: var(--cc-geometry-stroke, 2.5); stroke-dasharray: none; }
+/* a tapped line, dot or part takes no browser focus box; the keyboard's focus ring stays (Hithesh, 10 Dec 2026, G4 Q17) */
+.wxcc-stage [data-cc-part]:focus:not(:focus-visible) { outline: none; }
+/* an answer given off the picture (an option, a number, a fraction): the picture's parts take no taps while it is asked (B130) */
+.wxcc-stage[data-wx-still] :is([data-cc-part][role="button"], [data-cc-part][aria-pressed], [data-cc-tap]) { pointer-events: none; cursor: default !important; }
+/* a pick answered on the picture's own wholes (B069): the player's buttons give way to the cue */
+.wxcc-onpic .at-opt, .wxcc-onpic button.opt { display: none !important; }
+/* the picture glides from its old place into its new one as the form changes (B110): the stage does not cut it off on the way */
+.sx-gliding .wxcc-stage, .sx-gliding .wxcc-stage .cc-viewport { overflow: visible; }

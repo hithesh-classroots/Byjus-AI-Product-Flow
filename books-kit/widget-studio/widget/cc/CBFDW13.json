@@ -1,0 +1,112 @@
+{
+ "widget_id": "CBFDW13",
+ "name": "CC · Pieces along a number line",
+ "built_on": "Content Canvas 2.5.0",
+ "canvas_commit": "d960f07e",
+ "package": "Pieces along a number line",
+ "replaces": [],
+ "state": "ai_proposed",
+ "by": "AI Agent",
+ "on": "2026-12-16",
+ "rule": "KIT.128",
+ "says": "A widget that draws one Content Canvas block (unit-walk.line) through cc-blocks.js, its play in CBFDW13.js. The lean manifest (AI proposed, KIT.128, 2026-12-16): written by hand for the makers' packs (rule_pack.py, cc_packet.py), build.py's kit digest and cc_check.py's reveals. Its name, proves and widget_moves are the registration's in CBFDW13.js, its verbs those moves; the settings' labels are from the header of CBFDW13.js. No parameters, components, derives or interactions are held here: the code and the derives file hold them.",
+ "proves": "n pieces of 1/d laid from 0 end at n/d, which is a whole number each time d pieces are laid.",
+ "extension": {
+  "kind": "added",
+  "says": "A widget the G5 chapter adds with fewer than the 20 questions WIDGET.17 asks, kept apart from the G4 widgets so their G4 solutions stay as they are.",
+  "for": "G5 CBG05P1C02 (Fractions)",
+  "ruling": "#447, Admin, 16 Dec 2026: an exception to WIDGET.17",
+  "recount": "WIDGET.17's count of this widget's questions is taken again after the next G5 chapter"
+ },
+ "on_screen": "On the screen: a number line from 0, each whole cut into the pieces; copies of one piece are laid end to end from 0, and the whole number they reach is marked.",
+ "settings": [
+  {
+   "key": "piece",
+   "group": "maths",
+   "label": "Unit fraction 1/n: the piece’s bottom number",
+   "values": null,
+   "list": null,
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "wholes",
+   "group": "maths",
+   "label": "Wholes: how far the line runs",
+   "values": null,
+   "list": null,
+   "min": 1,
+   "max": 5
+  },
+  {
+   "key": "look",
+   "group": "look",
+   "label": "What each piece is in the story",
+   "values": [
+    "plain",
+    "paratha",
+    "ant"
+   ],
+   "list": null,
+   "min": null,
+   "max": null
+  },
+  {
+   "key": "unit",
+   "group": "words",
+   "label": "The measure written at the wholes",
+   "values": null,
+   "list": null,
+   "min": null,
+   "max": null
+  }
+ ],
+ "defaults": {
+  "wholes": 2,
+  "laid": 0,
+  "look": "plain"
+ },
+ "verbs": [
+  {
+   "verb": "verb:open",
+   "name": "Show the line, cut into the pieces",
+   "child_sees": "the line from 0, each whole cut into the pieces",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:lay",
+   "name": "Lay pieces from 0",
+   "child_sees": "that many pieces end to end from 0",
+   "state": "ai_proposed"
+  },
+  {
+   "verb": "verb:judge",
+   "name": "Mark the whole the pieces reach",
+   "child_sees": "the whole number marked",
+   "state": "ai_proposed"
+  }
+ ],
+ "widget_moves": [
+  {
+   "k": "open",
+   "l": "Show the line, cut into the pieces",
+   "t": "the line",
+   "n": "nothing",
+   "lv": "the line from 0, each whole cut into the pieces"
+  },
+  {
+   "k": "lay",
+   "l": "Lay pieces from 0",
+   "t": "the line",
+   "n": "how many",
+   "lv": "that many pieces end to end from 0"
+  },
+  {
+   "k": "judge",
+   "l": "Mark the whole the pieces reach",
+   "t": "a whole on the line",
+   "n": "the pieces laid",
+   "lv": "the whole number marked"
+  }
+ ]
+}

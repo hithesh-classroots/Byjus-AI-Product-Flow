@@ -1,0 +1,182 @@
+/* StepPanels (step-panels.js; KIT.51): the three-panel step layout. Its sizes are the component's parameters, set as
+   custom properties on .sx (--sx-nav, --sx-mid, --sx-visual, --sx-gap); its colours are the host's tokens, falling back to
+   Content Canvas's roles (never a colour of its own, 4 Dec 2026), so it sits in the practice player and in any page that sets the same tokens. */
+.sx,.sx-box{--sx-accent:var(--acc,var(--cc-base));--sx-ink:var(--ink,var(--cc-ink,#1f2333));--sx-ink2:var(--ink2,var(--cc-body));--sx-muted:var(--muted,var(--cc-muted,#7a8099));
+  --sx-line:var(--line,var(--cc-line,#e3e5ef));--sx-card:var(--card,var(--cc-surface,#fff));--sx-soft:var(--soft,var(--cc-surface2,#f4f5fa));
+  --sx-right:oklch(var(--cc-l-base,48%) var(--cc-c-base,.19) 145);--sx-font:var(--p2-font,var(--cc-font,inherit))}
+.sx{display:grid;gap:var(--sx-gap,26px);align-items:start;font-family:var(--sx-font)}
+.sx-nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
+.sx-nav button.sx-it{display:flex;align-items:center;gap:10px;text-align:left;font:600 15px/1.25 var(--sx-font);color:var(--sx-ink);background:transparent;box-shadow:none;border:1.5px solid transparent;border-radius:12px;padding:8px 10px;cursor:pointer}
+.sx-nav button.sx-it.long{font-size:13px;gap:8px;padding:6px 8px}
+.sx-nav button.sx-it .sx-t{min-width:0;overflow-wrap:anywhere}
+.sx-it .sx-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sx-soft);color:var(--sx-muted);font:700 13px var(--sx-font)}
+.sx-nav button.sx-it:disabled{cursor:default;color:var(--sx-muted);opacity:.7}
+.sx-it.done .sx-n{background:var(--sx-right);color:var(--cc-on-base)}
+/* the step ribbon (B061): one line runs through the steps' circles, unbroken from the first to the last (half from each row, over the gap
+   between rows); green down from a step done. The stacked layout, its steps side by side, has none */
+.sx:not(.sx-stacked)>.sx-nav button.sx-it{position:relative}
+.sx:not(.sx-stacked)>.sx-nav button.sx-it::before,.sx:not(.sx-stacked)>.sx-nav button.sx-it::after{content:'';position:absolute;left:21.5px;width:3px;height:calc(50% - 9.5px);background:color-mix(in srgb,var(--sx-muted) 35%,transparent);pointer-events:none}
+.sx:not(.sx-stacked)>.sx-nav button.sx-it::before{top:-3.5px}.sx:not(.sx-stacked)>.sx-nav button.sx-it::after{bottom:-3.5px}
+.sx:not(.sx-stacked)>.sx-nav button.sx-it:first-child::before,.sx:not(.sx-stacked)>.sx-nav button.sx-it:last-child::after{display:none}
+.sx:not(.sx-stacked)>.sx-nav button.sx-it.done::after,.sx:not(.sx-stacked)>.sx-nav button.sx-it.done+button.sx-it::before{background:var(--sx-right)}
+.sx-nav button.sx-it.now{border-color:var(--sx-accent);background:color-mix(in srgb,var(--sx-accent) 7%,var(--sx-card));box-shadow:0 0 0 3px color-mix(in srgb,var(--sx-accent) 12%,transparent)}
+.sx-it.now .sx-n{background:var(--sx-accent);color:var(--cc-on-base)}
+.sx-nav button.sx-it:not(:disabled):not(.now):hover{background:var(--sx-soft)}
+.sx-mid{min-width:0;display:flex;flex-direction:column;gap:12px}
+.sx-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sx-pill{font:700 13px var(--sx-font);color:var(--sx-accent);background:color-mix(in srgb,var(--sx-accent) 12%,var(--sx-card));border-radius:999px;padding:5px 12px}
+.sx-where{font:600 14px var(--sx-font);color:var(--sx-accent)}.sx-where.back{color:var(--sx-muted)}
+.sx-back{margin-left:auto;font-size:13px;padding:5px 12px;border:1px solid var(--sx-line);border-radius:8px;background:var(--sx-card);color:var(--sx-ink);cursor:pointer}
+.sx-visual{position:sticky;top:12px;min-width:0;background:var(--sx-card);border:1px solid var(--sx-line);border-radius:18px;padding:16px;box-shadow:var(--cc-shadow-rest,0 2px 10px rgba(40,60,120,.06))}
+.sx-visual:empty{display:none}
+.sx-foot:empty{display:none}
+/* what a host puts in the middle: these classes are offered, not required */
+.sx-pane{display:flex;flex-direction:column;gap:12px}
+.sx-pane .lab{font:700 12px var(--sx-font);letter-spacing:.06em;text-transform:uppercase;color:var(--c,var(--sx-muted))}
+.sx-title{font:700 24px/1.3 var(--sx-font);color:var(--sx-ink)}
+.sx-title:has(.frac){padding-top:.4em}   /* a stacked fraction in the title stands above the line: room so the scrolling body does not cut its numerator off (M08 review, 23 Nov: "Rose has 3/7" showed half a 3) */
+.sx-title input{margin:0 6px;vertical-align:middle}
+.sx-pane.done .sx-title{font-size:22px}
+.sx-pane .work{background:var(--sx-card);border:1px solid var(--sx-line);border-radius:14px;padding:12px 16px;font-size:18px}
+.sx-ok{font-size:18px;color:var(--sx-ink2)}
+.sx-pane.done .sx-ok::before{content:"✓ ";color:var(--sx-right);font-weight:700}
+.sx-pane.shown .sx-ok::before{content:"shown · ";color:var(--warm,oklch(var(--cc-l-text) var(--cc-c-text) 55));font-weight:700;font-size:13px}
+.sx-got{display:flex;gap:12px;align-items:baseline;font-size:19px;font-weight:600;color:var(--sx-ink);background:color-mix(in srgb,var(--sx-right) 9%,var(--sx-card));border:1px solid color-mix(in srgb,var(--sx-right) 35%,transparent);border-radius:12px;padding:10px 14px}
+.sx-got .sx-k{font:700 12px var(--sx-font);letter-spacing:.06em;text-transform:uppercase;color:var(--sx-muted)}
+.sx-answer{margin-top:8px;padding-top:14px;border-top:1px solid var(--sx-line)}
+.sx-pane .note{font-size:12px;color:var(--sx-muted)}
+.sx-pane .final{font-size:22px}
+/* fixed zones (KIT.52): one mount carries the three forms. The steps list opens and closes (its column and its gap),
+   the frame comes and goes, and the picture's column keeps its width, so the picture never moves; the feedback strip and
+   the buttons keep their places under the panels. Every change takes --cc-morph. */
+.sx.sx-z{--sx-navw:var(--sx-nav);--sx-gap1:var(--sx-gap);min-height:var(--sx-minh,540px);padding:18px;border:2px solid transparent;border-radius:20px;
+  transition:border-color var(--cc-enter),background-color var(--cc-enter),box-shadow var(--cc-enter)}
+.sx.sx-z[data-mode=own]{--sx-navw:0px;--sx-gap1:0px}
+.sx.sx-z .sx-nav{overflow:hidden;transition:opacity var(--cc-enter,340ms)}
+.sx.sx-z[data-mode=own] .sx-nav{opacity:0;pointer-events:none}
+.sx.sx-z[data-mode=own] .sx-head{display:none}
+.sx.sx-z .sx-visual{background:transparent;border-color:transparent;box-shadow:none;transition:background-color var(--cc-morph,600ms)}
+/* the card (KIT.50): Step by step and See it done in one bordered card, the picture on the card's soft ground */
+.sx.sx-z.sx-card{background:var(--sx-card);border-color:color-mix(in srgb,var(--sx-accent) 55%,var(--sx-line));box-shadow:0 0 0 4px color-mix(in srgb,var(--sx-accent) 10%,transparent),var(--cc-shadow-rest,0 2px 10px rgba(40,60,120,.06))}
+.sx.sx-z.sx-card .sx-visual{background:var(--sx-soft)}
+.sx-box{display:flex;flex-direction:column;gap:12px}
+/* the strip keeps its place when empty, so the buttons never move */
+.sx-feedback{min-height:46px;box-sizing:border-box;border-radius:12px;padding:11px 16px;font:500 16px/1.4 var(--sx-font);color:var(--sx-ink);visibility:hidden;opacity:0;transition:opacity var(--cc-enter,340ms)}
+.sx-feedback.on{visibility:visible;opacity:1}
+.sx-feedback.bad{background:oklch(var(--cc-l-fill,95%) var(--cc-c-fill,.04) 25);color:oklch(var(--cc-l-text,40%) var(--cc-c-text,.16) 25)}
+.sx-feedback.ok{background:oklch(var(--cc-l-fill,95%) var(--cc-c-fill,.05) 145);color:oklch(var(--cc-l-text,38%) var(--cc-c-text,.14) 145)}
+.sx-feedback.info{background:oklch(var(--cc-l-fill,96%) var(--cc-c-fill,.05) 55);color:oklch(var(--cc-l-text,40%) var(--cc-c-text,.12) 55)}
+.sx-actions{display:flex;justify-content:center;gap:14px;min-height:48px}
+.sx-act{min-width:150px;border-radius:12px;padding:12px 22px;font:700 16px var(--sx-font);cursor:pointer;transition:transform var(--cc-fast,150ms)}
+.sx-act.pri{border:0;background:var(--sx-accent);color:var(--cc-on-base)}
+.sx-act.sec{border:1px solid var(--sx-line);background:var(--sx-card);color:var(--sx-ink)}
+.sx-act:disabled{opacity:.45;cursor:default}
+.sx-act:not(:disabled):active{transform:translateY(1px)}
+/* the reading screen's button (Admin, 13 Dec 2026, option A): the primary button, wider than the step-to-step ones, so it is not taken for a step */
+.sx-act.wide{min-width:340px;padding-inline:40px}
+/* a step's answer as See it done fills it (SEE.25): a box like the input's, holding the answer; data-sx-fill marks it
+   for whoever animates a helper to it (the app's Sparkle) */
+.sx-fill{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:42px;box-sizing:border-box;margin:0 6px;padding:4px 12px;vertical-align:middle;
+  border:2px dashed var(--sx-line);border-radius:10px;background:var(--sx-card);font:700 20px var(--sx-font);color:var(--sx-ink);transition:border-color var(--cc-enter,340ms),background-color var(--cc-enter,340ms)}
+.sx-fill.filled{border-style:solid;border-color:var(--c,var(--sx-accent));background:color-mix(in srgb,var(--c,var(--sx-accent)) 8%,var(--sx-card))}
+.sx-fill:not(.filled){color:transparent}
+.sx-worked{display:flex;flex-direction:column;gap:6px;font-size:18px;color:var(--sx-ink)}
+@media (prefers-reduced-motion:reduce){.sx.sx-z,.sx.sx-z .sx-nav,.sx-feedback,.sx-fill{transition:none}}
+/* the stage (KIT.52, 11 Nov): On your own whose answer is given on the picture. The picture's column takes the whole width
+   and the middle closes; the picture is centred and as large as the panels' height allows. Opening Step by step or See it
+   done glides it back into its column (morph()). */
+.sx.sx-z.sx-stage{--sx-visw:100%;--sx-gap2:0px}
+.sx.sx-z .sx-mid{transition:opacity var(--cc-enter,340ms)}
+.sx.sx-z.sx-stage .sx-mid{opacity:0;pointer-events:none;overflow:hidden;max-height:0}   /* its words, set in no width, must not make the row tall */
+.sx.sx-z .sx-visual{position:relative}
+/* the panels are one height in every form (--sx-minh), so the strip and the buttons never move: the picture is held to it
+   (its box's padding and border, and a model's board, taken off), and a middle with more than fits scrolls */
+.sx.sx-z{height:var(--sx-minh,540px);grid-template-rows:minmax(0,1fr)}
+.sx.sx-z .sx-visual svg{max-height:calc(var(--sx-minh,540px) - 48px)}
+/* (12 Nov) the middle is held to the panels' height (stretch: .sx's align-items:start had let it grow with its content, past
+   the card and under the strip and the buttons, so it never scrolled); its head and its foot (the play bar) stay put and only
+   the body between them scrolls. When the body holds more than shows, its foot fades and a "More below" chip says so. */
+.sx.sx-z:not(.sx-stage) .sx-mid{align-self:stretch;min-height:0;overflow:hidden}
+.sx.sx-z:not(.sx-stage) .sx-body{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-gutter:stable}
+.sx.sx-z .sx-head,.sx.sx-z .sx-foot{flex:none}
+.sx.sx-z:not(.sx-stage) .sx-body.sx-still{overflow-y:hidden}   /* B068: nothing below to show, so no scroll of a few pixels */
+/* (B068, 10 Dec 2026) the body's foot no longer fades under "More below": the fade hid the last answer cards; the chip alone says there is more */
+/* (F12, 9 Dec 2026) the chip takes its own row under the body, never over it: at -40px it stood on the column's last answer card (G4 Q686
+   card E, Q819 card D, 1440 x 900, On your own); it shows only while a part of the body's content is hidden (moreUp) */
+.sx-morecue{align-self:center;flex:none;margin-top:6px;position:relative;font:600 13px var(--sx-font);padding:5px 14px;border-radius:999px;border:1px solid var(--sx-line);background:var(--sx-card);color:var(--sx-ink);box-shadow:var(--cc-shadow-rest);cursor:pointer}
+.sx-morecue[hidden]{display:none}
+/* the strip's resting line: the input's cue, before any answer */
+.sx-feedback.rest{background:var(--sx-soft);color:var(--sx-ink2)}
+/* a control that belongs to the picture (Clear), on its corner */
+.sx-corner{position:absolute;top:10px;right:10px;z-index:3;border:1px solid var(--sx-line);background:var(--sx-card);color:var(--sx-ink);border-radius:10px;padding:6px 14px;font:600 14px var(--sx-font);cursor:pointer}
+/* one form into the next (KIT.52, morph()): the columns are final at once; the steps list and the middle wait, hidden, while
+   the picture glides and ghosts hold their places, then fade in, the list first and the step 80 ms after it */
+.sx-box{position:relative}
+.sx.sx-z.sx-morph .sx-nav,.sx.sx-z.sx-morph .sx-mid{opacity:0;transition:none}
+.sx.sx-z.sx-reveal .sx-nav{transition:opacity var(--cc-restate) ease-out}
+.sx.sx-z.sx-reveal .sx-mid{transition:opacity var(--cc-restate) ease-out var(--cc-press)}
+.sx.sx-z.sx-gliding .sx-visual{z-index:2}
+.sx.sx-z.sx-gliding .sx-corner{opacity:0}
+.sx-ghosts{position:absolute;inset:0;pointer-events:none;z-index:1;animation:sx-gh-in var(--cc-fast) ease-out}
+.sx-ghosts.out{opacity:0;transition:opacity var(--cc-restate) ease-out}
+.sx-gh{position:absolute;display:block;box-sizing:border-box}
+.sx-gh.line{border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--sx-ink) 16%,transparent) 30%,color-mix(in srgb,var(--sx-ink) 28%,transparent) 50%,color-mix(in srgb,var(--sx-ink) 16%,transparent) 70%);background-size:300% 100%;animation:sx-gh-shine var(--cc-draw) linear infinite}
+.sx-gh.box{border:1.5px solid color-mix(in srgb,var(--sx-ink) 26%,transparent);border-radius:10px;background:color-mix(in srgb,var(--sx-ink) 6%,transparent)}
+@keyframes sx-gh-in{from{opacity:0}}
+@keyframes sx-gh-shine{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sx-gh.line{animation:none}}
+/* height 'fill' (KIT.45): the panels take the height their host gives them (the 16:9 frame), never more */
+.sx-box{min-height:0}
+.sx.sx-z.sx-fillh{height:auto;min-height:0;flex:1 1 0}
+/* fixed rows (16 Nov, Hithesh: "the frame should have stayed the same"): the panels, the strip and the buttons are rows of set
+   heights, so no zone's size follows its content. Each zone keeps its content inside it: the steps list scrolls in its column,
+   the middle's body scrolls (with "More below"), the strip sets a long line a size smaller and then scrolls, and the picture's
+   box is the whole of its zone in every form, its drawing scaled to fit inside it (the box never changes size as the drawing
+   changes shape). */
+.sx-box.sx-rows{display:grid;grid-template-rows:minmax(0,1fr) var(--sx-striph,62px) var(--sx-actsh,48px);gap:10px}
+.sx-box.sx-rows>.sx{height:auto;min-height:0}
+.sx-box.sx-rows>.sx-feedback{min-height:0;height:auto;margin:0;padding:8px 16px;line-height:1.4;overflow-y:auto;overscroll-behavior:contain}   /* margin 0: a host's own .hint rule (the player's) took 10 px off the row */
+.sx-box.sx-rows>.sx-feedback.tight{font-size:14px;line-height:1.35}
+.sx-box.sx-rows>.sx-actions{min-height:0;align-items:center}
+.sx.sx-z.sx-fillh .sx-nav{align-self:stretch;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sx.sx-z.sx-fillh .sx-visual{align-self:stretch;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto}
+.sx.sx-z.sx-fillh.sx-gliding .sx-visual{overflow:visible}   /* the glide starts outside the box */
+.sx.sx-z.sx-fillh .sx-visual svg{max-height:none}
+/* a hint in the strip, called a hint (KIT.53) */
+.sx-feedback .sx-hint{display:inline}
+.sx-feedback .sx-hint b{display:inline-block;margin:0 6px 0 10px;padding:1px 8px;border-radius:999px;font-size:.82em;letter-spacing:.02em;background:oklch(var(--cc-l-fill2,88%) var(--cc-c-fill,.06) 55);color:oklch(var(--cc-l-text,36%) var(--cc-c-text,.12) 55)}
+.sx-feedback.hint{background:oklch(var(--cc-l-fill,96%) var(--cc-c-fill,.05) 55);color:oklch(var(--cc-l-text,40%) var(--cc-c-text,.12) 55)}
+.sx-feedback.hint .sx-hint b{margin-left:0}
+/* a miss: two columns (#235): the verdict ('Not quite · 2 tries left', one line), a rule, then the 💡 centred and the hint beside it */
+.sx-feedback .sx-miss{display:flex;align-items:stretch;width:100%;min-height:100%}
+.sx-feedback .sx-miss-v{flex:none;display:flex;align-items:center;padding-right:12px;margin-right:10px;border-right:1px solid color-mix(in oklch, currentColor 25%, transparent);white-space:nowrap;line-height:1.3}
+.sx-feedback .sx-miss-h{flex:1;display:flex;align-items:center;min-width:0}
+.sx-feedback .sx-bulb{flex:none;font-size:1.25em;line-height:1;margin-right:8px}
+.sx-feedback .sx-miss-t{flex:1;min-width:0}
+
+/* a step finished by reveal: its number in the note hue (55), never the solved tick */
+.sx-it.done.revealed .sx-n{background:oklch(var(--cc-l-fill2,86%) var(--cc-c-fill2,.12) 55);color:oklch(var(--cc-l-text,40%) var(--cc-c-text,.15) 55)}
+
+/* Playground (STEP.45; Admin, 26 Nov 2026): while the child plays, the steps list closes as in On your own: two columns, the picture and the Playground; it opens with step 1 */
+.sx.sx-z.sx-pg{--sx-navw:0px;--sx-gap1:0px}
+.sx.sx-z.sx-pg .sx-nav{opacity:0;pointer-events:none}
+.sx.sx-z.sx-pg{--sx-visw:46%}
+
+/* a phone or a narrow pane (B261, 11 Dec): one column, the picture above the steps' row and the question's side below it */
+.sx.sx-stacked{display:flex!important;flex-direction:column;height:auto!important;min-height:0!important;gap:12px}
+.sx.sx-stacked>.sx-visual{order:0;width:100%;align-self:stretch}
+.sx.sx-stacked>.sx-nav{order:1;flex-direction:row;overflow-x:auto;position:static;gap:6px}
+.sx.sx-stacked>.sx-nav button.sx-it{flex:0 0 auto;max-width:200px}
+.sx.sx-stacked>.sx-mid{order:2;width:100%}
+.sx.sx-stacked[data-mode=own]>.sx-nav{display:none}
+.sx.sx-stacked .sx-body{flex:none!important;overflow:visible!important;padding-right:0}
+.sx.sx-stacked.sx-stage>.sx-mid{opacity:1!important;pointer-events:auto;max-height:none;overflow:visible}
+/* the picture keeps the board's own shape, as the flat phone player does (practice-bank-player2.css .p2-canvas.narrow) */
+.sx.sx-stacked>.sx-visual{flex:none;height:auto!important;overflow:visible}
+.sx.sx-stacked>.sx-visual>.stage,.sx.sx-stacked>.sx-visual>.stage .art-live{width:100%!important;height:auto!important;max-width:none;align-self:stretch}
+.sx.sx-stacked>.sx-visual>.stage .wxcc-stage{width:100%!important;height:auto!important;aspect-ratio:16/9}
+/* a column a little too long closes up before it scrolls (B063): less room round and between its options, words a size down */
+.sx.sx-z .sx-body.sx-fit .sx-pane:not(.sx-own) .at-opt{padding:5px 10px;min-height:44px}
+.sx.sx-z .sx-body.sx-fit .sx-pane:not(.sx-own) .at-opts{gap:6px}
+.sx.sx-z .sx-body.sx-fit .sx-pane:not(.sx-own) .at-opt .at-lbl{font-size:15px;line-height:1.2}
+.sx.sx-z .sx-body.sx-fit .sx-pane:not(.sx-own) .sx-title{font-size:16px;line-height:1.3;margin-bottom:4px}
