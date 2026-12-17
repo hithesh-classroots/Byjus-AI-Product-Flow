@@ -876,7 +876,7 @@
                 </div>
               </sc-if>
             </div>
-            <div id="qsQText" style="flex:none;height:120px;box-sizing:border-box;padding-top:24px;overflow:hidden;text-align:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
+            <div id="qsQText" style="flex:none;min-height:120px;max-height:176px;box-sizing:border-box;padding:24px 0 12px;overflow:hidden;text-align:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
               <div class="pq-q" style="width:100%;font-weight:700;color:{{ qsQInk }};transition:color .4s ease;letter-spacing:-.01em;font-size:{{ qsQFs }};display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;"><sc-for list="{{ qsParts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;text-wrap:balance;"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="1"><span style="border-radius:6px;background:{{ g.bg }};box-shadow:{{ g.sh }};color:{{ g.ink }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .35s ease,box-shadow .35s ease,color .35s ease;">{{ g.t }}</span></sc-for></span></sc-if><sc-if value="{{ p.isF }}" hint-placeholder-val="{{ false }}"><span data-qf="{{ p.key }}" style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 10px;border-radius:12px;line-height:1.05;background:{{ p.bg }};box-shadow:{{ p.sh }};transition:background .3s ease, box-shadow .3s ease;"><span>{{ p.n }}</span><span style="align-self:stretch;height:3px;margin:2px 0;border-radius:2px;background:#cdc7de;"></span><span>{{ p.d }}</span></span></sc-if></sc-for></div>
             </div>
             <div id="qsBody" style="position:relative;box-sizing:border-box;padding-bottom:{{ qsColPadB }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:minmax(0,1fr);align-items:center;justify-content:center;visibility:{{ qsBodyVis }};transition:grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1);">
@@ -1358,8 +1358,8 @@
                       <sc-for list="{{ seeTexts }}" as="p" hint-placeholder-count="0"><div style="position:absolute;left:{{ p.lx }};top:{{ p.ly }};transform:translate({{ p.tx }},-50%);font-size:{{ p.px }};font-weight:{{ p.fw }};line-height:1;color:{{ p.c }};white-space:nowrap;opacity:{{ p.o }};transition:opacity .4s ease;">{{ p.t }}</div></sc-for>
                       </div>
                     </sc-if>
-                    <div style="position:absolute;left:{{ seeColL }};top:{{ seeColT }};width:{{ seeColW }};min-height:{{ seeColH }};max-height:{{ seeColMax }};display:flex;flex-direction:column;justify-content:space-between;gap:24px;">
-                      <div class="see-chips" style="display:grid;grid-template-columns:{{ seeChipCols }};gap:8px;opacity:{{ seeChipsOp }};transition:opacity .35s ease;">
+                    <div style="position:absolute;left:{{ seeColL }};top:{{ seeColT }};width:{{ seeColW }};min-height:{{ seeColH }};max-height:{{ seeColMax }};display:flex;flex-direction:column;justify-content:center;gap:24px;">
+                      <div class="see-chips" style="display:{{ seeChipsDisp }};grid-template-columns:{{ seeChipCols }};gap:8px;opacity:{{ seeChipsOp }};transition:opacity .35s ease;">
                         <sc-for list="{{ seeChips }}" as="c" hint-placeholder-count="2"><div class="{{ c.cls }}" style="display:flex;align-items:center;gap:14px;min-width:0;min-height:{{ seeChipH }};padding:4px 14px;box-sizing:border-box;border-radius:12px;background:#322a4a;"><span style="flex:none;min-width:32px;font-size:{{ seeChipFs }};font-weight:800;line-height:1;color:#c5b3ff;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ c.n }}</span><span style="min-width:0;font-size:{{ seeChipLs }};font-weight:600;line-height:1.25;color:#cdc7de;">{{ c.l }}</span></div></sc-for>
                       </div>
                       <div key="{{ seeKey }}" aria-live="polite" style="font-size:{{ seeSayFs }};font-weight:700;line-height:1.45;color:#cdc7de;text-wrap:pretty;"><span style="border-radius:8px;padding:2px 6px;margin:0 -6px;background:{{ seeSayBg }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s ease;"><sc-for list="{{ seeWords }}" as="w" hint-placeholder-count="6"><span class="see-w" style="animation-delay:{{ w.dl }};">{{ w.t }}</span></sc-for></span></div>
@@ -1432,7 +1432,7 @@
                   <sc-if value="{{ bdPanelTagOn }}" hint-placeholder-val="{{ false }}">
                     <span style="position:absolute;top:14px;left:14px;z-index:4;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#e8a53f;color:#1a1526;font-size:13px;font-weight:700;"><i class="ti {{ bdZoneIcon }}" style="font-size:15px;"></i>{{ bdZoneVerb }}</span>
                   </sc-if>
-                  <div style="position:relative;flex:none;margin:auto 0;width:{{ bdRWrap }};aspect-ratio:{{ bdRRatio }};container-type:inline-size;">
+                  <div data-bdr="1" style="position:relative;flex:none;margin:auto 0;width:min({{ bdRWrap }}, calc(var(--qs-bdh, 9999px) * {{ bdRRatio }}));aspect-ratio:{{ bdRRatio }};container-type:inline-size;">
                       <svg viewBox="{{ bdRVB }}" style="position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;">
                         <sc-for list="{{ bdRRects }}" as="p" hint-placeholder-count="0"><rect x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}" rx="{{ p.rx }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.sw }}" stroke-dasharray="{{ p.d }}" opacity="{{ p.o }}" style="transition:fill .2s ease;"></rect></sc-for>
                         <sc-for list="{{ bdRPaths }}" as="p" hint-placeholder-count="0"><path onClick="{{ p.tap }}" d="{{ p.dd }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.sw }}" stroke-dasharray="{{ p.d }}" stroke-linecap="round" stroke-linejoin="round" opacity="{{ p.o }}" style="cursor:{{ p.cur }};transition:fill .2s ease;"></path></sc-for>
@@ -3035,10 +3035,10 @@ class Component extends DCLogic {
     R.seeArrT=px(T+H/2-28);
     const chips=[]; C.slice(0, i+1).forEach((x,k)=>{ if(x.chip) chips.push({n:x.chip.n, l:x.chip.l, cls: k===i ? 'see-chip-new' : ''}); });
     const two=chips.length>3;
-    R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = two ? '20px' : '28px'; R.seeChipLs = two ? '13px' : '16px'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1';
+    R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = two ? '20px' : '28px'; R.seeChipLs = two ? '13px' : '16px'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1'; R.seeChipsDisp = chips.length ? 'grid' : 'none';
     const words=String(c.say||'').split(/\s+/).filter(Boolean), d0=(i===0 && !s.n) ? 900 : 0;
     R.seeWords=words.map((t,k)=>({t: t+(k<words.length-1?' ':''), dl:(d0+k*70)+'ms'}));
-    R.seeSayFs = String(c.say||'').length>90 ? '20px' : '22px'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
+    R.seeSayFs = String(c.say||'').length>90 ? '24px' : '26px'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
     R.seeDotsOn=!last; R.seeEndOn=last;
     R.seeDots=C.map((x,k)=>({go:()=>this._seeGo(k), w:k===i?'26px':'8px', bg:k===i?P.acc:k<i?P.accSoft:P.line, aria:'Card '+(k+1)+' of '+C.length}));
     R.seePrev=()=>this._seeGo(i-1); R.seePrevVis = i===0 ? 'hidden' : 'visible';
@@ -3326,11 +3326,12 @@ class Component extends DCLogic {
     const sc=Math.min(1, W/1000, H/560); const w=Math.round(Math.min(1280, W/sc)), h=Math.round(H/sc), x=Math.max(0, Math.round((BW-w*sc)/2*100)/100);
     /* short screens: the compact layout (no offset for the picture, the picture fits the room left) */
     { const c = h < 800; if(c!==this._qsCompact){ this._qsCompact=c; setTimeout(()=>this.forceUpdate(), 0); }
-      const fh = c ? Math.max(160, Math.min(280, h-32-120-204-32-12)) : 280; dz.style.setProperty('--qs-figw', Math.round(fh*1.5)+'px'); }
+      const fh = c ? Math.max(160, Math.min(280, h-32-((document.getElementById('qsQText')||{}).offsetHeight||120)-204-32-12)) : 280; const qbw=(document.getElementById('qsBody')||{}).clientWidth||(w-96), fwMax=qbw+2*(this._vhExt||0)-760; /* in Step by step the picture's slot and a 420px maths column must both fit beside the 196px rail */ dz.style.setProperty('--qs-figw', Math.round(Math.max(240, Math.min(fh*1.5, fwMax)))+'px'); }
     /* the number line is drawn to its column's width; its numbers keep one size */
     document.querySelectorAll('svg[viewBox="0 0 900 180"]').forEach(nl=>{ const pw=nl.parentElement && nl.parentElement.offsetWidth; if(pw){ const k=(900/pw).toFixed(3); if(nl.style.getPropertyValue('--nlk')!==k) nl.style.setProperty('--nlk',k); } });
     /* the step panel and See it done may reach out into the free room beside the canvas */
-    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, Math.min(180, m + x/sc - 40))); if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
+    document.querySelectorAll('[data-bdr]').forEach(wr=>{ const pn=wr.parentElement; if(!pn) return; const cs=getComputedStyle(pn), g=parseFloat(cs.rowGap)||0; let h=pn.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0); [...pn.children].forEach(ch=>{ if(ch!==wr && ch.offsetHeight && !/absolute|fixed/.test(getComputedStyle(ch).position)){ h-=ch.offsetHeight+g; } }); const v=Math.max(120, Math.floor(h))+'px'; if(pn.style.getPropertyValue('--qs-bdh')!==v) pn.style.setProperty('--qs-bdh', v); });
+    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, Math.min(180, m + x/sc - 40))); { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question takes the largest size, 28px down to 20, that fits the band at this width: up to 176 tall, or three lines on a short screen */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=this._qsCompact ? 96 : 140, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); let z=20; for(const t of [28,26,24,22,20]){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); if(this._qFsKey!==qq || this._qFs!==z+'px'){ this._qFsKey=qq; this._qFs=z+'px'; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
     if(dz._fx!==x || dz._fs!==sc){ dz._fx=x; dz._fs=sc; dz.style.left=x+'px'; dz.style.transform='scale('+sc+')'; }
     if(dz._fw!==w || dz._fh!==h){ dz._fw=w; dz._fh=h; dz.style.width=w+'px'; dz.style.height=h+'px'; if(!this._calcUserMoved && this._calcIntroDone && !this._calcBubbleOn()){ this._calcDocked=false; } } }
   componentDidUpdate(pp, ps){ this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
@@ -3788,7 +3789,7 @@ class Component extends DCLogic {
     /* While another try is allowed, a wrong answer only marks the student's own picks; the answer is revealed on a right answer or the last try. */
     const reveal = done && (right || ((st.qsTries||{})[st.qsIdx||0]||1) >= this.QS_MAX_TRIES);
     base.qsReveal = reveal;
-    base.qsQ = q.q; base.qsQFs = String(q.q||'').length>170 ? '18px' : '';
+    base.qsQ = q.q; /* the question reads at 28px; longer ones step down to 24 and 22, never below */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : (n>170 ? '22px' : n>90 ? '24px' : '28px'); }
     base.qsParts = (()=>{ const t=String(q.q||''), re=/(\d+)\/(\d+)/g, out=[], foc=this.state.qsFocus; let last=0, m, n=0;
       while((m=re.exec(t))){ if(m.index>last) out.push({isT:true,isF:false,t:t.slice(last,m.index)}); const key=n===0?'a':n===1?'b':'x'+n, on=foc===key;
         out.push({isF:true,isT:false,n:m[1],d:m[2],key,bg:on?'#b57a24':'transparent',sh:on?'0 0 0 3px #e8a53f':'none'}); last=m.index+m[0].length; n++; }
@@ -3914,6 +3915,7 @@ class Component extends DCLogic {
       if(window.PracticeBoards) Object.assign(base, window.PracticeBoards.vals(q, st.qsLinks||{}, reveal, right, (a,v)=>{ if(!this.state.qsSubmitted) this._bdAct(a,v); }));
       /* No left-column controls: drop the empty wrapper so the 36px gap isn't applied twice. */
       if(!(base.bdEqOn||base.bdTableOn||base.bdTableCapOn||base.bdLeftOn||(base.bdChipRows||[]).length||base.bdReadOn||base.bdInputOn||base.bdMsgOn||base.bdFieldsOn)) base.bdOn=false;
+      if(base.bdPanelOn && base.qsGridGap!=='0px'){ const m=String(base.qsGridCols||'').match(/^(\S+)\s+(\S+)$/); if(m){ base.qsGridCols=m[2]+' '+m[1]; base.qsFigOrd='-1'; } }
       /* Board questions that answer by choosing use the quiz's own option rows (Q1-13), not a copy. */
       if(base.bdOptsOn){ const p=(st.qsLinks||{}).p, A=base.bdOptsAns, letters=['A','B','C','D','E'];
         base.bdOptsOn=false; base.qsIsChoice=true;
