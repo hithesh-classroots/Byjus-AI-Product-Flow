@@ -11,7 +11,11 @@
   var CSS = '' +
     '.bk-fig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}' +
     '.bk-fig svg{width:100%;height:100%;display:block;overflow:visible;}' +
-    '#qsFigBox.bk-big{width:800px!important;transition:width .3s ease;}' +
+    '.bk-fig [data-cc-part="label"],.bk-fig [data-cc-part="score"],.bk-fig [data-cc-part="row-label"],.bk-fig text{pointer-events:none;}' +
+        '#qsFigCard.bk-bare{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}' +
+    '[data-kb-field].bk-frac-on{background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:none!important;}' +
+    '.bk-frac input.bk-ok{border-color:#40c057!important;background:#ebfbee!important;}.bk-frac input.bk-no{border-color:#fa5252!important;background:#fff5f5!important;}' +
+        '#qsFigBox.bk-big{width:800px!important;transition:width .3s ease;}' +
     '.bk-fig *,.bk-tile *{visibility:inherit!important;}' +   /* the copied pictures carry visibility:visible; let our page hide them */
     '.bk-tile svg{width:100%;height:100%;display:block;}' +
     '.bk-part{cursor:pointer;transition:fill .18s ease,fill-opacity .18s ease;}' +
@@ -22,6 +26,7 @@
     '.bk-frac input:focus{border-color:#7048e8;box-shadow:0 0 0 4px rgba(112,72,232,.15);}' +
     '.bk-frac i{display:block;width:92px;height:3px;border-radius:2px;background:#495057;}' +
     '[data-theme=dark] .bk-frac input{background:#1f1b2e;color:#f1f3f5;border-color:#5f3dc4;}' +
+    '[data-theme=dark] .bk-frac input.bk-ok{background:rgba(64,192,87,.16)!important;}[data-theme=dark] .bk-frac input.bk-no{background:rgba(250,82,82,.16)!important;}' +
     '[data-theme=dark] .bk-frac i{background:#ced4da;}' +
     /* the books' first-time cue: a hand that presses, with a ring (content-canvas .cc-hint, 1.6s loop) */
     '.bk-hint{position:fixed;width:56px;height:56px;translate:-37.5% -6.25%;pointer-events:none;z-index:9000;transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1);animation:bkHintIn .3s ease both;}' +
@@ -59,10 +64,32 @@
     var k = [], l = el.getAttribute('aria-label') || '';
     ['data-k', 'data-i', 'data-id', 'data-name', 'data-cc-name'].forEach(function (a) { var v = el.getAttribute(a); if (v != null) k.push(String(v)); });
     if (l) { k.push(l); k.push(l.split(/[ ,]/)[0]); }
+    /* a piece in row r of a fraction chart also answers to "r:0" (one piece of that row), to the row's name ("Ira")
+       and, for a row that is not a card, to its fraction ("1/5") */
+    var r = el.getAttribute('data-r');
+    if (r != null) {
+      k.push(r + ':0');
+      var row = rowsOf(el)[+r];
+      if (row) { if (row.label) k.push(String(row.label)); if (row.d && !/card/.test(row.label || '')) k.push('1/' + row.d); }
+    }
     return k;
   }
+  function rowsOf(el) {
+    var svg = el.ownerSVGElement || el, root = svg.querySelector('[aria-label^="fraction;"]') || svg;
+    if (root._bkRows) return root._bkRows;
+    var m = /rows: (\[.*?\]);/.exec(root.getAttribute('aria-label') || ''), rows = [];
+    try { rows = m ? JSON.parse(m[1]) : []; } catch (e) { rows = []; }
+    root._bkRows = rows; return rows;
+  }
+  /* the parts to tap: the books' tap targets; in a picture the books draw without them (Step by step boards),
+     its tagged pieces: the cells, or else whole rows */
   function partsOf(svg) {
-    return svg ? Array.prototype.slice.call(svg.querySelectorAll('[data-cc-target],[role=button]')) : [];
+    if (!svg) return [];
+    var A = function (q) { return Array.prototype.slice.call(svg.querySelectorAll(q)); };
+    var t = A('[data-cc-target],[role=button]');
+    if (t.length) return t;
+    t = A('[data-cc-part="cell"]');
+    return t.length ? t : A('[data-cc-part="row"],[data-cc-part="uncut"]');
   }
   /* the answer: a count of parts ("colour one child's share"), or the parts named */
   function cutOf(cuts, picks) {
@@ -220,10 +247,12 @@
         }
         if (own) own.style.display = 'none';
         box.classList.toggle('bk-big', soloPic(T, q));
+        var card = document.getElementById('qsFigCard'); if (card) card.classList.add('bk-bare');   /* the books picture stands on the page, no card behind it */
         shade(T, q, h.querySelector('svg'));
       } else {
         if (h) h.remove();
         box.classList.remove('bk-big');
+        var card0 = document.getElementById('qsFigCard'); if (card0) card0.classList.remove('bk-bare');
         if (own) own.style.display = '';
       }
     }
@@ -278,6 +307,8 @@
       var on = picks.indexOf(i) >= 0, base = el.getAttribute('data-bk-fill') || '';
       var tap = inSteps ? ((T._vhH().steps[v.step || 0] || {}).input === 'tap') : q.type === 'bktap';
       el.style.cursor = tap && !done ? 'pointer' : 'default';
+      var bg = el.classList.contains('bk-opt') && el.querySelector('.bk-opt-bg');
+      if (bg) { bg.style.stroke = on ? (done ? (ok ? OK : BAD) : '#7048e8') : 'transparent'; bg.style.fill = on ? 'rgba(112,72,232,.08)' : 'transparent'; return; }
       el.style.fill = on ? (done ? (ok ? OK : BAD) : PICK) : base;
       el.style.fillOpacity = on ? '0.9' : '';
     });
@@ -288,7 +319,8 @@
     var f = document.querySelector('[data-kb-field="1"]');
     if (!f) return;
     var row = f.firstElementChild, inp = f.querySelector('input'), w = f.querySelector('.bk-frac');
-    if (!(q && q.bk && q.frac)) { if (w) { w.remove(); if (inp) inp.style.display = ''; if (row) row.style.height = ''; } return; }
+    if (!(q && q.bk && q.frac)) { f.classList.remove('bk-frac-on'); if (w) { w.remove(); if (inp) inp.style.display = ''; if (row) row.style.height = ''; } return; }
+    f.classList.add('bk-frac-on');   /* only the two boxes show: no answer field around them */
     if (!w) {
       w = document.createElement('div'); w.className = 'bk-frac';
       w.innerHTML = '<input inputmode="numeric" aria-label="Top number" maxlength="3"><i></i><input inputmode="numeric" aria-label="Bottom number" maxlength="3">';
@@ -302,7 +334,8 @@
     }
     var val = String(T.state.qsVal || ''), parts = val.split('/'), ins2 = w.querySelectorAll('input');
     if (w.getAttribute('data-q') !== q.id) { w.setAttribute('data-q', q.id); ins2[0].value = parts[0] || ''; ins2[1].value = parts[1] || ''; }
-    var ro = !!T.state.qsSubmitted; ins2.forEach(function (x) { x.readOnly = ro; });
+    var ro = !!T.state.qsSubmitted, ok = ro && T._qsRight();
+    ins2.forEach(function (x) { x.readOnly = ro; x.classList.toggle('bk-ok', ro && ok); x.classList.toggle('bk-no', ro && !ok); });
   }
 
   /* First-time cue: the first time each kind of answer comes up, the books' hand shows where to answer */
@@ -314,20 +347,22 @@
       var S = (T._vhH().steps[v.step || 0]) || {};
       if (S.input === 'tap') { kind = 'step-tap'; target = figSvg(); many = partsOf(target); }
       else return stopCue();
-    } else if (q.type === 'bktap') { kind = 'tap'; target = figSvg(); many = partsOf(target); }
+    } else if (q.type === 'bktap') { kind = q.cuts ? 'cut' : 'tap'; target = figSvg(); many = partsOf(target); }
     else if (q.imgOpts) { kind = 'pictures'; many = Array.prototype.slice.call(document.querySelectorAll('.bk-tile')).map(function (k) { return k.parentElement; }); target = many[0]; }
     else if (q.frac) { kind = 'fraction'; target = document.querySelector('.bk-frac input'); }
     else if (q.type === 'numeric') { kind = 'number'; target = document.querySelector('[data-kb-field="1"] input'); }
     else if (q.type === 'single' || q.type === 'multi' || q.type === 'explain') { kind = 'choose'; many = Array.prototype.slice.call(document.querySelectorAll('.def-opt')); target = many[0]; }
-    if (!kind || !target) return;
+    if (!kind || !target) return stopCue();
     var seen = {}; try { seen = JSON.parse(localStorage.getItem('grBkCues') || '{}'); } catch (e) {}
-    if (seen[kind]) return;
+    if (seen[kind]) return stopCue();
     if (cue.on && cue.on.kind === kind && cue.on.q === q.id) return;
     stopCue();
     setTimeout(function () {
       var r = target.getBoundingClientRect(); if (!r.width) return;
       var hint = document.createElement('div'); hint.className = 'bk-hint'; hint.innerHTML = HAND;
-      var list = (many && many.length > 1) ? many.slice(0, 4) : [target], k = 0;
+      /* the hand visits every part (spread out when there are many), so it never points at the answer alone */
+      var list = [target], k = 0;
+      if (many && many.length > 1) { list = many.length <= 6 ? many.slice() : [0, 1, 2, 3].map(function (j) { return many[Math.round(j * (many.length - 1) / 3)]; }); }
       var place = function (el) { var b = el.getBoundingClientRect(); hint.style.left = (b.left + b.width / 2) + 'px'; hint.style.top = (b.top + b.height / 2) + 'px'; };
       place(list[0]); document.body.appendChild(hint);
       var timer = setInterval(function () { k = (k + 1) % list.length; place(list[k]); }, 1600);
@@ -340,6 +375,6 @@
   }
   function stopCue() { if (cue.on && cue.on.stop) cue.on.stop(); cue.on = null; }
 
-  window.GRBooks = { reset: function () { try { localStorage.removeItem('grBkCues'); } catch (e) {} } };
+  window.GRBooks = { reset: function () { try { localStorage.removeItem('grBkCues'); } catch (e) {} }, keys: keysOf, parts: function () { return partsOf(figSvg()); } };
   boot();
 })();
