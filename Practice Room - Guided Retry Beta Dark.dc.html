@@ -1340,7 +1340,7 @@
                           <div key="{{ vhCoachKey }}" class="vh-say" style="display:flex;align-items:center;gap:10px;padding:0;color:{{ vhCoachColor }};font-size:16px;font-weight:500;line-height:1.45;text-wrap:pretty;"><i class="ti {{ vhCoachIcon }}" style="flex:none;font-size:19px;"></i><span>{{ vhCoach }}</span></div>
                         </sc-if>
                       </div>
-                      <sc-if value="{{ vhSeeOn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ vhSee }}" class="vh-say see-btn" style="flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:none;border-radius:12px;background:transparent;color:#74c0fc;box-shadow:inset 0 0 0 1.5px rgba(77,163,240,.5);font:inherit;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap;"><i class="ti ti-player-play" style="font-size:18px;"></i>See it done</button></sc-if>
+                      <span style="display:none"></span>
                     </div>
                   </div>
                   </sc-if>
@@ -4115,6 +4115,8 @@ class Component extends DCLogic {
     /* See it done: the box grows over the question and the buttons, the bar and the answer area step aside, the picture loses its surface */
     if(b.vhWide){ const E=this._vhExt||0; b.vhBoxL=(-E)+'px'; b.vhBoxW='calc(100% + '+(2*E)+'px)'; }
     a.dockOp='1'; a.dockVis='visible';
+    /* See it done sits in the bar where Skip sits under On your own: the same plain text button, beside Check step */
+    if(b.vhWide && b.vhSeeOn){ Object.assign(a,{ qsSkipDisp:'flex', qsSkipLabel:'See it done', qsSkip:b.vhSee, qsSkipOff:false, qsSkipTab:0 }); }
     { const sv=this._seeVals(a), P=this._SEE_P; a.qsQZ='auto'; a.qsQInk=P.qInk;
       if(sv.seeOn){ const G=this._seeG||{top:-116};
         Object.assign(b,{ vhPageOn:false, vhBoxT:G.top+'px', vhBoxB:'8px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
