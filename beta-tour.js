@@ -144,6 +144,8 @@
   var CSS = [
     '.bt-root{position:fixed;inset:0;z-index:2147482000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}',
     '.bt-catch{position:absolute;inset:0;}',
+    /* the page behind the tour is blurred as well as darkened; the spotlit part stays sharp through a hole that moves with the spotlight */
+    '.bt-blur{position:fixed;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:clip-path .55s cubic-bezier(.22,1,.36,1);}',
     '.bt-spot{position:fixed;pointer-events:none;border-radius:16px;transition:left .55s cubic-bezier(.22,1,.36,1),top .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1),border-radius .55s ease,opacity .3s ease;}',
     '.bt-ring{position:fixed;pointer-events:none;border-radius:18px;transition:left .55s cubic-bezier(.22,1,.36,1),top .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1),border-radius .55s ease,opacity .3s ease;animation:btPulse 2.2s ease-in-out infinite;}',
     '@keyframes btPulse{0%,100%{box-shadow:0 0 0 0 var(--bt-glow)}50%{box-shadow:0 0 0 7px var(--bt-glow0)}}',
@@ -179,7 +181,7 @@
     '.bt-eye{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:12px;}',
     '.bt-caret{position:absolute;width:14px;height:14px;transform:rotate(45deg);}',
     '.bt-kbd{font-size:11.5px;font-weight:600;margin-top:12px;}',
-    '@media (prefers-reduced-motion:reduce){.bt-spot,.bt-ring,.bt-card{transition:none !important;}.bt-ring,.bt-wav,.bt-wav:before,.bt-wav img,.bt-av,.bt-card,.bt-b span{animation:none !important;}}'
+    '@media (prefers-reduced-motion:reduce){.bt-spot,.bt-ring,.bt-card,.bt-blur{transition:none !important;}.bt-ring,.bt-wav,.bt-wav:before,.bt-wav img,.bt-av,.bt-card,.bt-b span{animation:none !important;}}'
   ].join('');
 
   /* ---------- the running tour ---------- */
@@ -206,9 +208,9 @@
     var C = theme();
     var root = document.createElement('div'); root.className = 'bt-root'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Tour of this page');
     root.style.setProperty('--bt-glow', 'rgba(116,192,252,.55)'); root.style.setProperty('--bt-glow0', 'rgba(116,192,252,0)'); root.style.setProperty('--bt-halo', isDark() ? 'rgba(252,196,25,.34)' : 'rgba(252,196,25,.42)');
-    root.innerHTML = '<div class="bt-catch"></div><div class="bt-spot"></div><div class="bt-ring"></div>';
+    root.innerHTML = '<div class="bt-catch"></div><div class="bt-blur"></div><div class="bt-spot"></div><div class="bt-ring"></div>';
     document.body.appendChild(root);
-    run = { root: root, i: -1, steps: tour.steps, C: C, spot: root.querySelector('.bt-spot'), ring: root.querySelector('.bt-ring'), card: null };
+    run = { root: root, i: -1, steps: tour.steps, C: C, spot: root.querySelector('.bt-spot'), blur: root.querySelector('.bt-blur'), ring: root.querySelector('.bt-ring'), card: null };
     run.spot.style.boxShadow = '0 0 0 200vmax ' + C.dim;
     run.ring.style.border = '2px solid ' + C.ring;
     centerSpot();
@@ -219,7 +221,18 @@
     go(0, 1);
   }
 
+  /* the blur layer covers the screen except a rounded hole where the spotlight is */
+  function hole(x, y, w, h, rad) {
+    if (!run || !run.blur) return;
+    var W = innerWidth, H = innerHeight, r = Math.max(0, Math.min(rad, w / 2, h / 2)), R = x + w, B = y + h, f = function (n) { return Math.round(n * 10) / 10; };
+    run.blur.style.clipPath = "path(evenodd, 'M0 0H" + W + "V" + H + "H0Z" +
+      "M" + f(x + r) + " " + f(y) + "H" + f(R - r) + "A" + f(r) + " " + f(r) + " 0 0 1 " + f(R) + " " + f(y + r) + "V" + f(B - r) +
+      "A" + f(r) + " " + f(r) + " 0 0 1 " + f(R - r) + " " + f(B) + "H" + f(x + r) + "A" + f(r) + " " + f(r) + " 0 0 1 " + f(x) + " " + f(B - r) +
+      "V" + f(y + r) + "A" + f(r) + " " + f(r) + " 0 0 1 " + f(x + r) + " " + f(y) + "Z')";
+  }
+
   function centerSpot() {
+    hole(innerWidth / 2, innerHeight / 2, 0, 0, 0);
     var s = run.spot.style, r = run.ring.style;
     s.left = innerWidth / 2 + 'px'; s.top = innerHeight / 2 + 'px'; s.width = '0px'; s.height = '0px'; s.borderRadius = '50%';
     r.left = innerWidth / 2 + 'px'; r.top = innerHeight / 2 + 'px'; r.width = '0px'; r.height = '0px'; r.opacity = '0';
@@ -315,6 +328,7 @@
     var rad = st.round ? Math.min(r.width, r.height) / 2 : 16;
     var s = run.spot.style, g = run.ring.style;
     s.left = r.left + 'px'; s.top = r.top + 'px'; s.width = r.width + 'px'; s.height = r.height + 'px'; s.borderRadius = rad + 'px';
+    hole(r.left, r.top, r.width, r.height, rad);
     g.left = r.left - 3 + 'px'; g.top = r.top - 3 + 'px'; g.width = r.width + 6 + 'px'; g.height = r.height + 6 + 'px'; g.borderRadius = rad + 3 + 'px'; g.opacity = '1';
     /* the card goes where there is room: below, above, right, then left of the spotlight */
     var cw = card.offsetWidth, ch = card.offsetHeight, gap = 18, m = 12, x, y, side;

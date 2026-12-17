@@ -22,10 +22,12 @@
 }catch(e){}})();
 </script>
 <script>
-/* Scale-to-fit stage: shows one fixed-size screen (default 1280x720) scaled to fit the window.
-   If the screen navigates to a page that is not a fixed-layout one, leave the stage and open it normally. */
+/* Scale-to-fit stage: shows one fixed-size screen (default 1920x1080, the viewer's canvas) scaled to fit the window.
+   It stays for every app screen (any page that carries fit.js); a document page opens normally. */
 var q = new URLSearchParams(location.search);
-var W = +q.get('w') || 1280, H = +q.get('h') || 720, page = q.get('p') || 'Teaching Room.dc.html';
+var W = +q.get('w') || 1920, H = +q.get('h') || 1080, page = q.get('p') || 'Teaching Room.dc.html';
+/* any=1 (from the viewer's Open in new tab): every page stays on the stage at the viewer's canvas size, as in the preview */
+var ANY = q.get('any') === '1';
 var FIT = /^(Teaching Room|Teaching Room Spark|Teaching Room - Dark|Practice Room|Practice Room - Vyom Help|Practice Room - Guided Retry Beta Dark|Practice Room - Guided Retry Beta|Practice Room - Guided Retry|Teaching Room - Beta Dark|Teaching Room - Beta|Practice Room v1|quiz)\.dc\.html$/i;
 var f = document.getElementById('f');
 function fit() {
@@ -39,7 +41,8 @@ addEventListener('resize', fit); fit();
 f.addEventListener('load', function () {
   try {
     var loc = f.contentWindow.location, name = decodeURIComponent(loc.pathname.split('/').pop());
-    if (!FIT.test(name)) { location.replace(loc.href); return; }
+    var screen = FIT.test(name) || !!f.contentDocument.querySelector('script[src="fit.js"],script[src="./fit.js"]');
+    if (!ANY && !screen) { location.replace(loc.href); return; }
     if (f.contentDocument.title) document.title = f.contentDocument.title;
   } catch (e) {}
 });

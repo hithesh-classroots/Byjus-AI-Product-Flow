@@ -161,6 +161,15 @@ const frame = $('#f'), wrap = $('#frameWrap'), stage = $('#stage');
 
 /* the viewer is served from the handoff folder; pages sit beside this file (needs http) */
 function url(p){ return encodeURIComponent(p.f) + '.dc.html'; }
+/* "Open in new tab" shows the page exactly as the preview does: the same canvas size, scaled to fit the window
+   (stage.html), and it keeps whatever page the preview has navigated to, dark builds included. */
+function tabUrl(){
+  const [cw,ch] = $('#canvas').value.split('x').map(Number);
+  let page = cur ? cur.f + '.dc.html' : '';
+  try{ const n = decodeURIComponent(frame.contentWindow.location.pathname.split('/').pop()); if(/\.dc\.html$/.test(n)) page = n; }catch(e){}
+  return 'stage.html?w='+cw+'&h='+ch+'&any=1&p='+encodeURIComponent(page);
+}
+function syncTab(){ $('#openTab').href = tabUrl(); }
 
 function buildPages(){
   $('#pages').innerHTML = '';
@@ -210,6 +219,7 @@ function layout(){
   wrap.style.marginRight = (-(cw*(1-s)))+'px';
   wrap.style.transformOrigin = 'top left';
   if(sizeMode==='fit'){ stage.style.justifyContent='center'; wrap.style.marginRight=(-(cw*(1-s)))+'px'; }
+  syncTab();
 }
 
 function open(p, keep){
@@ -217,7 +227,7 @@ function open(p, keep){
   PAGES.forEach(x=>x._b.classList.toggle('on', x===p));
   buildTweaks(); layout();
   frame.src = url(p);
-  $('#openTab').href = url(p);
+  syncTab();
   history.replaceState(null,'','#'+encodeURIComponent(p.f));
 }
 
@@ -227,8 +237,9 @@ frame.addEventListener('load', ()=>{
     const name = decodeURIComponent(frame.contentWindow.location.pathname.split('/').pop()).replace(/\.dc\.html$/,'');
     /* a beta page's dark build sits under its light entry */
     const p = PAGES.find(x=>x.f===name) || PAGES.find(x=>x.g==='Beta' && x.f===name.replace(/ Dark$/,''));
-    if(p && p!==cur){ cur=p; PAGES.forEach(x=>x._b.classList.toggle('on', x===p)); buildTweaks(); $('#openTab').href=url(p); history.replaceState(null,'','#'+encodeURIComponent(p.f)); }
+    if(p && p!==cur){ cur=p; PAGES.forEach(x=>x._b.classList.toggle('on', x===p)); buildTweaks(); history.replaceState(null,'','#'+encodeURIComponent(p.f)); }
   }catch(e){}
+  syncTab();
   /* the runtime boots async; apply tweaks once it is ready */
   let tries = 0;
   const t = setInterval(()=>{
