@@ -273,6 +273,8 @@
   .see-glow{animation:seeGlow 1.6s ease-out infinite;}
   .see-btn:focus-visible{outline:3px solid #a385fa;outline-offset:3px;}
   @media (prefers-reduced-motion: reduce){.see-w,.see-chip-new,.see-glow{animation:none!important}}
+  @keyframes vyCount{0%{transform:scale(.4);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+  .vy-count{animation:vyCount .45s cubic-bezier(.34,1.4,.5,1) both;}
   @keyframes vhGrow{from{clip-path:inset(calc(100% - 112px) 6% 0 6% round 12px)}to{clip-path:inset(0 0 0 0 round 16px)}}
   .vh-grow{animation:vhGrow .75s cubic-bezier(.22,1,.36,1) both;}
   @keyframes vhFade{0%,40%{opacity:0}100%{opacity:1}}
@@ -758,6 +760,36 @@
         <sc-if value="{{ isQset }}" hint-placeholder-val="{{ false }}">
           <div class="cc-theme" style="position:absolute;inset:0;overflow:hidden;container-type:size;background:transparent;">
           <div id="qsDesign" style="position:absolute;top:0;left:0;width:1280px;height:720px;transition:transform .42s cubic-bezier(.4,0,.2,1),left .42s cubic-bezier(.4,0,.2,1);transform-origin:top left;transform:scale(min(calc(100cqw / 1280px), calc(100cqh / 720px)));display:flex;flex-direction:column;padding:0 48px;box-sizing:border-box;">
+            <sc-if value="{{ vyBrOn }}" hint-placeholder-val="{{ false }}">
+  <div class="popin" style="position:absolute;inset:0;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 72px 96px;">
+    <div style="position:relative;width:150px;height:150px;flex:none;">
+      <div style="position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(163,133,250,.5) 0%,rgba(163,133,250,0) 68%);pointer-events:none;"></div>
+      <div id="brVyomSlot" style="position:absolute;inset:0;"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:640px;">
+      <span style="font-size:38px;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:#cdc7de;">{{ vyBrTitle }}</span>
+      <span style="font-size:20px;line-height:1.45;color:#918aac;text-wrap:pretty;">{{ vyBrSub }}</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:720px;">
+      <sc-for list="{{ vyBrChips }}" as="c" hint-placeholder-count="2">
+        <span style="display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;background:{{ c.bg }};color:{{ c.ink }};font-size:16px;font-weight:600;white-space:nowrap;"><i class="ti {{ c.ic }}" style="font-size:20px;"></i>{{ c.t }}</span>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <button onClick="{{ vyBrMain }}" class="cc-button pq-btn" data-cc-kind="control" data-state="emphasis" style="position:relative;min-width:220px;height:56px;font-size:18px;font-weight:700;white-space:nowrap;gap:10px;"><i class="ti {{ vyBrMainIc }}" style="font-size:22px;"></i>{{ vyBrMainLabel }}
+        <sc-if value="{{ vyBrCountOn }}" hint-placeholder-val="{{ false }}">
+          <span key="{{ vyBrCount }}" class="vy-count" style="position:absolute;right:-14px;top:-14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#262038;color:#a385fa;font-size:18px;font-weight:800;box-shadow:0 0 0 3px #a385fa;">{{ vyBrCount }}</span>
+        </sc-if>
+      </button>
+      <sc-if value="{{ vyBrCountOn }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:15px;color:#7d7698;">Starting in {{ vyBrCount }}…</span>
+      </sc-if>
+      <sc-if value="{{ vyBrHasAlt }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ vyBrAlt }}" style="border:none;background:transparent;color:#a385fa;font:inherit;font-size:16px;font-weight:600;cursor:pointer;padding:8px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;">{{ vyBrAltLabel }}<i class="ti ti-arrow-right" style="font-size:18px;"></i></button>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
             <sc-if value="{{ qsShowBreak }}" hint-placeholder-val="{{ false }}">
               <div class="popin" style="position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;padding:0 72px;">
                 <div style="flex:none;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;">
@@ -4453,5 +4485,8 @@ class Component extends DCLogic {
   }
 }
 </script>
+<script src="gr-books.js"></script>
+<script src="gr-books-ui.js"></script>
+<script src="gr-vyom.js"></script>
 </body>
 </html>
