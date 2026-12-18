@@ -20,7 +20,14 @@
     '.bk-park{position:fixed;left:-9999px;top:0;width:600px;visibility:hidden;}' +
     /* the books draw a board at Content Canvas's 16:9 and give a wide board a wide column (WXCCPic.aspect, KIT.52) */
     '#qsFigBox.bk-on{aspect-ratio:var(--bk-ar,16/9)!important;width:var(--bk-w,560px)!important;max-width:none!important;}' +
-    '#qsFigBox.bk-big{--bk-w:960px;}';
+    '#qsFigBox.bk-big{--bk-w:960px;}' +
+    /* the books' Explore buttons (wx/explore.js) in our step panel, as our own buttons at the page's standard size */
+    '.bk-board.wx-xp-host{position:absolute;}' +   /* explore.js makes its stage relative; ours fills the picture box */
+    '#bkXpCtl:empty{display:none;}#bkXpCtl{align-self:stretch;}' +
+    '#bkXpCtl .wx-xp-ctl{display:flex;flex-direction:column;gap:12px;}' +
+    '#bkXpCtl button.wx-xbtn{width:100%;min-height:64px;margin:0;font-size:20px;font-weight:700;}' +
+    '#bkXpCtl button.wx-xbtn[data-done]{opacity:.85;}' +
+    '#bkXpCtl .wx-xp-say{font-size:20px;line-height:1.4;}';
 
   /* the page's theme: the dark page shows the boards as the books draw them in dark mode (as gr-books-ui.js reads it) */
   var DARK = /Dark/.test(decodeURIComponent(location.pathname)) && (function () { try { return localStorage.getItem('byjusTheme') === 'dark'; } catch (e) { return false; } })();
@@ -145,6 +152,7 @@
     if (BR.park && BR.park.parentNode) BR.park.remove();
     if (BR.cue) BR.cue();
     if (BR.ghost) BR.ghost.remove();
+    xpDrop(BR);
     BR = null;
   }
 
@@ -200,6 +208,7 @@
   /* keep the board on the step or card shown here */
   function follow(T) {
     if (!BR) return;
+    xpPlace();
     var v = T._vh ? T._vh() : {};
     if (BR.form === 'steps') { var k = v.step || 0; if (v.mode === 'done' && v.solved) return;
       if (k < BR.si && !v.review && v.mode === 'steps') { GEN++; drop(); return sync(T); }   /* Step by step begun again: a fresh board, as the books' ccTo */
@@ -256,11 +265,47 @@
     return p.catch(function () {});
   }
 
+  /* ---- the books' Explore (wx/explore.js; G4 Q28): a step or a See it done card with `explore` shows those pictures in place of
+     the board (practice-bank-player2.js xplore and show): the board stays under them, hidden, and comes back when they go */
+  function xpDrop(R) { if (!R || !R.xp) return; try { R.xp.destroy(); } catch (e) {} if (R.xpCtl && R.xpCtl.parentNode) R.xpCtl.remove(); R.xp = R.xpCtl = null; }
+  function xpOpen(spec, o) {
+    if (!window.WXExplore || !BR || !BR.b || !BR.b.stage) return null;
+    xpDrop(BR);
+    var it = BR.it;
+    var xp = WXExplore.open(spec, Object.assign({ call: it.cc.call, item: it, stage: BR.host, live: BR.b.stage, follow: followTheme,
+      cards: respond(it)[0] && respond(it)[0].options }, o || {}));
+    BR.xp = xp;
+    if (xp && xp.controls) {   /* its buttons in our step panel, under the step's words, in our own button's look */
+      [].forEach.call(xp.controls.querySelectorAll('button'), function (b) { b.classList.add('cc-button', 'pq-btn'); b.setAttribute('data-cc-kind', 'control'); b.setAttribute('data-state', 'emphasis'); });
+      BR.xpCtl = xp.controls;
+    }
+    xpPlace();
+    return xp;
+  }
+  /* our panel's slot for them is redrawn with the step: they go back into it after every update */
+  function xpPlace() {
+    if (!BR || !BR.xpCtl) return;
+    var slot = document.getElementById('bkXpCtl');
+    if (slot && BR.xpCtl.parentNode !== slot) slot.appendChild(BR.xpCtl);
+  }
+
   /* ---- Step by step: each step opens on the board as it opens here */
   function openStep(T, k) {
     var mine = BR, it = BR.it;
     for (var j = BR.si + 1; j < k; j++) { try { BR.b.land(j); } catch (e) {} }   /* a step skipped here lands at once on the board */
-    var st = (it.steps || [])[k] || {}, inp = st.input, S = BR.b.step(k), a = inp ? WXCCPic.answerOf(inp) : null;
+    xpDrop(BR);
+    var st = (it.steps || [])[k] || {}, inp = st.input;
+    if (st.explore && window.WXExplore) {   /* the books' xplore(s, ready): with no input, the child's taps on its buttons are the step, then the way on */
+      BR.si = k; BR.w = null; T._bkTook = false; BR.xs = BR.xs || {}; BR.xs[k] = !inp;
+      xpOpen(st.explore, { ready: function () {
+        if (BR !== mine || BR.si !== k || inp) return;
+        BR.ready[k] = true;
+        T._vhSet({ coach: st.reason || 'That’s it.', tone: 'ok', locked: true });
+      } });
+      log('open explore', k);
+      return;
+    }
+    var S = BR.b.step(k), a = inp ? WXCCPic.answerOf(inp) : null;
     log('open step', k, a && a.answer, S && S.learner);
     BR.S[k] = S; BR.a[k] = a; BR.si = k; BR.w = null; T._bkTook = false;
     if (!S) return;
@@ -368,7 +413,18 @@
     if (from === 0 && c > 0) for (var j0 = 0; j0 < Math.min(c, n); j0++) (function (j) { mine.chain = mine.chain.then(function () { if (BR === mine) return mine.b.land(j); }).catch(function () {}); })(j0);
     for (var j = from === 0 && c > 0 ? c : from; j <= c; j++) (function (j) {
       if (j >= n) return;   /* a card with no move of its own (the answer said in words) leaves the picture as it is */
-      mine.chain = mine.chain.then(function () { if (BR === mine) return mine.b.card(j); }).catch(function () {});
+      var xs = ((BR.it.see || {}).cards || [])[j];
+      xs = xs && xs.explore;
+      mine.chain = mine.chain.then(function () {
+        if (BR !== mine) return;
+        if (xs && window.WXExplore) {   /* the books' show(k): those pictures in place of the board, played; the board lands the card underneath */
+          try { mine.b.land(j); } catch (e) {}
+          var xc = xpOpen(xs, { still: false });
+          return xc && xc.done;
+        }
+        xpDrop(mine);
+        return mine.b.card(j);
+      }).catch(function () {});
     })(j);
     BR.ci = c;
   }
@@ -440,6 +496,7 @@
     T.__bkReady = function (k) { return !!(BR && BR.form === 'steps' && BR.ready[k]); };   /* for checks: Next step is up */
     T._vhGo = function (v, H, ok) {
       var k = v.step || 0, S0 = H.steps[k];
+      if (ok && BR && BR.xp && BR.si === k && BR.form === 'steps') try { BR.xp.stop(); } catch (e) {}   /* the books: a right answer stops the ways playing beside it (xp.stop) */
       if (BR && BR.form === 'steps' && BR.S[k] && v.mode === 'steps') {
         if (ok) {
           if (BR.fin[k]) return; BR.fin[k] = true;
@@ -466,6 +523,7 @@
           return;
         }
         if (BR.S[k] && !BR.S[k].learner) return;   /* a told step moves on once the board has played it */
+        if (BR.xs && BR.xs[k]) return T._vhSet({ coach: 'Tap the button beside the picture.', tone: 'info' });   /* an Explore step: its button is the answer */
       }
       return check();
     };
@@ -493,6 +551,10 @@
         var nextFn = function () { T._vhCheck(); }, nextL = lastK ? 'Finish' : 'Next step';
         o.vhAct = Object.assign({}, o.vhAct, { primary: nextFn, pLabel: nextL, pOn: true });
         if (o.vhWide) Object.assign(o, { qsSubmit: nextFn, qsSubmitLabel: nextL, qsMainSubOff: false, qsMainSubState: 'emphasis', qsMainSubSh: '' });   /* the bar's button, as renderVals sets it from vhAct */
+      }
+      if (q && it && BR && BR.form === 'steps' && vv.mode === 'steps' && !vv.review && o.vhAct && BR.xs && BR.xs[kk] && !BR.ready[kk]) {
+        o.vhAct = Object.assign({}, o.vhAct, { pOn: false });
+        if (o.vhWide) Object.assign(o, { qsMainSubOff: true, qsMainSubState: 'disabled', qsMainSubSh: 'none' });
       }
       var vq = q && (T._bkVs || {})[q.id];
       if (q && it && T.state.qsSubmitted && vq && !vq.ok && vq.m) o.qsWhy = vq.m;
