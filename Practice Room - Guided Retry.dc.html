@@ -231,8 +231,8 @@
   @keyframes recpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
   /* --- question set: same type ramp as the Practice Room --- */
   .pq-q{font-size:var(--mantine-h2-font-size,26px);line-height:1.25;}
-  .pq-lbl{font-size:var(--mantine-font-size-lg,18px);line-height:1.25;}
-  .pq-let{font-size:var(--mantine-font-size-xs,12px);line-height:1.25;}
+  .pq-lbl{font-size:22px;line-height:1.25;}
+  .pq-let{font-size:15px;line-height:1.25;}
   .pq-mark{font-size:var(--mantine-font-size-md,16px);}
   .pq-btn{font-size:var(--mantine-h4-font-size,18px);line-height:1.25;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s cubic-bezier(.2,.8,.3,1),background-color .15s ease !important;}
   .cc-button.pq-lift{transform:translateY(calc(-1 * var(--cc-edge-height,6px)));}
@@ -685,8 +685,8 @@
                 </div>
                 <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;">
                   <sc-for list="{{ sqOptions }}" as="o" hint-placeholder-count="3">
-                    <div onClick="{{ o.onClick }}" class="def-opt" style="width:{{ qsOptW }};max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px;border-radius:10px;cursor:{{ o.cursor }};border:2px solid {{ o.borderColor }};background:{{ o.bg }};box-shadow:0 4px 13px rgba(120,90,200,.08);transition:border-color .18s ease,background .18s ease;">
-                      <div class="pq-let" style="width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:{{ o.letterBg }};color:{{ o.letterColor }};border:2px solid {{ o.letterBorder }};box-sizing:border-box;">{{ o.letter }}</div>
+                    <div onClick="{{ o.onClick }}" class="def-opt" style="width:{{ qsOptW }};max-width:100%;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px;border-radius:10px;cursor:{{ o.cursor }};border:2px solid {{ o.borderColor }};background:{{ o.bg }};box-shadow:0 4px 13px rgba(120,90,200,.08);transition:border-color .18s ease,background .18s ease;">
+                      <div class="pq-let" style="width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:{{ o.letterBg }};color:{{ o.letterColor }};border:2px solid {{ o.letterBorder }};box-sizing:border-box;">{{ o.letter }}</div>
                       <div class="pq-lbl" style="flex:1;min-width:0;font-weight:600;color:{{ o.textColor }};text-align:{{ qsOptAlign }};text-wrap:pretty;">{{ o.label }}</div>
                       <div class="pq-mark" style="width:22px;flex:none;color:{{ o.markColor }};">{{ o.mark }}</div>
                     </div>
@@ -870,8 +870,8 @@
                 <sc-if value="{{ qsIsChoice }}" hint-placeholder-val="{{ true }}">
                 <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;">
                   <sc-for list="{{ qsOptions }}" as="o" hint-placeholder-count="4">
-                    <div onClick="{{ o.onClick }}" class="def-opt" style="width:{{ qsOptW }};max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px;border-radius:10px;cursor:pointer;border:2px solid {{ o.borderColor }};background:{{ o.bg }};box-shadow:0 4px 13px rgba(120,90,200,.08);transition:border-color .18s ease,background .18s ease;">
-                      <div class="pq-let" style="width:22px;height:22px;flex:none;border-radius:{{ o.letterRadius }};display:grid;place-items:center;font-weight:700;background:{{ o.letterBg }};color:{{ o.letterColor }};border:2px solid {{ o.letterBorder }};box-sizing:border-box;">{{ o.letter }}</div>
+                    <div onClick="{{ o.onClick }}" class="def-opt" style="width:{{ qsOptW }};max-width:100%;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px;border-radius:10px;cursor:pointer;border:2px solid {{ o.borderColor }};background:{{ o.bg }};box-shadow:0 4px 13px rgba(120,90,200,.08);transition:border-color .18s ease,background .18s ease;">
+                      <div class="pq-let" style="width:30px;height:30px;flex:none;border-radius:{{ o.letterRadius }};display:grid;place-items:center;font-weight:700;background:{{ o.letterBg }};color:{{ o.letterColor }};border:2px solid {{ o.letterBorder }};box-sizing:border-box;">{{ o.letter }}</div>
                       <div class="pq-lbl" style="flex:1;min-width:0;font-weight:600;color:{{ o.textColor }};text-align:{{ qsOptAlign }};text-wrap:pretty;">{{ o.label }}</div>
                       <div class="pq-mark" style="width:22px;flex:none;color:{{ o.markColor }};">{{ o.mark }}</div>
                     </div>
@@ -1298,7 +1298,7 @@
                           <sc-if value="{{ vhInChoice }}" hint-placeholder-val="{{ false }}">
                             <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;flex-wrap:wrap;gap:8px;max-width:560px;">
                               <sc-for list="{{ vhChoices }}" as="c" hint-placeholder-count="2">
-                                <button data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" style="display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px 6px 8px;box-sizing:border-box;border:{{ c.bd }};border-radius:12px;background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;"><span style="flex:none;width:26px;height:26px;border-radius:7px;background:{{ c.kb }};color:{{ c.kbInk }};display:grid;place-items:center;font-size:13px;font-weight:700;">{{ c.n }}</span>{{ c.t }}</button>
+                                <button data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" style="display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 18px 8px 12px;box-sizing:border-box;border:{{ c.bd }};border-radius:12px;background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:22px;font-weight:600;text-align:left;cursor:pointer;"><span style="flex:none;width:30px;height:30px;border-radius:7px;background:{{ c.kb }};color:{{ c.kbInk }};display:grid;place-items:center;font-size:15px;font-weight:700;">{{ c.n }}</span>{{ c.t }}</button>
                               </sc-for>
                             </div>
                           </sc-if>
@@ -3432,7 +3432,7 @@ class Component extends DCLogic {
       : (v.qsWhy || (v.ixMsgOn ? v.ixMsg : '') || (q && q.why ? (ok ? q.why.ok : q.why.no) : '') || '');
     /* Long options read better left-aligned and a little wider; short ones stay centred. */
     const cq=st.step===this.IDX.qset ? this._qsQ() : null, longOpt=!!(cq && Array.isArray(cq.opts) && cq.opts.some(o=>typeof o==='string' && o.length>26));
-    v.qsOptAlign = longOpt ? 'left' : 'center'; v.qsOptW = (v.qsHasFig && v.qsColShift!=='0px') ? '420px' : (longOpt ? (v.qsHasFig ? '380px' : '460px') : '358px');
+    v.qsOptAlign = 'left'; v.qsOptW = (v.qsHasFig && v.qsColShift!=='0px') ? '420px' : (longOpt ? (v.qsHasFig ? '380px' : '460px') : '358px');
     Object.assign(v,{ qsFbOn:on, qsFbText: ok?'Correct':(retry && !this._vhH() ? 'Not quite \u00b7 '+(left===1?'1 try left':left+' tries left') : 'Not quite'), qsFbIcon: ok?'ti-check':'ti-x', qsFbFg: ok?'#2b8a3e':'#c92a2a', qsFbBg: ok?'#ebfbee':'#fff5f5',
       qsFbWhy: why, qsFbHasWhy: !!why, qsFbNote: (on && v.bdFbNote) || '', qsFbHasNote: !!(on && v.bdFbNote), qsVerdictOn:false, qsImgFbOn:false, ixMsgOn:false });
     if(on && !hintOn && st.qsGuideAt===(st.qsIdx||0) && !ok && !(st.vh&&st.vh.wide)) Object.assign(v,{ qsFbText:'Still not right', qsFbIcon:'ti-x', qsFbFg:'#c92a2a', qsFbBg:'#fff5f5', qsFbWhy:'Let\u2019s try to solve it step by step.', qsFbHasWhy:true, qsFbHasNote:false });
