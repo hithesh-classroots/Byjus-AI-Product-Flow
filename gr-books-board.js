@@ -12,9 +12,11 @@
 (function () {
   'use strict';
   var ITEMS = null, BR = null, GEN = 0;
+  window.GRBoard = { on: true };   /* from the start: the picture box is the board's, so our copied drawing (gr-books-ui.js paint) is never drawn under it */
   function log() { var a = [].slice.call(arguments); (window.__bkLog = window.__bkLog || []).push(Math.round(performance.now()) + ' ' + a.join(' ')); }
   var CSS = '.bk-board{position:absolute;inset:0;display:flex;flex-direction:column;}' +
     '.bk-board .wxcc-stage{flex:1;min-height:0;}' +
+    '.bk-ghost{pointer-events:none;z-index:1;}.bk-ghost *{animation:none!important;transition:none!important;}' +
     '.bk-park{position:fixed;left:-9999px;top:0;width:600px;visibility:hidden;}' +
     /* the books draw a board at Content Canvas's 16:9 and give a wide board a wide column (WXCCPic.aspect, KIT.52) */
     '#qsFigBox.bk-on{aspect-ratio:var(--bk-ar,16/9)!important;width:var(--bk-w,560px)!important;max-width:none!important;}' +
@@ -46,6 +48,94 @@
     return 'own';
   }
 
+  /* KIT.57 on a CC board, as the books' player (ccPlan, ccGate): each form's frame is planned unseen (WXCCPic.frame); See it done holds
+     Step by step's, the picture they share. A board is seen only once its frame is ready, and never reframed once seen; a frame is kept
+     (localStorage) so a board seen again shows at once */
+  var PLANS = {}, PLAN_MS = 12000, PLANNING = Promise.resolve();
+  function hashOf(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function goodFr(v) { return Array.isArray(v) && v.length === 4 && v.every(function (x) { return typeof x === 'number' && isFinite(x); }); }
+  function plan(id, it) {
+    if (PLANS[id]) return PLANS[id];
+    var bt = pb(built(it)), size = { item: it, call: it.cc.call }, P = PLANS[id] = { fr: {}, done: {}, wait: {} }, res = {};
+    var who = hashOf(JSON.stringify(bt.boards || {}) + JSON.stringify(it.cc.call || {}));
+    var fk = function (k) { return 'grBkFrame|' + k + '|' + id + '|' + who; };
+    [['own', ['own']], ['steps', ['steps', 'see']]].forEach(function (j) {
+      var k = j[0], v = null;
+      P.wait[k] = new Promise(function (r) { res[k] = function () { P.done[k] = true; r(); }; });
+      try { v = JSON.parse(localStorage.getItem(fk(k)) || 'null'); } catch (e) { v = null; }
+      if (goodFr(v)) { P.fr[k] = v; res[k](); return; }   /* a kept frame is there at once */
+      var fs = j[1].filter(function (f) { return bt.boards && bt.boards[f] && (f !== 'own' || ownPic(it)); });
+      if (!fs.length) { res[k](); return; }
+      PLANNING = PLANNING.then(function () { return WXCCPic.frame(bt, fs, size); }).then(function (fr) {
+        if (goodFr(fr)) { P.fr[k] = fr; try { localStorage.setItem(fk(k), JSON.stringify(fr)); } catch (e) { /* kept for the session only */ } } }, function () {})
+        .then(function () { res[k](); });
+    });
+    return P;
+  }
+  function gate(b, P, k) {
+    var mine = BR;
+    var show = function () { if (BR !== mine || b.seen) return; b.seen = true; b.stage.style.opacity = '';
+      try { b.frame(P.fr[k] || null); } catch (e) {} try { b.show(); } catch (e) {} };
+    if (P.fr[k] || P.done[k]) return show();
+    b.stage.style.opacity = '0'; try { if (b.unseen) b.unseen(); } catch (e) {}
+    Promise.race([P.wait[k], new Promise(function (r) { setTimeout(r, PLAN_MS); })]).then(show);
+  }
+  /* the books' glide (practice-bank-player2.js glidePic, glideRect; ContentCanvas.glideFrom): what glides is the whole stage, measured by
+     the board's own model drawing, from where it stood to where it now is, whenever a form changes or our picture box moves */
+  function drawnOf(svg) { try { var b = svg.getBBox(), m = svg.getScreenCTM(); if (!m || !(b.width > 0)) throw 0;
+      return { left: m.a * b.x + m.e, top: m.d * b.y + m.f, width: m.a * b.width, height: m.d * b.height }; } catch (e) { return svg.getBoundingClientRect(); } }
+  function figOf(el) { var seen = [].filter.call(el.querySelectorAll('svg.cc-figure'), function (s) { return getComputedStyle(s).visibility !== 'hidden'; });
+    return seen.filter(function (s) { return s.closest('[data-instance="model"]'); })[0] || seen[0] || el.querySelector('svg'); }
+  /* the whole drawing: a board drawn as several figures (G4 Q2's five shapes, each its own svg) is measured as one, or a glide from one
+     shape scaled the whole board from a leaf's size */
+  function rectOf(el) {
+    var seen = [].filter.call(el.querySelectorAll('svg.cc-figure'), function (s) { return getComputedStyle(s).visibility !== 'hidden' && s.getBoundingClientRect().width > 0; });
+    if (!seen.length) { var s0 = figOf(el); return s0 ? drawnOf(s0) : el.getBoundingClientRect(); }
+    var u = null; seen.forEach(function (s) { var r = drawnOf(s); if (!(r.width > 0)) return;
+      if (!u) u = { left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height };
+      else { u.left = Math.min(u.left, r.left); u.top = Math.min(u.top, r.top); u.right = Math.max(u.right, r.left + r.width); u.bottom = Math.max(u.bottom, r.top + r.height); } });
+    return u ? { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top } : el.getBoundingClientRect();
+  }
+  var PRE = null;
+  function before() {   /* where the picture stands as the page is about to change */
+    PRE = null; if (!BR || !BR.b || !BR.b.seen) return;
+    var st = BR.b.stage; if (!st || !st.isConnected || !st.getBoundingClientRect().width) return;
+    var r = rectOf(st), h = BR.host.getBoundingClientRect(), sr = st.getBoundingClientRect(); if (r && r.width > 0) PRE = { q: BR.q, key: BR.key, fk: BR.form === 'see' ? 'steps' : BR.form, s: { left: sr.left, top: sr.top, width: sr.width, height: sr.height }, r: { left: r.left, top: r.top, width: r.width, height: r.height }, h: { left: h.left, top: h.top, width: h.width, height: h.height } };
+  }
+  function glideIn(pre) {
+    var C = window.ContentCanvas; if (!pre || !BR || BR.q !== pre.q || !C || !C.glideFrom) return;
+    var mine = BR, st = BR.b.stage, card = document.getElementById('qsFigCard'), box = document.getElementById('qsFigBox');
+    if (pre.key === BR.key) {   /* the same board: it glides only when our box takes a new size (its moves are our page's own, already smooth) */
+      var bs = box.offsetWidth + 'x' + box.offsetHeight; if (bs === BR.bs) return; BR.bs = bs;
+      return glideNow(st, pre.r, [box, card, mine.host]);
+    }
+    var host = mine.host; host.style.opacity = '0';   /* a new board is never seen at rest before it glides */
+    var unhide = function () { if (host) host.style.opacity = ''; if (mine.ghost) { mine.ghost.remove(); mine.ghost = null; } };
+    /* Step by step and See it done share one frame (the books' ccFr): the board glides as a whole, from the old one's place to its own.
+       Between forms framed apart, what is drawn glides (the books' glideRect) */
+    var whole = pre.fk === (mine.form === 'see' ? 'steps' : mine.form);
+    C.glideFrom(whole ? pre.s : pre.r, function () {   /* asked each frame: a new board glides once it is seen (its frame is ready) */
+      if (BR !== mine) { unhide(); return null; }
+      if (!mine.b.seen || !st.isConnected || getComputedStyle(st).opacity === '0') return null;
+      var s = figOf(st); if (!s || !s.getBoundingClientRect().width) return null;
+      unhide(); return { el: st, box: whole ? st.getBoundingClientRect() : rectOf(st), unclip: [box, card, host].filter(Boolean) };
+    }).then(unhide, unhide);
+  }
+
+  /* the same move as ContentCanvas.glideFrom, made at once (no frame at rest between): a glide still running is taken over from where it is */
+  function glideNow(el, from, unclip) {
+    var C = window.ContentCanvas, K = C && C._kit; if (!K || (C.reduced && C.reduced()) || !from || !from.width || !el.animate) return;
+    if (el.getAnimations) el.getAnimations().forEach(function (a) { try { if (/transform/.test(JSON.stringify(a.effect.getKeyframes()))) a.cancel(); } catch (e) {} });
+    var bx = rectOf(el); if (!bx || !bx.width) return;
+    var E = el.getBoundingClientRect(), ks = el.offsetWidth ? E.width / el.offsetWidth : 1, k = from.width / bx.width,
+      dx = (from.left + from.width / 2 - E.left - k * (bx.left + bx.width / 2 - E.left)) / ks, dy = (from.top + from.height / 2 - E.top - k * (bx.top + bx.height / 2 - E.top)) / ks;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(k - 1) < 0.01) return;
+    var open = [el].concat((unclip || []).filter(Boolean)); open.forEach(function (e) { e.style.overflow = 'visible'; }); el.style.transformOrigin = '0 0';
+    var a = el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: K.token(el, '--cc-morph'), easing: K.ease(el, '--cc-ease-move') });
+    var end = function () { if (el.getAnimations && el.getAnimations().some(function (b) { return b !== a && b.playState === 'running'; })) return; open.forEach(function (e) { e.style.overflow = ''; }); el.style.transformOrigin = ''; };
+    a.finished.then(end, end);
+  }
+
   function drop() {
     untry();
     if (!BR) return;
@@ -54,6 +144,7 @@
     if (BR.host && BR.host.parentNode) BR.host.remove();
     if (BR.park && BR.park.parentNode) BR.park.remove();
     if (BR.cue) BR.cue();
+    if (BR.ghost) BR.ghost.remove();
     BR = null;
   }
 
@@ -69,21 +160,42 @@
     var bd = built(it).boards[f], ar = bd ? WXCCPic.aspect(bd) : 16 / 9;
     box.style.setProperty('--bk-ar', String(ar));
     box.style.setProperty('--bk-w', big ? '960px' : f === 'own' ? '560px' : '720px');
-    if (BR && BR.key === key && BR.host.isConnected && box.contains(BR.host)) { var o0 = box.querySelector(':scope > svg'); if (o0) o0.style.display = 'none'; bare(true); follow(T); return; }
+    fitSlot(T);
+    var pre = PRE; PRE = null;
+    if (BR && BR.key === key && BR.host.isConnected && box.contains(BR.host)) { var o0 = box.querySelector(':scope > svg'); if (o0) o0.style.display = 'none'; bare(true); glideIn(pre); follow(T); return; }
+    /* the old picture stays on screen, still, until the new one starts its glide: no frame without a picture between forms */
+    var ghost = null;
+    if (pre && BR && BR.q === q.id && BR.host && BR.host.isConnected) { ghost = BR.host.cloneNode(true); ghost.classList.add('bk-ghost'); ghost.setAttribute('aria-hidden', 'true'); }
     drop();
     var host = document.createElement('div'); host.className = 'bk-board'; followTheme(host); box.appendChild(host);
+    if (ghost) {   /* where the old one stood on screen, whatever size our box takes now */
+      var B = box.getBoundingClientRect(), ks = box.offsetWidth ? B.width / box.offsetWidth : 1;
+      ghost.style.cssText += ';inset:auto;left:' + (pre.h.left - B.left) / ks + 'px;top:' + (pre.h.top - B.top) / ks + 'px;width:' + pre.h.width / ks + 'px;height:' + pre.h.height / ks + 'px;';
+      box.appendChild(ghost); setTimeout(function () { ghost.remove(); }, 1500); }
     var own = box.querySelector(':scope > svg'); if (own) own.style.display = 'none';
     bare(true);
-    var b = WXCCPic.board(host, pb(built(it)), f, { item: it, call: it.cc.call });
+    var P = plan(q.id, it), fk = f === 'see' ? 'steps' : f;
+    var b = WXCCPic.board(host, pb(built(it)), f, { item: it, call: it.cc.call, frame: P.fr[fk] || null });
     if (!b || b.ok === false) { host.remove(); if (window.console) console.warn('books board', b && b.error); return; }
     var park = document.createElement('div'); park.className = 'bk-park'; document.body.appendChild(park);
     log('mount', key);
     BR = { key: key, q: q.id, form: f, host: host, park: park, b: b, it: it, S: {}, a: {}, si: -1, ci: -1, handed: {}, fin: {}, miss: {}, ready: {}, going: false, chain: Promise.resolve() };
-    try { if (b.show) b.show(); } catch (e) {}
+    BR.bs = box.offsetWidth + 'x' + box.offsetHeight; BR.ghost = ghost;
+    gate(b, P, fk);
+    glideIn(pre);
     if (f === 'own') openOwn(T);
     follow(T);
   }
-  function bare(on) { var c = document.getElementById('qsFigCard'); if (c) c.classList.toggle('bk-bare', !!on); }
+  /* our panel's picture slot is as big as the picture card (the page sizes it from the card as it was, and corrects it a beat later):
+     the card takes a new size with the form here, so the slot takes it in the same frame, or the panel and the card jump */
+  function fitSlot(T) {
+    var c = document.getElementById('qsFigCard'), sl = document.getElementById('vhFigSlot'); if (!c || !sl) return;
+    var w = c.offsetWidth, h = c.offsetHeight;   /* the page's own units (its scale left out), as it measures the card */
+    if (w > 150 && h > 100 && (Math.abs(w - (parseFloat(sl.style.width) || 0)) > 0.5 || Math.abs(h - (parseFloat(sl.style.height) || 0)) > 0.5)) {
+      sl.style.width = w + 'px'; sl.style.height = h + 'px'; T._figSize = { w: Math.round(w), h: Math.round(h) }; }
+  }
+  function bare(on) { var c = document.getElementById('qsFigCard'); if (c) c.classList.toggle('bk-bare', !!on);
+    if (on) [].forEach.call(document.querySelectorAll('#qsFigBox .bk-fig'), function (e) { e.remove(); }); }   /* a copied drawing made before this script ran: never under the board */
 
   /* keep the board on the step or card shown here */
   function follow(T) {
@@ -236,7 +348,7 @@
     var host = document.createElement('div'); host.className = 'cc-try';
     host.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;opacity:0';
     live.appendChild(host);
-    var b = WXCCPic.board(host, tb, 'steps', { item: BR.it, call: BR.it.cc.call });
+    var b = WXCCPic.board(host, tb, 'steps', { item: BR.it, call: BR.it.cc.call, frame: (PLANS[BR.q] && PLANS[BR.q].fr.steps) || null });
     if (!b || b.ok === false) { host.remove(); return; }
     var mine = TRY = { host: host, b: b, was: null }, j = 0;
     log('try', k);
@@ -360,6 +472,7 @@
 
     var rv = T.renderVals.bind(T);
     T.renderVals = function () {
+      try { before(); } catch (e) { PRE = null; }
       var q = q0(), it = itemOf(q), f = formOf(T);
       if (q && it) { if (f !== 'own' || ownPic(it)) q.fig = { bk: true }; else delete q.fig; }
       var o = rv();
