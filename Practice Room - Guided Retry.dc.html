@@ -1362,8 +1362,7 @@
                         <button onClick="{{ seeReplay }}" class="see-btn" aria-label="Start again" title="Start again" style="width:40px;height:40px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:transparent;color:#6b6790;cursor:pointer;" style-hover="color:#212529;"><i class="ti ti-rotate" style="font-size:20px;"></i></button>
                       </sc-if>
                       <sc-if value="{{ seeEndOn }}" hint-placeholder-val="{{ false }}">
-                        <button onClick="{{ seeReplay }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:none;border-radius:12px;background:transparent;color:#6b6790;font:inherit;font-size:16px;font-weight:700;cursor:pointer;" style-hover="background:rgba(73,80,87,.06);color:#212529;"><i class="ti ti-rotate" style="font-size:18px;"></i>Watch again</button>
-                        <button id="seeTry" onClick="{{ seeTry }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border:none;border-radius:12px;background:#7048e8;color:#ffffff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -6px rgba(112,72,232,.6);">Try it now<i class="ti ti-arrow-right" style="font-size:18px;"></i></button>
+                        <button onClick="{{ seeReplay }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:none;border-radius:12px;background:transparent;color:#6b6790;font:inherit;font-size:16px;font-weight:700;cursor:pointer;" style-hover="background:rgba(73,80,87,.06);color:#212529;"><i class="ti ti-rotate" style="font-size:18px;"></i>See it again</button>
                       </sc-if>
                     </div>
                     <button onClick="{{ seePrev }}" class="see-btn see-side" aria-label="Back" style="position:absolute;left:24px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:#212529;cursor:pointer;visibility:{{ seePrevVis }};"><i class="ti ti-chevron-left" style="font-size:26px;"></i></button>
@@ -1398,7 +1397,7 @@
                   <div style="display:{{ qsRetryNextDisp }};justify-content:flex-start;">
                     <button onClick="{{ qsNext }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:var(--mantine-h4-font-size,18px);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsNextLabel }}</button>
                   </div>
-                  <div style="display:{{ qsSkipDisp }};justify-content:flex-start;">
+                  <div style="display:{{ qsSkipDisp }};justify-content:flex-start;min-width:{{ qsSkipSlotW }};">
                     <button onClick="{{ qsSkip }}" disabled="{{ qsSkipOff }}" tabIndex="{{ qsSkipTab }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:var(--mantine-h4-font-size,18px);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsSkipLabel }}</button>
                   </div>
 
@@ -2963,12 +2962,14 @@ class Component extends DCLogic {
     const n=String(c.say||'').split(/\s+/).filter(Boolean).length, ms=(i===0 && !s.n ? 900 : 0) + n*70 + 450;
     this._seeT=setTimeout(()=>{ const t=this.state.see; if(t && t.on && t.i===i) this.setState({see:Object.assign({}, t, {ready:i})}); }, ms); }
   _seeGo(i){ const s=this.state.see, C=this._seeCards(); if(!this._seeOn()) return; i=Math.max(0, Math.min(C.length-1, i)); if(i===s.i) return;
-    this.setState({see:Object.assign({}, s, {i, ready:-1})}, ()=>{ this._seeArm(); if(C[i].final) setTimeout(()=>{ const b=document.getElementById('seeTry'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); else if(document.activeElement && !document.activeElement.isConnected){ const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }); }
+    this.setState({see:Object.assign({}, s, {i, ready:-1})}, ()=>{ this._seeArm(); if(C[i].final) setTimeout(()=>{ const b=[...document.querySelectorAll('#qsDesign button')].find(x=>x.textContent.trim()==='Try it now'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); else if(document.activeElement && !document.activeElement.isConnected){ const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }); }
   _seeReplay(){ const s=this.state.see; if(!this._seeOn()) return; this.setState({see:Object.assign({}, s, {i:0, ready:-1, n:(s.n||0)+1})}, ()=>{ this._seeArm(); const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }); }
   _seeOnKey(e){ if(!this._seeOn()) return; const s=this.state.see;
     if(e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i+1); }
     else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i-1); }
     else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); this._seeTry(); } }
+  /* Skip, as on any question: the cards close and the next question comes, as Spark's Skip did */
+  _seeSkip(){ if(!this._seeOn() || this._seeClosing) return; this._seeEnd(); this._vhFinish('next'); }
   _seeEnd(){ clearTimeout(this._seeT); this._figBackMs=null; this.setState({see:{on:false}}); if(this._seeKey){ window.removeEventListener('keydown', this._seeKey, true); this._seeKey=null; } }
   /* Try it now: the reverse of the grow. The card's contents fade, the box shrinks back down into the feedback strip it first
      grew from (turning pink again) and fades away; the picture gets its surface back and the options return, fresh. */
@@ -3753,7 +3754,7 @@ class Component extends DCLogic {
         const can=false;
         return { qsCanRetry:can, qsShowNext:!!st.qsSubmitted && !can, qsRetryNextDisp: can ? 'flex' : 'none' }; })(),
       qsRetry:()=>this._qsRetry(),
-      qsSkipLabel: st.qsRevisit ? 'Skip again' : 'Skip', qsSkipDisp: st.qsSubmitted ? 'none' : 'flex', qsSkipTab: st.qsSubmitted ? -1 : 0,
+      qsSkipSlotW:'0px', qsSkipLabel: st.qsRevisit ? 'Skip again' : 'Skip', qsSkipDisp: st.qsSubmitted ? 'none' : 'flex', qsSkipTab: st.qsSubmitted ? -1 : 0,
       qsDotGap: '8px', qsDotsWin:[], qsDotTx:'translateX(0)', qsDotViewW:'652px', qsDotPrev:()=>{}, qsDotNext:()=>{}, qsDotPrevOp:'.35', qsDotNextOp:'.35', qsDotPrevCur:'default', qsDotNextCur:'default', qsTimeTxt:'0:00',
       qsDots: on ? this.QSET.map((_,i)=>{ const m=(st.qsMarks||[])[i], cur=i===(st.qsIdx||0);
         const sk=(st.qsSkipped||[]).indexOf(i)>=0 && !m;
@@ -4091,8 +4092,8 @@ class Component extends DCLogic {
     a.dockOp='1'; a.dockVis='visible';
     { const sv=this._seeVals(a), P=this._SEE_P; a.qsQZ='auto'; a.qsQInk=P.qInk;
       if(sv.seeOn){ const G=this._seeG||{top:-116};
-        Object.assign(b,{ vhPageOn:false, vhBoxL:(-(G.E||0))+'px', vhBoxW:'calc(100% + '+(2*(G.E||0))+'px)', vhBoxT:G.top+'px', vhBoxB:'8px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
-        Object.assign(a,{ qsActVis:'hidden', qsActOp:'0', calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigCellOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsFigCellZ:'8', bdPanelBg:'transparent', bdPanelSh:'none', bdPanelRing:'none', qsQZ:'8', qsQInk:P.quiet, dockOp:'0', dockVis:'hidden' }); }
+        Object.assign(b,{ vhPageOn:false, vhBoxL:(-(G.E||0))+'px', vhBoxW:'calc(100% + '+(2*(G.E||0))+'px)', vhBoxT:G.top+'px', vhBoxB:'80px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
+        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit:()=>this._seeTry(), qsSubmitLabel:'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigCellOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsFigCellZ:'8', bdPanelBg:'transparent', bdPanelSh:'none', bdPanelRing:'none', qsQZ:'8', qsQInk:P.quiet }); }
       Object.assign(b, sv);
       const c=sv.seeOn ? this._seeCard() : null, hl=(c && c.q) || [];
       a.qsParts=(a.qsParts||[]).map(p=>{ if(p.isT){ const t=String(p.t==null?'':p.t), g=hl.length ? this._seeSegs(t, hl) : [{t, on:false}];
