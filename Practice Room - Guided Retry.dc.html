@@ -1412,7 +1412,7 @@
                  parts that carry the answer light up on the same drawing, with the verdict below. -->
             <div style="min-width:0;min-height:0;max-height:100%;align-self:stretch;position:relative;z-index:{{ qsFigCellZ }};padding:{{ qsColShift }} 0 0 0;box-sizing:border-box;display:flex;overflow:{{ qsFigCellOv }};opacity:{{ qsFigOp }};transform:{{ qsFigTf }};transition:opacity .3s ease {{ qsFigDelay }},transform .4s cubic-bezier(.2,.8,.3,1) {{ qsFigDelay }};">
               <sc-if value="{{ bdPanelOn }}" hint-placeholder-val="{{ false }}">
-                <div id="qsBdPanel" style="position:relative;flex:1;min-width:0;min-height:0;align-self:{{ bdPanelAlign }};aspect-ratio:{{ bdPanelAR }};border-radius:var(--cc-r-shape);background:{{ bdPanelBg }};box-shadow:{{ bdPanelSh }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:{{ bdPanelPad }};overflow:hidden;user-select:none;">
+                <div id="qsBdPanel" style="position:relative;z-index:{{ bdPanelZ }};flex:1;min-width:0;min-height:0;align-self:{{ bdPanelAlign }};aspect-ratio:{{ bdPanelAR }};border-radius:var(--cc-r-shape);background:{{ bdPanelBg }};box-shadow:{{ bdPanelSh }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:{{ bdPanelPad }};overflow:hidden;user-select:none;">
                   <span aria-hidden="true" style="position:absolute;inset:0;border-radius:inherit;box-shadow:{{ bdPanelRing }};animation:{{ bdPanelAnim }};transition:box-shadow .6s ease;pointer-events:none;z-index:3;"></span>
                   <sc-if value="{{ bdReadOn }}" hint-placeholder-val="{{ false }}">
                     <div style="position:absolute;top:14px;left:0;right:0;z-index:4;display:flex;justify-content:center;pointer-events:none;">
@@ -2946,7 +2946,7 @@ class Component extends DCLogic {
     try{ const dz=document.getElementById('qsDesign'), qb=document.getElementById('qsBody'), qt=document.getElementById('qsQText'), sc=(dz.getBoundingClientRect().height/dz.offsetHeight)||1, bx0=document.getElementById('vhBox'), B=((bx0&&bx0.offsetParent)||qb).getBoundingClientRect(), Q=qt.getBoundingClientRect();
       G.top=Math.round((Q.top-B.top)/sc)+4; G.w=B.width/sc; G.h=B.height/sc-G.top-8; G.qb=(Q.bottom-B.top)/sc-G.top;
       const c=document.getElementById('qsFigCard')||document.getElementById('qsBdPanel');   /* the question's own picture, or its board (a chart, a graph) */
-      if(c){ const r=c.getBoundingClientRect(), T=(c.id==='qsFigCard' && this._figT)||{x:0,y:0}; G.fig=true; G.W=r.width/sc; G.H=r.height/sc; G.L=(r.left-B.left)/sc-T.x-2; G.T=(r.top-B.top)/sc-T.y-G.top-2; }
+      if(c){ let r, T=(c.style.transform && c.style.transform!=='none' && this._figT)||{x:0,y:0}; if(c.id==='qsBdPanel' && c._bdOwn){ const k=['flex','height','width','transform'], o=k.map(x=>c.style[x]); Object.assign(c.style, c._bdOwn); c.style.transform='none'; r=c.getBoundingClientRect(); k.forEach((x,j)=>{ c.style[x]=o[j]; }); T={x:0,y:0}; } else r=c.getBoundingClientRect(); G.fig=true; G.W=r.width/sc; G.H=r.height/sc; G.L=(r.left-B.left)/sc-T.x-2; G.T=(r.top-B.top)/sc-T.y-G.top-2; }
       else { G.W=Math.round(Math.min(640, G.w*.52)); G.H=Math.round(G.W*300/520); G.L=80; G.T=G.qb+Math.max(0,(G.h-96-G.qb-G.H)/2); }
       /* the box reaches past the question's own band (which runs E beyond the canvas) by 24px on each side, so the whole question sits inside it */
       const E=(this._vhExt||0)+24; G.L+=E; G.w+=2*E; G.E=E; }catch(e){}
@@ -3333,14 +3333,15 @@ class Component extends DCLogic {
   componentDidUpdate(pp, ps){ this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
     if(this._vhMorph){ const bx=document.getElementById('vhBox'); if(bx){ const F=this._vhMorph; this._vhMorph=null; bx.style.opacity='0'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ bx.style.opacity=''; this._vhMorphRun(bx,F); })); } }
     { const bx=document.getElementById('vhBox'), qt=document.getElementById('qsQText'); if(bx && qt && bx.offsetParent){ const dz=document.getElementById('qsDesign'), sc=dz?((dz.getBoundingClientRect().height/720)||1):1; const t=Math.max(0, Math.round((qt.getBoundingClientRect().bottom - bx.offsetParent.getBoundingClientRect().top)/sc + 16)); if(Math.abs(t-(this._vhBoxTopPx||0))>1){ this._vhBoxTopPx=t; this.forceUpdate(); } } }
-    /* The question's own picture slides into the solution panel at its original size, stays glued to its slot there, and slides back out when the panel closes. */
-    { const card=document.getElementById('qsFigCard'), slot=document.getElementById('vhFigSlot'), dz=document.getElementById('qsDesign'), sc=dz ? (dz.getBoundingClientRect().width/dz.offsetWidth)||1 : 1;
+    /* The question's own picture (or its board: a chart, a graph) slides into the solution panel at its original size, stays glued to its slot there, and slides back out when the panel closes. */
+    { const card=(document.getElementById('qsFigCard')||document.getElementById('qsBdPanel')), slot=document.getElementById('vhFigSlot'), dz=document.getElementById('qsDesign'), sc=dz ? (dz.getBoundingClientRect().width/dz.offsetWidth)||1 : 1;
       if(card && !slot && !this._figLive && !this._figPend){ const r=card.getBoundingClientRect(); if(r.width/sc>150 && r.height/sc>100) this._figSize={w:Math.round(r.width/sc), h:Math.round(r.height/sc)}; }
-      if(card && slot && !this._figLive && !this._figPend){ this._figPend=setTimeout(()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
+      if(card && slot && !this._figLive && !this._figPend){ this._figPend=setTimeout(()=>{ this._figPend=null; const c=(document.getElementById('qsFigCard')||document.getElementById('qsBdPanel')); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
           this._figUnclip=[]; { const stop=document.getElementById('qsBody'); for(let p=c.parentElement; p && p!==stop; p=p.parentElement){ if(getComputedStyle(p).overflow!=='visible'){ this._figUnclip.push([p,p.style.overflow]); p.style.overflow='visible'; } } }
           c.style.transform='none'; this._figT={x:0,y:0}; const t0=performance.now(), D=760; this._figLive=true;
           /* Every frame: find where the card would be without our own offset, then close the gap to the slot. The canvas itself slides when the chat opens or closes, so nothing may be measured once and reused. */
-          const tick=(now)=>{ const sl=document.getElementById('vhFigSlot'), cc=document.getElementById('qsFigCard'); if(!sl||!cc){ this._figLive=false; return; }
+          const tick=(now)=>{ const sl=document.getElementById('vhFigSlot'), cc=(document.getElementById('qsFigCard')||document.getElementById('qsBdPanel')); if(!sl||!cc){ this._figLive=false; return; }
+            if(cc.id==='qsBdPanel'){ const st=sl.parentElement, cs=getComputedStyle(st), mh=Math.floor(st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)); if(mh>120 && cc.offsetHeight>mh+1){ const k=mh/cc.offsetHeight, nw=Math.round(cc.offsetWidth*k); if(!cc._bdOwn) cc._bdOwn={flex:cc.style.flex, height:cc.style.height, width:cc.style.width}; cc.style.flex='none'; cc.style.height=mh+'px'; cc.style.width=nw+'px'; } }
             const cr=cc.getBoundingClientRect(); { const w=cr.width/sc, h=cr.height/sc; if(w>150 && h>100 && (Math.abs(w-(parseFloat(sl.style.width)||0))>0.5 || Math.abs(h-(parseFloat(sl.style.height)||0))>0.5)){ sl.style.width=w+'px'; sl.style.height=h+'px'; this._figSize={w:Math.round(w), h:Math.round(h)}; } }
             const sr=sl.getBoundingClientRect(), T=this._figT||{x:0,y:0}, nl=cr.left-T.x*sc, nt=cr.top-T.y*sc, p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,4);
             const tx=(sr.left-nl)/sc*e, ty=(sr.top-nt)/sc*e; this._figT={x:tx,y:ty}; cc.style.transform=(Math.abs(tx)<0.05 && Math.abs(ty)<0.05) ? 'none' : 'translate('+tx+'px,'+ty+'px)';
@@ -3348,6 +3349,7 @@ class Component extends DCLogic {
             this._figRaf=requestAnimationFrame(tick); };
           this._figRaf=requestAnimationFrame(tick); }, 380); }
       if(!slot && (this._figLive || this._figPend)){ this._figChecked=false; clearTimeout(this._figPend); this._figPend=null; cancelAnimationFrame(this._figRaf); this._figLive=false; { const un=this._figUnclip||[]; this._figUnclip=null; setTimeout(()=>un.forEach(([p,o])=>{ p.style.overflow=o; }), 460); }
+        if(card && card.id==='qsBdPanel' && card._bdOwn){ Object.assign(card.style, card._bdOwn); card._bdOwn=null; }
         if(card){ const t=getComputedStyle(card).transform; card.style.transform=''; if(t && t!=='none'){ try{ card.animate([{transform:t},{transform:'none'}],{duration:this._figBackMs||420, easing:this._figBackMs?'cubic-bezier(.65,0,.35,1)':'cubic-bezier(.22,1,.36,1)'}); }catch(e){} } } } }
     { const b=this.state.vh, a=ps&&ps.vh; if(b && b.wide && !this._vhFlipped && this._vhFrom){ this._vhFlipped=true; (()=>{ const c=document.getElementById('vhCard'), dz=document.getElementById('qsDesign'); if(!c||!dz) return;
         const dr=dz.getBoundingClientRect(), sc=(dr.height/720)||1, r=c.getBoundingClientRect(), F=this._vhFrom;
@@ -4079,13 +4081,14 @@ class Component extends DCLogic {
     const again = st.qsHintFor===(st.qsIdx||0) && !st.qsSubmitted; a.qsSubmitLabel = again ? 'Submit again' : 'Submit'; a.qsSubIco = again; a.qsSkipOff=!!st.qsSubmitted;
     { const vv=st.vh||{}; if(vv.open && vv.paused && !b.vhWide && vv.qIdx===(st.qsIdx||0) && !st.qsSubmitted){ a.qsSkipLabel='Step-by-step'; a.qsSkip=()=>this._vhReopen(); a.qsSkipOff=false; a.qsSkipDisp='flex'; a.qsSkipTab=0; } }
     /* the question's own answer area sits behind the panel: hide it while the panel is open, the panel's fill fades so it must not show through */
+    a.bdPanelZ='auto';
     a.qsBehindOp = b.vhWide ? '0' : '1'; a.qsBehindPE = b.vhWide ? 'none' : 'auto';
     if(b.vhWide && b.vhAct){ const g=b.vhAct; a.calcShow=false; a.calcOpen=false; a.qsSubIco=false;
       Object.assign(a,{ qsUnsubmitted:true, qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSubmit:g.primary, qsSubmitLabel:g.pLabel,
         qsMainSubOff:!g.pOn, qsMainSubState:g.pOn?'emphasis':'disabled', qsMainSubSh:g.pOn?'':'none',
         qsSkipDisp:g.sOn?'flex':'none', qsSkipLabel:g.sLabel, qsSkip:g.secondary, qsSkipOff:false, qsSkipTab:0, qsFbOn:false });
       /* A question's picture becomes part of the explanation: the panel takes the full width and the picture sits inside it. */
-      if(a.qsHasFig && !b.vhLineOn){ const sz=this._figSize||{w:362,h:245}; b.vhFigIn=true; b.vhSlotW=sz.w+'px'; b.vhSlotH=sz.h+'px'; b.vhStageDir='row'; b.vhStageGap='28px'; b.vhWorkFlex='1 1 0'; a.qsFigZ='8'; a.qsFigCellOv='visible'; }
+      if((a.qsHasFig || a.bdPanelOn) && !b.vhLineOn){ const sz=this._figSize||{w:362,h:245}; b.vhFigIn=true; a.bdPanelZ='8'; b.vhSlotW=sz.w+'px'; b.vhSlotH=sz.h+'px'; b.vhStageDir='row'; b.vhStageGap='28px'; b.vhWorkFlex='1 1 0'; a.qsFigZ='8'; a.qsFigCellOv='visible'; }
       b.vhBoxTop = (this._vhBoxTopPx||0)+'px';
       b.vhBoxW = '100%'; }
     else if(st.qsGuideAt===(st.qsIdx||0) && st.qsSubmitted){ a.qsShowNext=false; a.qsUnsubmitted=true; a.qsMainSubOff=true; a.qsMainSubState='disabled'; a.qsMainSubSh='none'; a.qsSubmitLabel='Submit again'; a.qsSubIco=true; }
