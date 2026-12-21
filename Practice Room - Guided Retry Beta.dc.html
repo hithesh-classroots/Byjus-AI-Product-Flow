@@ -33,6 +33,8 @@
     --fs-body:16px; --fs-secondary:14px; --fs-caption:12px; --fs-eyebrow:11px;
     --fs-numeral-sm:44px; --fs-numeral-md:48px; --fs-numeral-lg:58px;
     --fw-regular:500; --fw-bold:700; --fw-heavy:800;
+    /* Guided Retry: the three help forms (feedback, Step by step, See it done) read from these six */
+    --gr-fs-heading:24px; --gr-fs-lead:20px; --gr-fs-body:16px; --gr-fs-small:14px; --gr-fs-label:12px; --gr-fs-num:24px;
   }
 
   html,body{margin:0;background:#f1ecff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;--fs-xl:22px;}
@@ -235,7 +237,7 @@
   .pq-lbl{font-size:22px;line-height:1.25;}
   .pq-let{font-size:15px;line-height:1.25;}
   .pq-mark{font-size:var(--mantine-font-size-md,16px);}
-  .pq-btn{font-size:20px;font-weight:700;line-height:1.25;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s cubic-bezier(.2,.8,.3,1),background-color .15s ease !important;}
+  .pq-btn{font-size:var(--gr-fs-lead);line-height:1.25;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s cubic-bezier(.2,.8,.3,1),background-color .15s ease !important;}
   .cc-button.pq-lift{transform:translateY(calc(-1 * var(--cc-edge-height,6px)));}
   .cc-button.pq-lift:not(:disabled):active{transform:translateY(0);box-shadow:0 0 0 var(--cc-button-edge);transition-duration:70ms !important;}
   .pq-slot::placeholder{color:#7950f2;opacity:.8;}
@@ -902,7 +904,7 @@
                 </div>
               </sc-if>
             </div>
-            <div id="qsQText" style="flex:none;min-height:120px;max-height:176px;box-sizing:border-box;padding:24px 0 12px;overflow:hidden;text-align:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
+            <div id="qsQText" style="flex:none;min-height:120px;max-height:176px;box-sizing:border-box;padding:18px 0;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
               <div class="pq-q" style="width:100%;font-weight:700;color:{{ qsQInk }};transition:color .4s ease;letter-spacing:-.01em;font-size:{{ qsQFs }};display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;"><sc-for list="{{ qsParts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;text-wrap:balance;"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="1"><span style="border-radius:6px;background:{{ g.bg }};box-shadow:{{ g.sh }};color:{{ g.ink }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .35s ease,box-shadow .35s ease,color .35s ease;">{{ g.t }}</span></sc-for></span></sc-if><sc-if value="{{ p.isF }}" hint-placeholder-val="{{ false }}"><span data-qf="{{ p.key }}" style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 10px;border-radius:12px;line-height:1.05;background:{{ p.bg }};box-shadow:{{ p.sh }};transition:background .3s ease, box-shadow .3s ease;"><span>{{ p.n }}</span><span style="align-self:stretch;height:3px;margin:2px 0;border-radius:2px;background:#212529;"></span><span>{{ p.d }}</span></span></sc-if></sc-for></div>
             </div>
             <div id="qsBody" style="position:relative;box-sizing:border-box;padding-bottom:{{ qsColPadB }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:minmax(0,1fr);align-items:center;justify-content:center;visibility:{{ qsBodyVis }};transition:grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1);">
@@ -1253,13 +1255,13 @@
                   <div class="vh-fade" style="flex:none;width:196px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:20px 0 16px 8px;overflow:hidden;scrollbar-width:none;">
                     <sc-for list="{{ vhRail }}" as="r" hint-placeholder-count="5">
                       <sc-if value="{{ r.isAct }}" hint-placeholder-val="{{ true }}">
-                        <div style="display:flex;align-items:center;gap:9px;height:30px;padding:0 6px;font-size:14px;font-weight:{{ r.aW }};color:{{ r.aTxt }};white-space:nowrap;">
+                        <div style="display:flex;align-items:center;gap:9px;height:30px;padding:0 6px;font-size:var(--gr-fs-small);font-weight:{{ r.aW }};color:{{ r.aTxt }};white-space:nowrap;">
                           <span style="flex:none;width:22px;height:22px;border-radius:50%;background:{{ r.aBg }};color:{{ r.aInk }};display:grid;place-items:center;transition:background .25s ease;"><i class="ti {{ r.aIcon }}" style="font-size:13px;"></i></span>{{ r.label }}
                         </div>
                       </sc-if>
                       <sc-if value="{{ r.isStep }}" hint-placeholder-val="{{ false }}">
-                        <button onClick="{{ r.go }}" style="position:relative;display:flex;flex:1 1 0;align-items:center;gap:10px;min-height:30px;max-height:56px;margin-left:12px;padding:1px 12px 1px 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:19px;line-height:1.25;font-weight:600;text-align:left;cursor:{{ r.cur }};overflow:hidden;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
-                        <span style="flex:none;width:28px;height:28px;border-radius:50%;background:{{ r.dot }};color:{{ r.dotInk }};display:grid;place-items:center;font-size:13px;font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.n }}</span>{{ r.label }}
+                        <button onClick="{{ r.go }}" style="position:relative;display:flex;flex:1 1 0;align-items:center;gap:10px;min-height:30px;max-height:56px;margin-left:12px;padding:1px 12px 1px 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:600;text-align:left;cursor:{{ r.cur }};overflow:hidden;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
+                        <span style="flex:none;width:28px;height:28px;border-radius:50%;background:{{ r.dot }};color:{{ r.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.n }}</span>{{ r.label }}
                         <span style="position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:999px;background:{{ r.track }};overflow:hidden;"><span key="{{ r.key }}" class="{{ r.cls }}" style="position:absolute;inset:0 auto 0 0;width:0;background:{{ vhAccent }};animation-duration:{{ r.dur }};animation-play-state:{{ r.ps }};"></span></span>
                       </button>
                       </sc-if>
@@ -1293,14 +1295,14 @@
                       <sc-if value="{{ vhFigIn }}" hint-placeholder-val="{{ false }}"><div id="vhFigSlot" style="flex:none;width:{{ vhSlotW }};height:{{ vhSlotH }};"></div></sc-if>
                     </div>
                     <div style="grid-column:{{ vhSideCol }};grid-row:{{ vhSideRow }};min-width:0;min-height:0;display:flex;flex-direction:{{ vhSideDir }};flex-wrap:{{ vhSideWrap }};align-items:{{ vhSideAlign }};justify-content:safe center;gap:14px 32px;overflow:hidden;">
-                      <div style="flex:0 1 auto;min-width:0;max-width:{{ vhTitleMax }};font-size:30px;font-weight:700;line-height:1.3;color:#212529;letter-spacing:-.01em;text-wrap:pretty;">{{ vhTitle }}</div><div id="bkXpCtl" style="flex:none;width:100%;max-width:{{ vhTitleMax }};"></div>
+                      <div style="flex:0 1 auto;min-width:0;max-width:{{ vhTitleMax }};font-size:var(--gr-fs-heading);font-weight:700;line-height:1.3;color:#212529;letter-spacing:-.01em;text-wrap:pretty;">{{ vhTitle }}</div><div id="bkXpCtl" style="flex:none;width:100%;max-width:{{ vhTitleMax }};"></div>
                       <sc-if value="{{ vhStructOn }}" hint-placeholder-val="{{ false }}">
                         <div style="align-self:stretch;flex:{{ vhWorkFlex }};min-width:0;display:flex;flex-direction:column;justify-content:center;">
                           <div style="display:flex;flex-direction:column;gap:6px;padding:0;background:transparent;">
                             <sc-for list="{{ vhRows }}" as="r" hint-placeholder-count="3">
                               <div data-vhg="{{ r.gi }}" onClick="{{ r.go }}" style="display:grid;grid-template-columns:{{ r.cols }};column-gap:12px;align-items:baseline;padding:{{ r.pad }};border-radius:8px;background:{{ r.bg }};box-shadow:{{ r.ring }};cursor:{{ r.cur }};transition:background .15s ease,box-shadow .15s ease;">
-                                <span style="font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#868e96;line-height:1.4;">{{ r.label }}</span>
-                                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:{{ r.fs }};font-weight:{{ r.fw }};font-style:{{ r.fst }};color:{{ r.ink }};line-height:1.5;">
+                                <span style="font-size:var(--gr-fs-label);font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#868e96;line-height:1.4;">{{ r.label }}</span>
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:{{ r.fs }};font-weight:{{ r.fw }};font-style:{{ r.fst }};color:{{ r.ink }};line-height:1.45;">
                                   <sc-for list="{{ r.parts }}" as="p" hint-placeholder-count="1">
                                     <sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;">{{ p.t }}</span></sc-if>
                                     <sc-if value="{{ p.isB }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:{{ p.w }};height:30px;padding:0 8px;box-sizing:border-box;border-radius:8px;background:{{ p.bg }};border:{{ p.bd }};color:{{ p.ink }};font-weight:700;transition:background .2s ease,border-color .2s ease;">{{ p.v }}</span></sc-if>
@@ -1309,14 +1311,14 @@
                                 <sc-if value="{{ r.hasIcon }}" hint-placeholder-val="{{ false }}"><i class="ti {{ r.icon }}" style="font-size:16px;color:{{ r.iconInk }};align-self:center;"></i></sc-if>
                               </div>
                             </sc-for>
-                            <sc-if value="{{ vhStructNoteOn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:flex-start;gap:8px;margin-top:2px;padding-top:10px;border-top:1px solid #f1f3f5;font-size:13px;font-weight:600;color:#6b6786;line-height:1.45;"><i class="ti ti-pointer" style="font-size:15px;margin-top:1px;flex:none;"></i><span>{{ vhStructNote }}</span></div></sc-if>
+                            <sc-if value="{{ vhStructNoteOn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:flex-start;gap:8px;margin-top:0;padding-top:6px;border-top:1px solid #f1f3f5;font-size:var(--gr-fs-small);font-weight:600;color:#6b6786;line-height:1.45;"><i class="ti ti-pointer" style="font-size:15px;margin-top:1px;flex:none;"></i><span>{{ vhStructNote }}</span></div></sc-if>
                           </div>
                         </div>
                       </sc-if>
                       <sc-if value="{{ vhWorkOn }}" hint-placeholder-val="{{ false }}">
                         <div style="align-self:stretch;flex:{{ vhWorkFlex }};min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px;">
                           <sc-for list="{{ vhWork }}" as="w" hint-placeholder-count="1">
-                            <div class="vh-say" style="display:flex;align-items:flex-start;gap:10px;font-size:16px;line-height:1.5;color:{{ w.col }};text-wrap:pretty;"><i class="ti {{ w.icon }}" style="flex:none;font-size:19px;margin-top:2px;color:{{ w.ic }};"></i><span>{{ w.t }}</span></div>
+                            <div class="vh-say" style="display:flex;align-items:flex-start;gap:10px;font-size:var(--gr-fs-body);line-height:1.5;color:{{ w.col }};text-wrap:pretty;"><i class="ti {{ w.icon }}" style="flex:none;font-size:19px;margin-top:2px;color:{{ w.ic }};"></i><span>{{ w.t }}</span></div>
                           </sc-for>
                         </div>
                       </sc-if>
@@ -1324,37 +1326,37 @@
                         <div style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;pointer-events:{{ vhPadPE }};position:relative;opacity:{{ vhPadOp }};transition:opacity .25s ease;">
                           <sc-if value="{{ vhInFrac }}" hint-placeholder-val="{{ false }}">
                             <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                              <div data-vhbox="num" onClick="{{ vhPickNum }}" style="width:66px;height:42px;box-sizing:border-box;border-radius:10px;background:{{ vhNumBg }};border:{{ vhNumBd }};display:grid;place-items:center;font-size:22px;font-weight:700;color:#212529;cursor:pointer;">{{ vhNum }}</div>
+                              <div data-vhbox="num" onClick="{{ vhPickNum }}" style="width:66px;height:42px;box-sizing:border-box;border-radius:10px;background:{{ vhNumBg }};border:{{ vhNumBd }};display:grid;place-items:center;font-size:var(--gr-fs-num);font-weight:700;color:#212529;cursor:pointer;">{{ vhNum }}</div>
                               <div style="width:78px;height:3px;border-radius:2px;background:#212529;"></div>
-                              <div data-vhbox="den" onClick="{{ vhPickDen }}" style="width:66px;height:42px;box-sizing:border-box;border-radius:10px;background:{{ vhDenBg }};border:{{ vhDenBd }};display:grid;place-items:center;font-size:22px;font-weight:700;color:{{ vhDenInk }};cursor:pointer;">{{ vhDen }}</div>
+                              <div data-vhbox="den" onClick="{{ vhPickDen }}" style="width:66px;height:42px;box-sizing:border-box;border-radius:10px;background:{{ vhDenBg }};border:{{ vhDenBd }};display:grid;place-items:center;font-size:var(--gr-fs-num);font-weight:700;color:{{ vhDenInk }};cursor:pointer;">{{ vhDen }}</div>
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInNum }}" hint-placeholder-val="{{ false }}">
-                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;align-items:center;gap:8px;"><div data-vhbox="num" style="min-width:96px;height:50px;padding:0 12px;box-sizing:border-box;border-radius:10px;background:#f3f0ff;border:2.5px solid #7048e8;display:grid;place-items:center;font-size:22px;font-weight:700;color:#212529;">{{ vhNum }}</div><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span style="font-size:18px;font-weight:600;color:#495057;">{{ vhUnit }}</span></sc-if></div>
+                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;align-items:center;gap:8px;"><div data-vhbox="num" style="min-width:96px;height:50px;padding:0 12px;box-sizing:border-box;border-radius:10px;background:#f3f0ff;border:2.5px solid #7048e8;display:grid;place-items:center;font-size:var(--gr-fs-num);font-weight:700;color:#212529;">{{ vhNum }}</div><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--gr-fs-lead);font-weight:600;color:#495057;">{{ vhUnit }}</span></sc-if></div>
                           </sc-if>
                           <sc-if value="{{ vhPadOn }}" hint-placeholder-val="{{ false }}">
                             <div style="display:grid;grid-template-columns:repeat(6,42px);gap:5px;">
                               <sc-for list="{{ vhKeys }}" as="k" hint-placeholder-count="12">
-                                <button data-vhkey="{{ k.k }}" onClick="{{ k.go }}" style="height:42px;border:1px solid #dee2e6;border-radius:9px;background:#ffffff;color:#212529;font:inherit;font-size:18px;font-weight:600;cursor:pointer;opacity:{{ k.op }};display:grid;place-items:center;" style-hover="background:#f8f9fa;" style-active="background:#f1f3f5;"><sc-if value="{{ k.isIcon }}" hint-placeholder-val="{{ false }}"><i class="ti {{ k.icon }}" style="font-size:17px;color:#495057;"></i></sc-if>{{ k.label }}</button>
+                                <button data-vhkey="{{ k.k }}" onClick="{{ k.go }}" style="height:42px;border:1px solid #dee2e6;border-radius:9px;background:#ffffff;color:#212529;font:inherit;font-size:var(--gr-fs-lead);font-weight:600;cursor:pointer;opacity:{{ k.op }};display:grid;place-items:center;" style-hover="background:#f8f9fa;" style-active="background:#f1f3f5;"><sc-if value="{{ k.isIcon }}" hint-placeholder-val="{{ false }}"><i class="ti {{ k.icon }}" style="font-size:17px;color:#495057;"></i></sc-if>{{ k.label }}</button>
                               </sc-for>
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInChoice }}" hint-placeholder-val="{{ false }}">
                             <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;flex-wrap:wrap;gap:8px;max-width:560px;">
                               <sc-for list="{{ vhChoices }}" as="c" hint-placeholder-count="2">
-                                <button data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" style="display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 18px 8px 12px;box-sizing:border-box;border:{{ c.bd }};border-radius:12px;background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:22px;font-weight:600;text-align:left;cursor:pointer;"><span style="flex:none;width:30px;height:30px;border-radius:7px;background:{{ c.kb }};color:{{ c.kbInk }};display:grid;place-items:center;font-size:15px;font-weight:700;">{{ c.n }}</span>{{ c.t }}</button>
+                                <button data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" style="display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 18px 8px 12px;box-sizing:border-box;border:{{ c.bd }};border-radius:12px;background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:var(--gr-fs-lead);font-weight:600;text-align:left;cursor:pointer;"><span style="flex:none;width:30px;height:30px;border-radius:7px;background:{{ c.kb }};color:{{ c.kbInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:700;">{{ c.n }}</span>{{ c.t }}</button>
                               </sc-for>
                             </div>
                           </sc-if>
                         </div>
                       </sc-if>
                       <sc-if value="{{ vhIsAuto }}" hint-placeholder-val="{{ false }}">
-                        <div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;font-size:24px;font-weight:700;">
+                        <div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;font-size:var(--gr-fs-num);font-weight:700;">
                           <sc-for list="{{ vhEq }}" as="t" hint-placeholder-count="0">
                             <span style="display:inline-flex;align-items:center;opacity:{{ t.op }};transform:translateY({{ t.ty }});color:{{ t.hl }};transition:opacity .45s ease, transform .45s cubic-bezier(.22,1,.36,1), color .4s ease;">
-                              <sc-if value="{{ t.isFrac }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:26px;color:currentColor;"><span>{{ t.n }}</span><span style="align-self:stretch;height:2.5px;margin:4px 0;border-radius:2px;background:currentColor;"></span><span>{{ t.d }}</span></span></sc-if>
+                              <sc-if value="{{ t.isFrac }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:var(--gr-fs-num);color:currentColor;"><span>{{ t.n }}</span><span style="align-self:stretch;height:2.5px;margin:4px 0;border-radius:2px;background:currentColor;"></span><span>{{ t.d }}</span></span></sc-if>
                               <sc-if value="{{ t.isOp }}" hint-placeholder-val="{{ false }}"><span>{{ t.o }}</span></sc-if>
-                              <sc-if value="{{ t.isMixed }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="font-size:34px;">{{ t.w }}</span><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:22px;color:currentColor;"><span>{{ t.n }}</span><span style="align-self:stretch;height:2.5px;margin:4px 0;border-radius:2px;background:currentColor;"></span><span>{{ t.d }}</span></span></span></sc-if>
+                              <sc-if value="{{ t.isMixed }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="font-size:calc(var(--gr-fs-num) * 1.4);">{{ t.w }}</span><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:var(--gr-fs-num);color:currentColor;"><span>{{ t.n }}</span><span style="align-self:stretch;height:2.5px;margin:4px 0;border-radius:2px;background:currentColor;"></span><span>{{ t.d }}</span></span></span></sc-if>
                             </span>
                           </sc-for>
                         </div>
@@ -1363,7 +1365,7 @@
                     <div style="grid-column:{{ vhCoachCol }};grid-row:{{ vhCoachRow }};min-width:0;min-height:40px;display:flex;align-items:center;gap:16px;">
                       <div style="flex:1;min-width:0;display:flex;align-items:center;">
                         <sc-if value="{{ vhFbOn }}" hint-placeholder-val="{{ false }}">
-                          <div key="{{ vhCoachKey }}" class="vh-say" style="display:flex;align-items:center;gap:10px;padding:0;color:{{ vhCoachColor }};font-size:20px;font-weight:500;line-height:1.45;text-wrap:pretty;"><i class="ti {{ vhCoachIcon }}" style="flex:none;font-size:22px;"></i><span>{{ vhCoach }}</span></div>
+                          <div key="{{ vhCoachKey }}" class="vh-say" style="display:flex;align-items:center;gap:10px;padding:0;color:{{ vhCoachColor }};font-size:var(--gr-fs-lead);font-weight:500;line-height:1.45;text-wrap:pretty;"><i class="ti {{ vhCoachIcon }}" style="flex:none;font-size:22px;"></i><span>{{ vhCoach }}</span></div>
                         </sc-if>
                       </div>
                       <span style="display:none"></span>
@@ -1398,8 +1400,7 @@
                         <button onClick="{{ seeReplay }}" class="see-btn" aria-label="Start again" title="Start again" style="width:40px;height:40px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:transparent;color:#6b6790;cursor:pointer;" style-hover="color:#212529;"><i class="ti ti-rotate" style="font-size:20px;"></i></button>
                       </sc-if>
                       <sc-if value="{{ seeEndOn }}" hint-placeholder-val="{{ false }}">
-                        <button onClick="{{ seeReplay }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:none;border-radius:12px;background:transparent;color:#6b6790;font:inherit;font-size:16px;font-weight:700;cursor:pointer;" style-hover="background:rgba(73,80,87,.06);color:#212529;"><i class="ti ti-rotate" style="font-size:18px;"></i>Watch again</button>
-                        <button id="seeTry" onClick="{{ seeTry }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border:none;border-radius:12px;background:#7048e8;color:#ffffff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -6px rgba(112,72,232,.6);">Try it now<i class="ti ti-arrow-right" style="font-size:18px;"></i></button>
+                        <button onClick="{{ seeReplay }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:none;border-radius:12px;background:transparent;color:#6b6790;font:inherit;font-size:var(--gr-fs-body);font-weight:700;cursor:pointer;" style-hover="background:rgba(73,80,87,.06);color:#212529;"><i class="ti ti-rotate" style="font-size:18px;"></i>See it again</button>
                       </sc-if>
                     </div>
                     <button onClick="{{ seePrev }}" class="see-btn see-side" aria-label="Back" style="position:absolute;left:-28px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:#212529;cursor:pointer;visibility:{{ seePrevVis }};"><i class="ti ti-chevron-left" style="font-size:26px;"></i></button>
@@ -1411,10 +1412,9 @@
                 <div data-noflip="1" style="position:absolute;left:0;right:0;bottom:64px;height:128px;padding-bottom:16px;box-sizing:border-box;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;">
                   <sc-if value="{{ qsFbOn }}" hint-placeholder-val="{{ false }}">
                     <div id="qsFbBox" style="max-width:100%;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 28px;border-radius:12px;background:{{ qsFbBg }};box-shadow:inset 0 0 0 1px {{ qsFbBd }};pointer-events:auto;animation:fbUp .34s cubic-bezier(.2,.8,.3,1) .16s both;">
-                      <span style="flex:none;display:inline-flex;align-items:center;gap:6px;max-width:{{ qsFbLabW }};font-size:16px;font-weight:700;white-space:{{ qsFbWrap }};line-height:1.3;color:{{ qsFbFg }};"><i class="ti {{ qsFbIcon }}" style="font-size:18px;"></i>{{ qsFbText }}</span>
-                      <sc-if value="{{ qsFbHasWhy }}" hint-placeholder-val="{{ false }}"><span style="font-size:16px;font-weight:500;line-height:1.35;color:#343a40;text-wrap:pretty;">{{ qsFbWhy }}</span></sc-if>
-                      <sc-if value="{{ qsFbHasNote }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;background:#ffffff;color:#495057;font-size:15px;font-weight:600;white-space:nowrap;"><i class="ti ti-pointer" style="font-size:16px;"></i>{{ qsFbNote }}</span></sc-if>
-                      <sc-if value="{{ qsFbStepOn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ qsFbStep }}" class="see-btn" style="flex:none;pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:none;border-radius:12px;background:#ffffff;color:#5f3dc4;box-shadow:inset 0 0 0 1.5px #d0bfff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap;"><i class="ti ti-stairs-up" style="font-size:18px;"></i>Step by step</button></sc-if>
+                      <span style="flex:none;display:inline-flex;align-items:center;gap:6px;max-width:{{ qsFbLabW }};font-size:var(--gr-fs-lead);font-weight:700;white-space:{{ qsFbWrap }};line-height:1.3;color:{{ qsFbFg }};"><i class="ti {{ qsFbIcon }}" style="font-size:18px;"></i>{{ qsFbText }}</span>
+                      <sc-if value="{{ qsFbHasWhy }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--gr-fs-body);font-weight:500;line-height:1.35;color:#343a40;text-wrap:pretty;">{{ qsFbWhy }}</span></sc-if>
+                      <sc-if value="{{ qsFbHasNote }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;background:#ffffff;color:#495057;font-size:var(--gr-fs-body);font-weight:600;white-space:nowrap;"><i class="ti ti-pointer" style="font-size:16px;"></i>{{ qsFbNote }}</span></sc-if>
                     </div>
                   </sc-if>
                 </div>
@@ -1425,18 +1425,18 @@
                     <button onClick="{{ qsSubmit }}" class="cc-button pq-btn {{ qsMainLift }} {{ qsSubShkCls }}" data-cc-kind="control" data-state="{{ qsMainSubState }}" disabled="{{ qsMainSubOff }}" style="min-width:180px;box-shadow:{{ qsMainSubSh }};font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><sc-if value="{{ qsSubIco }}" hint-placeholder-val="{{ false }}"><i class="ti ti-rotate" style="font-size:19px;"></i></sc-if>{{ qsSubmitLabel }}</button>
                   </sc-if>
                   <sc-if value="{{ qsShowNext }}" hint-placeholder-val="{{ false }}">
-                    <button onClick="{{ qsNext }}" class="pq-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:180px;min-height:64px;padding:20px 34px;border:none;border-radius:var(--cc-r-shape,20px);background:#f1f3f5;color:#495057;font:inherit;font-size:var(--mantine-h4-font-size,18px);line-height:1.25;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #ced4da;transition:transform .1s ease,box-shadow .1s ease,background .15s ease;" style-hover="background:#e9ecef;" style-active="transform:translateY(3px);box-shadow:0 0 0 #ced4da;">{{ qsNextLabel }}<i class="ti ti-arrow-right" style="font-size:18px;"></i></button>
+                    <button onClick="{{ qsNext }}" class="pq-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:180px;min-height:64px;padding:20px 34px;border:none;border-radius:var(--cc-r-shape,20px);background:#f1f3f5;color:#495057;font:inherit;font-size:var(--gr-fs-lead);line-height:1.25;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #ced4da;transition:transform .1s ease,box-shadow .1s ease,background .15s ease;" style-hover="background:#e9ecef;" style-active="transform:translateY(3px);box-shadow:0 0 0 #ced4da;">{{ qsNextLabel }}<i class="ti ti-arrow-right" style="font-size:18px;"></i></button>
                   </sc-if>
                   <sc-if value="{{ qsCanRetry }}" hint-placeholder-val="{{ false }}">
-                    <button onClick="{{ qsRetry }}" class="pq-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:180px;min-height:64px;padding:20px 34px;border:none;border-radius:var(--cc-r-shape,20px);background:#fd7e14;color:#ffffff;font:inherit;font-size:var(--mantine-h4-font-size,18px);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 #d9480f;transition:transform .1s ease,box-shadow .1s ease,background .15s ease;" style-hover="background:#f76707;" style-active="transform:translateY(4px);box-shadow:0 0 0 #d9480f;"><i class="ti ti-rotate" style="font-size:20px;"></i>Try again</button>
+                    <button onClick="{{ qsRetry }}" class="pq-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:180px;min-height:64px;padding:20px 34px;border:none;border-radius:var(--cc-r-shape,20px);background:#fd7e14;color:#ffffff;font:inherit;font-size:var(--gr-fs-lead);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 #d9480f;transition:transform .1s ease,box-shadow .1s ease,background .15s ease;" style-hover="background:#f76707;" style-active="transform:translateY(4px);box-shadow:0 0 0 #d9480f;"><i class="ti ti-rotate" style="font-size:20px;"></i>Try again</button>
                   </sc-if>
                   </div>
 
                   <div style="display:{{ qsRetryNextDisp }};justify-content:flex-start;">
-                    <button onClick="{{ qsNext }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:20px;line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsNextLabel }}</button>
+                    <button onClick="{{ qsNext }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:var(--gr-fs-lead);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsNextLabel }}</button>
                   </div>
-                  <div style="display:{{ qsSkipDisp }};justify-content:flex-start;">
-                    <button onClick="{{ qsSkip }}" disabled="{{ qsSkipOff }}" tabIndex="{{ qsSkipTab }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:20px;line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsSkipLabel }}</button>
+                  <div style="display:{{ qsSkipDisp }};justify-content:flex-start;min-width:{{ qsSkipSlotW }};">
+                    <button onClick="{{ qsSkip }}" disabled="{{ qsSkipOff }}" tabIndex="{{ qsSkipTab }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:var(--gr-fs-lead);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsSkipLabel }}</button>
                   </div>
 
                 </div>
@@ -2995,12 +2995,14 @@ class Component extends DCLogic {
     const n=String(c.say||'').split(/\s+/).filter(Boolean).length, ms=(i===0 && !s.n ? 900 : 0) + n*70 + 450;
     this._seeT=setTimeout(()=>{ const t=this.state.see; if(t && t.on && t.i===i) this.setState({see:Object.assign({}, t, {ready:i})}); }, ms); }
   _seeGo(i){ const s=this.state.see, C=this._seeCards(); if(!this._seeOn()) return; i=Math.max(0, Math.min(C.length-1, i)); if(i===s.i) return;
-    this.setState({see:Object.assign({}, s, {i, ready:-1})}, ()=>{ this._seeArm(); if(C[i].final) setTimeout(()=>{ const b=document.getElementById('seeTry'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); else if(document.activeElement && !document.activeElement.isConnected){ const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }); }
+    this.setState({see:Object.assign({}, s, {i, ready:-1})}, ()=>{ this._seeArm(); if(C[i].final) setTimeout(()=>{ const b=[...document.querySelectorAll('#qsDesign button')].find(x=>x.textContent.trim()==='Try it now'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); else if(document.activeElement && !document.activeElement.isConnected){ const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }); }
   _seeReplay(){ const s=this.state.see; if(!this._seeOn()) return; this.setState({see:Object.assign({}, s, {i:0, ready:-1, n:(s.n||0)+1})}, ()=>{ this._seeArm(); const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }); }
   _seeOnKey(e){ if(!this._seeOn()) return; const s=this.state.see;
     if(e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i+1); }
     else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i-1); }
     else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); this._seeTry(); } }
+  /* Skip, as on any question: the cards close and the next question comes */
+  _seeSkip(){ if(!this._seeOn() || this._seeClosing) return; this._seeEnd(); this._vhFinish('next'); }
   _seeEnd(){ clearTimeout(this._seeT); this._figBackMs=null; this.setState({see:{on:false}}); if(this._seeKey){ window.removeEventListener('keydown', this._seeKey, true); this._seeKey=null; } }
   /* Try it now: the reverse of the grow. The card's contents fade, the box shrinks back down into the feedback strip it first
      grew from (turning pink again) and fades away; the picture gets its surface back and the options return, fresh. */
@@ -3061,10 +3063,10 @@ class Component extends DCLogic {
     R.seeArrT=px(T+H/2-28);
     const chips=[]; C.slice(0, i+1).forEach((x,k)=>{ if(x.chip) chips.push({n:x.chip.n, l:x.chip.l, cls: k===i ? 'see-chip-new' : ''}); });
     const two=chips.length>3;
-    R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = two ? '20px' : '28px'; R.seeChipLs = two ? '18px' : '20px'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1'; R.seeChipsDisp = chips.length ? 'grid' : 'none';
+    R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = 'var(--gr-fs-num)'; R.seeChipLs = two ? 'var(--gr-fs-body)' : 'var(--gr-fs-lead)'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1'; R.seeChipsDisp = chips.length ? 'grid' : 'none';
     const words=String(c.say||'').split(/\s+/).filter(Boolean), d0=(i===0 && !s.n) ? 900 : 0;
     R.seeWords=words.map((t,k)=>({t: t+(k<words.length-1?' ':''), dl:(d0+k*70)+'ms'}));
-    R.seeSayFs = String(c.say||'').length>90 ? '24px' : '26px'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
+    R.seeSayFs = 'var(--gr-fs-heading)'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
     R.seeDotsOn=!last; R.seeEndOn=last;
     R.seeDots=C.map((x,k)=>({go:()=>this._seeGo(k), w:k===i?'26px':'8px', bg:k===i?P.acc:k<i?P.accSoft:P.line, aria:'Card '+(k+1)+' of '+C.length}));
     R.seePrev=()=>this._seeGo(i-1); R.seePrevVis = i===0 ? 'hidden' : 'visible';
@@ -3298,22 +3300,22 @@ class Component extends DCLogic {
         R.vhStage = (mode==='steps' && v.demo) ? 'Watch it solved \u00b7 Spark is solving' : (mode==='done' && v.watched) ? 'Watched it solved' : mode==='steps' ? (v.review ? 'Looking back \u00b7 done earlier' : (v.step||0)===0 && !mx ? 'Let\u2019s try to solve it step by step' : 'Step '+((v.step||0)+1)+' of '+H.steps.length) : auto && !v.ended ? 'Part '+((v.frame||0)+1)+' of '+H.frames.length+' \u00b7 plays by itself' : v.solved ? 'Solved together' : 'Full solution';
         R.vhStageInk = accInk;
         if(mode==='done' || (auto && v.ended)) R.vhTitle = H.summary(!!v.solved, 0).replace(/ Now you try it\.$/,'');
-        if(mode==='steps' && v.review) R.vhAct={ primary:()=> v.backDone ? this._vhSet({mode:'done', review:false, backDone:false, coach:v.doneCoach||'', tone:'ok', vis:(H.done||{}).vis, locked:true}) : this._vhStepTo(v.backTo!=null ? v.backTo : mx), pLabel: v.backDone ? 'Back to the answer' : 'Back to my step', pOn:true, secondary:()=>this._vhAuto(true), sLabel:'', sOn:false };
+        if(mode==='steps' && v.review) R.vhAct={ primary:()=> v.backDone ? this._vhSet({mode:'done', review:false, backDone:false, coach:v.doneCoach||'', tone:'ok', vis:(H.done||{}).vis, locked:true}) : this._vhStepTo(v.backTo!=null ? v.backTo : mx), pLabel: v.backDone ? 'Back to the answer' : 'Back to my step', pOn:true, secondary:()=>this._vhAuto(true), sLabel:'See it done', sOn:!v.backDone };
         else if(mode==='steps' && v.demo) R.vhAct={ primary:()=>this._vhToggle(), pLabel: v.playing ? 'Pause' : 'Play', pOn:true, secondary:()=>this._vhFinish('next'), sLabel:'Skip', sOn:true };
-        else if(mode==='steps') R.vhAct={ primary:()=>this._vhCheck(), pLabel: kind==='ack' ? (v.step>=H.steps.length-1 ? 'Got it' : 'Next step') : 'Check step', pOn: ready && !v.locked, secondary:()=>{}, sLabel:'', sOn:false };
+        else if(mode==='steps') R.vhAct={ primary:()=>this._vhCheck(), pLabel: kind==='ack' ? (v.step>=H.steps.length-1 ? 'Got it' : 'Next step') : 'Check step', pOn: ready && !v.locked, secondary:()=>this._vhAuto(true), sLabel:'See it done', sOn:true };
         else if(auto && !v.ended) R.vhAct={ primary:()=>this._vhToggle(), pLabel: v.playing ? 'Pause' : 'Play', pOn:true, secondary:()=>{}, sLabel:'', sOn:false };
-        else R.vhAct={ primary:()=>this._vhFinish('next'), pLabel:'Next question', pOn:true, secondary:()=>this._vhAuto(v.viaSteps), sLabel:'', sOn:false }; }
+        else R.vhAct={ primary:()=>this._vhFinish('next'), pLabel:'Next question', pOn:true, secondary:()=>this._vhAuto(v.viaSteps), sLabel: v.solved ? 'See it done' : 'See it again', sOn:true }; }
       R.vhStructOn=false; R.vhRows=[];
       const WkG = S.work || ((mode==='steps' && S.cap) ? {note:S.cap} : null);
       if(!H.line && WkG && !auto){ const Wk=WkG, bl=this._vhBlanks(S), bi=this._vhWorkIdx(v), stepDone=(v.step||0)<(v.maxStep||0) || !!v.solved || mode==='done' || !!v.watched; let ix=0;
-        const T=t=>({isT:true,isB:false,t}), rows=[], row=(label,parts,o)=>rows.push(Object.assign({label, parts, cols:'80px 1fr', fs:'15px', fw:'600', fst:'normal', ink:'#343a40', go:()=>{}, cur:'default', bg:'transparent', ring:'none', pad:'0', hasIcon:false, icon:'ti-eye', iconInk:'#adb5bd', gi:''}, o||{}));
+        const T=t=>({isT:true,isB:false,t}), rows=[], row=(label,parts,o)=>rows.push(Object.assign({label, parts, cols:'80px 1fr', fs:'var(--gr-fs-body)', fw:'600', fst:'normal', ink:'#343a40', go:()=>{}, cur:'default', bg:'transparent', ring:'none', pad:'0', hasIcon:false, icon:'ti-eye', iconInk:'#adb5bd', gi:''}, o||{}));
         if(Wk.given){ const gl=Wk.given.slice(), gs=(v.gsel==null)?-1:v.gsel; if(Wk.find) gl.push(['To find',Wk.find]);
-          gl.forEach((g,i)=>{ const on=i===gs, fnd=g[0]==='To find'; row(g[0],[T(g[1])],{cols:'92px 1fr 20px', go:()=>this._vhSet({gsel:on?-1:i}), cur:'pointer', bg:on?'#fff9db':'transparent', ring:on?'inset 0 0 0 1.5px #ffd43b':'none', pad:'4px 8px', hasIcon:true, icon:on?'ti-eye-check':'ti-eye', iconInk:on?'#e67700':'#adb5bd', fw:fnd?'700':'600', ink:fnd?'#212529':'#343a40', gi:String(i)}); }); }
-        if(Wk.note) row('Note',[T(Wk.note)],{fst:'italic', fw:'500', ink:'#5d5880', fs:'14px'});
-        if(Wk.formula) row('Formula',[T(Wk.formula)],{fs:'14.5px'});
+          gl.forEach((g,i)=>{ const on=i===gs, fnd=g[0]==='To find'; row(g[0],[T(g[1])],{cols:'92px 1fr 20px', go:()=>this._vhSet({gsel:on?-1:i}), cur:'pointer', bg:on?'#fff9db':'transparent', ring:on?'inset 0 0 0 1.5px #ffd43b':'none', pad:'6px 8px', hasIcon:true, icon:on?'ti-eye-check':'ti-eye', iconInk:on?'#e67700':'#adb5bd', fw:fnd?'700':'600', ink:fnd?'#212529':'#343a40', gi:String(i)}); }); }
+        if(Wk.note) row('Note',[T(Wk.note)],{fst:'italic', fw:'500', ink:'#5d5880', fs:'var(--gr-fs-body)'});
+        if(Wk.formula) row('Formula',[T(Wk.formula)],{fs:'var(--gr-fs-body)'});
         (Wk.lines||[]).forEach((ln,li)=>{ const parts=ln.map(p=>{ if(!(p && typeof p==='object')) return T(p); if('r' in p) return T((stepDone || p.r<bi) ? String(bl[p.r].ans) : '?'); const k=ix++, filled=stepDone || k<bi, act=!filled && k===bi && !v.review;
           return {isT:false,isB:true, v: filled ? String(p.b) : (act ? (v.num||'') : ''), w:(String(p.b).length*13+30)+'px', bg: filled?'#ebfbee':(act?'#f3f0ff':'#ffffff'), bd: filled?'1.5px solid #8ce99a':(act?'2px solid #7048e8':'1.5px dashed #ced4da'), ink: filled?'#2b8a3e':'#212529'}; });
-          row(li===0?'Working':'',parts,{fs:'15px', fw:'600'}); });
+          row(li===0?'Working':'',parts,{fs:'var(--gr-fs-body)', fw:'600'}); });
         R.vhRows=rows; R.vhStructOn=rows.length>0; R.vhStructNote=Wk.footer||''; R.vhStructNoteOn=!!Wk.footer; }
       if(!H.line && !R.vhStructOn){ const lines = auto ? H.frames.slice(0,(v.frame||0)+1).map(f=>f.cap) : (mode==='done' ? [H.steps.map(x=>x.cap).filter(Boolean)[0] || ''] : [S.cap]);
         R.vhWork = lines.filter(Boolean).map((t,k,a)=>({t, icon: auto ? (k===a.length-1 && !v.ended ? 'ti-point-filled' : 'ti-check') : 'ti-bulb', col: auto ? (k===a.length-1 ? '#212529' : '#868e96') : '#212529', ic: auto ? (k===a.length-1 && !v.ended ? '#1c7ed6' : '#40c057') : '#f59f00'}));
@@ -3357,7 +3359,7 @@ class Component extends DCLogic {
     document.querySelectorAll('svg[viewBox="0 0 900 180"]').forEach(nl=>{ const pw=nl.parentElement && nl.parentElement.offsetWidth; if(pw){ const k=(900/pw).toFixed(3); if(nl.style.getPropertyValue('--nlk')!==k) nl.style.setProperty('--nlk',k); } });
     /* the step panel and See it done may reach out into the free room beside the canvas */
     document.querySelectorAll('[data-bdr]').forEach(wr=>{ const pn=wr.parentElement; if(!pn) return; const cs=getComputedStyle(pn), g=parseFloat(cs.rowGap)||0; let h=pn.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0); [...pn.children].forEach(ch=>{ if(ch!==wr && ch.offsetHeight && !/absolute|fixed/.test(getComputedStyle(ch).position)){ h-=ch.offsetHeight+g; } }); const v=Math.max(120, Math.floor(h))+'px'; if(pn.style.getPropertyValue('--qs-bdh')!==v) pn.style.setProperty('--qs-bdh', v); });
-    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, Math.min(180, m + x/sc - 40))); { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question takes the largest size, 28px down to 20, that fits the band at this width: up to 176 tall, or three lines on a short screen */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=this._qsCompact ? 96 : 140, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); let z=20; for(const t of [28,26,24,22,20]){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); if(this._qFsKey!==qq || this._qFs!==z+'px'){ this._qFsKey=qq; this._qFs=z+'px'; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
+    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, Math.min(180, m + x/sc - 40))); { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question reads at --gr-fs-heading (24px); only a question too long for the band at this width steps down, 2px at a time to 20: up to 140 tall, or three lines on a short screen */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=this._qsCompact ? 96 : 140, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gr-fs-heading'))||24; let z=20; for(const t of [top,top-2,top-4].filter(x=>x>=20)){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); const fs = z===top ? 'var(--gr-fs-heading)' : z+'px'; if(this._qFsKey!==qq || this._qFs!==fs){ this._qFsKey=qq; this._qFs=fs; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
     if(dz._fx!==x || dz._fs!==sc){ dz._fx=x; dz._fs=sc; dz.style.left=x+'px'; dz.style.transform='scale('+sc+')'; }
     if(dz._fw!==w || dz._fh!==h){ dz._fw=w; dz._fh=h; dz.style.width=w+'px'; dz.style.height=h+'px'; if(!this._calcUserMoved && this._calcIntroDone && !this._calcBubbleOn()){ this._calcDocked=false; } } }
   componentDidUpdate(pp, ps){ this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
@@ -3786,7 +3788,7 @@ class Component extends DCLogic {
         const can=false;
         return { qsCanRetry:can, qsShowNext:!!st.qsSubmitted && !can, qsRetryNextDisp: can ? 'flex' : 'none' }; })(),
       qsRetry:()=>this._qsRetry(),
-      qsSkipLabel: st.qsRevisit ? 'Skip again' : 'Skip', qsSkipDisp: st.qsSubmitted ? 'none' : 'flex', qsSkipTab: st.qsSubmitted ? -1 : 0,
+      qsSkipSlotW:'0px', qsSkipLabel: st.qsRevisit ? 'Skip again' : 'Skip', qsSkipDisp: st.qsSubmitted ? 'none' : 'flex', qsSkipTab: st.qsSubmitted ? -1 : 0,
       qsDotGap: '8px', qsDotsWin:[], qsDotTx:'translateX(0)', qsDotViewW:'652px', qsDotPrev:()=>{}, qsDotNext:()=>{}, qsDotPrevOp:'.35', qsDotNextOp:'.35', qsDotPrevCur:'default', qsDotNextCur:'default', qsTimeTxt:'0:00',
       qsDots: on ? this.QSET.map((_,i)=>{ const m=(st.qsMarks||[])[i], cur=i===(st.qsIdx||0);
         const sk=(st.qsSkipped||[]).indexOf(i)>=0 && !m;
@@ -3815,7 +3817,7 @@ class Component extends DCLogic {
     /* While another try is allowed, a wrong answer only marks the student's own picks; the answer is revealed on a right answer or the last try. */
     const reveal = done && (right || ((st.qsTries||{})[st.qsIdx||0]||1) >= this.QS_MAX_TRIES);
     base.qsReveal = reveal;
-    base.qsQ = q.q; /* the question reads at 28px; longer ones step down to 24 and 22, never below */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : (n>170 ? '22px' : n>90 ? '24px' : '28px'); }
+    base.qsQ = q.q; /* the question reads at --gr-fs-heading (24px) in every state; a very long one steps down until it fits (see _vhExt) */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : (n>170 ? '22px' : 'var(--gr-fs-heading)'); }
     base.qsParts = (()=>{ const t=String(q.q||''), re=/(\d+)\/(\d+)/g, out=[], foc=this.state.qsFocus; let last=0, m, n=0;
       while((m=re.exec(t))){ if(m.index>last) out.push({isT:true,isF:false,t:t.slice(last,m.index)}); const key=n===0?'a':n===1?'b':'x'+n, on=foc===key;
         out.push({isF:true,isT:false,n:m[1],d:m[2],key,bg:on?'#fff3bf':'transparent',sh:on?'0 0 0 3px #fcc419':'none'}); last=m.index+m[0].length; n++; }
@@ -4137,16 +4139,14 @@ class Component extends DCLogic {
         vhSideCol: mid?'2':'1', vhSideRow: mid?'1 / span 2':'1', vhCoachRow:'2', vhCoachCol: mid?'1':'1 / -1', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign:'stretch', vhTitleMax:'none' }); }
     /* a wrong answer's feedback box offers Step by step */
     { const i=st.qsIdx||0, wrong=(st.qsHintFor===i && !st.qsSubmitted) || (st.qsGuideAt===i && !!st.qsSubmitted);
-      a.qsFbStepOn = !!(a.qsFbOn && wrong && !b.vhWide && this._vhH()); a.qsFbStep=()=>{ clearTimeout(this._vhOT); this._vhOpen(); }; }
+      a.qsFbStepOn = false; a.qsFbStep=()=>{ clearTimeout(this._vhOT); this._vhOpen(); }; }
     /* See it done: the box grows over the question and the buttons, the bar and the answer area step aside, the picture loses its surface */
     if(b.vhWide){ const E=this._vhExt||0; b.vhBoxL=(-E)+'px'; b.vhBoxW='calc(100% + '+(2*E)+'px)'; }
     a.dockOp='1'; a.dockVis='visible';
-    /* See it done sits in the bar where Skip sits under On your own: the same plain text button, beside Check step */
-    if(b.vhWide && b.vhSeeOn){ Object.assign(a,{ qsSkipDisp:'flex', qsSkipLabel:'See it done', qsSkip:b.vhSee, qsSkipOff:false, qsSkipTab:0 }); }
     { const sv=this._seeVals(a), P=this._SEE_P; a.qsQZ='auto'; a.qsQInk=P.qInk;
       if(sv.seeOn){ const G=this._seeG||{top:-116};
-        Object.assign(b,{ vhPageOn:false, vhBoxT:G.top+'px', vhBoxB:'8px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
-        Object.assign(a,{ qsActVis:'hidden', qsActOp:'0', calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigCellOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk:P.quiet, dockOp:'0', dockVis:'hidden' }); }
+        Object.assign(b,{ vhPageOn:false, vhBoxT:G.top+'px', vhBoxB:'80px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
+        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit:()=>this._seeTry(), qsSubmitLabel:'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigCellOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk:P.quiet }); }
       Object.assign(b, sv);
       const c=sv.seeOn ? this._seeCard() : null, hl=(c && c.q) || [];
       a.qsParts=(a.qsParts||[]).map(p=>{ if(p.isT){ const t=String(p.t==null?'':p.t), g=hl.length ? this._seeSegs(t, hl) : [{t, on:false}];
