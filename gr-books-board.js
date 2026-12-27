@@ -358,7 +358,8 @@
     var fk = BR.form, P = PLANS[BR.q], fr = P && P.fr[fk], key = BR.q + '|' + fk, S = LASTS[key]; if (!fr || !S || !S.s) return;
     var d = inkNow(fr); if (!d) return;
     if (!quiet && fk !== 'own' && HUG[key]) return;   /* layout rules (T.3): the picture holds still from step to step */
-    var o = BR.ink || (quiet ? null : HUG[key]), known = !!HUG[key], u = o ? [Math.min(o[0], d[0]), Math.min(o[1], d[1]), 0, 0] : [d[0], d[1], 0, 0];
+    /* On your own opens on the same picture each time: its first sight adds to what was kept (the paratha's letters come after its ring) */
+    var o = BR.ink || (quiet && fk !== 'own' ? null : HUG[key]), known = !!HUG[key], u = o ? [Math.min(o[0], d[0]), Math.min(o[1], d[1]), 0, 0] : [d[0], d[1], 0, 0];
     u[2] = (o ? Math.max(o[0] + o[2], d[0] + d[2]) : d[0] + d[2]) - u[0]; u[3] = (o ? Math.max(o[1] + o[3], d[1] + d[3]) : d[1] + d[3]) - u[1];
     var same = function (a, c) { return a && c && [0, 1, 2, 3].every(function (i) { return Math.abs(a[i] - c[i]) < 2; }); };
     if (o && u[0] > o[0] - 1 && u[1] > o[1] - 1 && u[0] + u[2] < o[0] + o[2] + 1 && u[1] + u[3] < o[1] + o[3] + 1) { BR.ink = o; BR.cand = null; return; }
@@ -366,7 +367,11 @@
     if (!quiet && !same(BR.cand, u)) { BR.cand = u; return; }
     /* only what the form opens with is kept: a visit starts small again, and grows as its steps draw (a kept growth made q30's first
        step open with the room its last step's labels took) */
-    BR.cand = null; BR.ink = u; if (quiet) { HUG[key] = u; try { localStorage.setItem('grBkHug4', JSON.stringify(HUG)); } catch (e) {} }
+    BR.cand = null; BR.ink = u;
+    /* On your own draws the same picture every time it opens: a growth seen after first sight (the paratha's letters A to F fade in after its
+       ring, so first sight kept the ring alone and every visit then slid the picture 30 px as the letters came) is kept too, so the next
+       visit opens at the right size and place, with nothing to move (review, 28 Dec) */
+    if (quiet || fk === 'own') { HUG[key] = u; try { localStorage.setItem('grBkHug4', JSON.stringify(HUG)); } catch (e) {} }
     var box = document.getElementById('qsFigBox'); if (!box) return;
     if (quiet && !known) {   /* first sight of this drawing, before anyone sees it: its size comes from what is drawn */
       var q = T && T._qsQ && T._qsQ(); delete SZ[key];
@@ -432,10 +437,11 @@
     xpPlace();
     var v = T._vh ? T._vh() : {};
     if (BR.form === 'steps') { var k = v.step || 0; if (v.mode === 'done' && v.solved) return;
+      if (v.start0) return;   /* SBS.0: the start screen only reads; step 1 opens the board for taps */
       if (k < BR.si && !v.review && v.mode === 'steps') { GEN++; drop(); return sync(T); }   /* Step by step begun again: a fresh board, as the books' ccTo */
       if (k > BR.si) openStep(T, k); }
     if (BR.form === 'see') {
-      var c = (T.state.see || {}).i || 0;
+      var sv = T.state.see || {}, c = sv.intro ? -1 : (sv.i || 0);   /* SID: the intro card shows the picture bare; card 0 plays its move once the child moves on */
       if (c < BR.ci) { GEN++; drop(); return sync(T); }   /* back a card: a fresh board, landed to it */
       if (c > BR.ci) seeTo(c);
     }
@@ -501,7 +507,19 @@
       BR.xpCtl = xp.controls;
     }
     xpPlace();
+    if (BR.form === 'see') { xpFit(); setTimeout(xpFit, 60); setTimeout(xpFit, 400); }
     return xp;
+  }
+  /* See it done (SID.1): the card's pictures stand side by side in the picture's half of the card only, never under its words.
+     The box is cut wider than that half (its frame holds what every card may draw), so the pictures' row is held to the half. */
+  function xpFit() {
+    if (!BR || BR.form !== 'see') return;
+    var box = document.getElementById('qsFigBox'), x = box && box.querySelector('.wx-xp'), card = document.getElementById('seeCard');
+    if (!x || !card) return;
+    var words = card.querySelector('.see-chips, .see-hero, .see-w'), col = words; while (col && col.parentElement !== card && col.parentElement) col = col.parentElement;
+    var B = box.getBoundingClientRect(), k = box.offsetWidth ? B.width / box.offsetWidth : 1, edge = col ? col.getBoundingClientRect().left - 16 * k : B.right;
+    var w = Math.min(box.offsetWidth, Math.max(120, (edge - B.left) / k));
+    x.style.right = 'auto'; x.style.width = w + 'px';
   }
   /* our panel's slot for them is redrawn with the step: they go back into it after every update */
   function xpPlace() {

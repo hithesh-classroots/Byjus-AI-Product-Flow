@@ -33,6 +33,8 @@
     --fs-body:16px; --fs-secondary:14px; --fs-caption:12px; --fs-eyebrow:11px;
     --fs-numeral-sm:44px; --fs-numeral-md:48px; --fs-numeral-lg:58px;
     --fw-regular:500; --fw-bold:700; --fw-heavy:800;
+    /* the question statement, in every form: 24 / 800 (Hithesh, 28 Dec). A question too long for its band steps down 2 px at a time, to 20 */
+    --gr-fs-question:24px; --gr-fw-question:800;
     /* Guided Retry: the three help forms (feedback, Step by step, See it done) read from these six */
     --gr-fs-heading:24px; --gr-fs-lead:20px; --gr-fs-body:16px; --gr-fs-small:14px; --gr-fs-label:12px; --gr-fs-num:24px;
   }
@@ -266,9 +268,10 @@
 #qsDesign [data-gr] .cc-button.pq-btn{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease,transform .1s ease!important}
 .gr-in2{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;justify-content:safe center!important;scrollbar-width:thin;padding:4px 6px 4px 0;box-sizing:border-box}
 .gr-card{display:flex;align-items:center;justify-content:center;height:92px;box-sizing:border-box;padding:16px;border-radius:18px;background:#ffffff;box-shadow:0 12px 28px -14px rgba(76,56,160,.5);overflow:hidden;text-align:center;}
-  @keyframes grIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
-  .gr-in{animation:grIn .55s cubic-bezier(.2,.8,.2,1) .12s both;}
-  .gr-in2{animation:grIn .55s cubic-bezier(.2,.8,.2,1) .26s both;}
+  /* a new step's words and answers rise 10 px into place as they fade in: no sideways slide (review, 28 Dec) */
+  @keyframes grIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .gr-in{animation:grIn .32s cubic-bezier(.2,.8,.2,1) .12s both;}
+  .gr-in2{animation:grIn .36s cubic-bezier(.2,.8,.2,1) .24s both;}
   /* the form's name, plain text: Step by step, See it done (On your own has none) */
   @keyframes grLab{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
   .gr-lab{animation:grLab .6s cubic-bezier(.2,.8,.2,1) .15s both;}
@@ -972,9 +975,9 @@
               </sc-if>
             </div>
             <div id="qsQText" style="flex:none;height:146px;box-sizing:border-box;padding:16px;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
-              <div class="pq-q" style="width:100%;font-weight:600;line-height:1.25;color:{{ qsQInk }};transition:color .4s ease;letter-spacing:-.01em;font-size:{{ qsQFs }};display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;"><sc-for list="{{ qsParts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;text-wrap:balance;"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="1"><span style="border-radius:6px;background:{{ g.bg }};box-shadow:{{ g.sh }};color:{{ g.ink }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .35s ease,box-shadow .35s ease,color .35s ease;">{{ g.t }}</span></sc-for></span></sc-if><sc-if value="{{ p.isF }}" hint-placeholder-val="{{ false }}"><span data-qf="{{ p.key }}" style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 10px;border-radius:12px;line-height:1.05;background:{{ p.bg }};box-shadow:{{ p.sh }};transition:background .3s ease, box-shadow .3s ease;"><span>{{ p.n }}</span><span style="align-self:stretch;height:3px;margin:2px 0;border-radius:2px;background:#212529;"></span><span>{{ p.d }}</span></span></sc-if></sc-for></div>
+              <div class="pq-q" style="width:100%;font-weight:var(--gr-fw-question);line-height:1.25;color:{{ qsQInk }};transition:color .4s ease;letter-spacing:-.01em;font-size:{{ qsQFs }};display:block;text-align:center;text-wrap:balance;"><sc-for list="{{ qsParts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="1"><span style="border-radius:6px;background:{{ g.bg }};box-shadow:{{ g.sh }};color:{{ g.ink }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .35s ease,box-shadow .35s ease,color .35s ease;">{{ g.t }}</span></sc-for></span></sc-if><sc-if value="{{ p.isF }}" hint-placeholder-val="{{ false }}"><span data-qf="{{ p.key }}" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:2px 4px;padding:2px 8px;border-radius:12px;line-height:1.05;background:{{ p.bg }};box-shadow:{{ p.sh }};transition:background .3s ease, box-shadow .3s ease;"><span>{{ p.n }}</span><span style="align-self:stretch;height:3px;margin:2px 0;border-radius:2px;background:#212529;"></span><span>{{ p.d }}</span></span></sc-if></sc-for></div>
             </div>
-            <div id="qsBody" style="position:relative;box-sizing:border-box;padding-left:{{ qsBodyPadL }};padding-right:16px;padding-bottom:{{ qsColPadB }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:{{ qsBodyRows }};align-content:{{ qsBodyAc }};padding-top:{{ qsBodyPadT }};align-items:center;justify-content:center;visibility:{{ qsBodyVis }};transition:grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1);">
+            <div id="qsBody" style="position:relative;box-sizing:border-box;padding-left:{{ qsBodyPadL }};padding-right:16px;padding-bottom:{{ qsColPadB }};transition:{{ qsBodyTr }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:{{ qsBodyRows }};align-content:{{ qsBodyAc }};padding-top:{{ qsBodyPadT }};align-items:center;justify-content:center;visibility:{{ qsBodyVis }};">
             <div style="min-width:0;min-height:0;box-sizing:border-box;padding-left:{{ qsLeftPadL }};padding-top:{{ qsColShift }};display:flex;flex-direction:column;justify-content:center;">
               <div style="width:100%;flex:none;display:flex;flex-direction:column;align-items:stretch;gap:36px;">
                 <div style="display:flex;flex-direction:column;align-items:stretch;gap:36px;opacity:{{ qsBehindOp }};pointer-events:{{ qsBehindPE }};transition:opacity .2s ease;">
@@ -2902,7 +2905,7 @@ class Component extends DCLogic {
   _vhRestoreChat(){}
   _vhSendDone(){ const v=this._vh(), H=this._vhH(); if(!H || v.doneSent) return; const left=this._vhTriesLeft();
     const t = H.summary(!!v.solved, left);
-    const line = H.line ? (v.solved ? 'Same unit, so only the tops add.' : 'When the bottoms match, only the tops add.') : ((H.done && H.done.cap) || 'That\u2019s the idea.');
+    const line = H.line ? (v.solved ? 'Same unit, so only the tops add.' : 'When the bottoms match, only the tops add.') : v.solved ? 'You worked it out, step by step.'+(left>0 || !this.state.qsSubmitted ? ' Now try it yourself.' : '') : ((H.done && H.done.cap) || 'That\u2019s the idea.');
     clearTimeout(this._vhDT); this._vhDT=setTimeout(()=>{ this._vhSet({doneSent:true, coach:line, tone:'ok'}); this._vhPush(t); }, 1600); }
   _vhOpen(){ const H=this._vhH(); if(!H) return;
     { const p0=this._vh(), i0=this.state.qsIdx||0; if(p0.open && p0.paused && p0.qIdx===i0 && p0.mode==='steps' && !p0.demo){ this._vhPush('Let\u2019s pick up where we left off.'); this._vhSet({wide:true, paused:false, locked:false}); return; } }
@@ -2986,7 +2989,7 @@ class Component extends DCLogic {
       this._vhT=setTimeout(()=>this._vhSet({maxStep:Math.max(v.maxStep||0,v.step+1), step:v.step+1, num:'', den:nx.den?String(nx.den):'', box:'num', pick:null, wrong:0, coach:'', tone:'info', vis:nx.vis, locked:false}), 1400); return; }
     const w=v.wrong+1;
     this._vhSet({wrong:w, coach:(w>=2?'Not quite, twice. ':'')+(S.hint||'Look at the hint again.'), tone:'warn', shake:v.shake+1, pick:null}); }
-  _vhHl(){ { const sc=this._seeCard(); if(sc) return sc.hl||null; } const v=this._vh(); if(!v.open || !v.wide || v.mode==='offer' || v.mode==='done') return null; const H=this._vhH(), S=H && H.steps[v.step||0]; if(!S) return null;
+  _vhHl(){ { const sc=this._seeCard(); if(sc) return sc.final ? null : (sc.hl||null); }   /* T.6: on the last card the whole question comes back to full strength */ const v=this._vh(); if(!v.open || !v.wide || v.mode==='offer' || v.mode==='done') return null; const H=this._vhH(), S=H && H.steps[v.step||0]; if(!S) return null;
     if(S.work && S.work.given){ const g=S.work.given, i=(v.gsel==null)?-1:v.gsel; if(i<0) return null; return i<g.length ? (g[i][2]||null) : (S.work.findHl||null); }
     if(S.hl) return S.hl;
     const q=this._qsQ(); if(q && q.fig && q.fig.key && !H.line) return {all:true};
@@ -3096,7 +3099,13 @@ class Component extends DCLogic {
     const bx=document.getElementById('vhBox'), c=document.getElementById('seeCard');
     if(!bx || this._reduced()){ if(bx) try{ bx.animate([{opacity:1},{opacity:0}],{duration:150, fill:'forwards'}); }catch(e){} setTimeout(done, bx?150:0); return; }
     /* Mock C: the card's own pieces fade where they are; the picture glides back to On your own's place and its answers come back (gr-morph.js) */
-    if(window.GRMorph){ try{ [...bx.children].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'})); }catch(e){} setTimeout(done, 200); return; }
+    /* T.7: the navigators drift out past the edges, the text column drifts right, the dots and the rest fade (260 ms) */
+    if(window.GRMorph){ try{ const E='cubic-bezier(.4,0,1,1)', o={duration:260, easing:E, fill:'forwards'}, moved=new Set();
+        const go=(sel, dx)=>bx.querySelectorAll(sel).forEach(x=>{ moved.add(x); x.animate([{opacity:1, translate:'0 0'},{opacity:0, translate:dx+'px 0'}], o); });
+        const say=bx.querySelector('#seeCard .see-w'); go('.see-side:not(#seeNext)', -48); go('#seeNext', 48); go('#seeCard .see-chips, #seeCard .see-hero', 32);
+        if(say && say.parentElement){ moved.add(say.parentElement); say.parentElement.animate([{opacity:1, translate:'0 0'},{opacity:0, translate:'32px 0'}], o); }
+        bx.querySelectorAll('.see-ctl, .see-art, .gr-lab, .gr-fx').forEach(x=>{ if(!moved.has(x)) x.animate([{opacity:1},{opacity:0}], o); });
+      }catch(e){} setTimeout(done, 260); return; }
     try{ const P=this._SEE_P, E='cubic-bezier(.65,0,.35,1)', dz=document.getElementById('qsDesign'), qb=document.getElementById('qsBody'), sc=(dz.getBoundingClientRect().height/dz.offsetHeight)||1, Q=qb.getBoundingClientRect(), B=bx.getBoundingClientRect(), F=this._vhFb;
       const u=x=>(x/sc).toFixed(1)+'px', W=Q.width, H=Q.height;
       const to = F ? {top:u(F.top-Q.top), bottom:u(Q.bottom-F.bottom), left:u(F.left-Q.left), width:u(F.right-F.left)}
@@ -3155,10 +3164,11 @@ class Component extends DCLogic {
     R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = 'var(--gr-fs-num)'; R.seeChipLs = two ? 'var(--gr-fs-body)' : 'var(--gr-fs-lead)'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1'; R.seeChipsDisp = chips.length ? 'grid' : 'none';
     const words=String(c.say||'').split(/\s+/).filter(Boolean), d0=(i===0 && !s.n) ? 900 : 0;
     R.seeWords=words.map((t,k)=>({t: t+(k<words.length-1?' ':''), dl:(d0+k*70)+'ms'}));
-    R.seeSayFs = 'min(24px, '+(a.qsQFs||'30px')+')'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
+    R.seeSayFs = 'min(24px, '+(a.qsQFs||'var(--gr-fs-question)')+')'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
     /* SID.3 (layout rules): the last card builds the answer at hero size, in the answer's own shape (a fraction stacked) */
     { const A0=q.accept || q.ans, av=String(Array.isArray(A0) ? A0[0] : (A0==null ? '' : A0)).trim(), fm=av.match(/^(\d+)\s*\/\s*(\d+)$/);
       R.seeHeroOn = last && !!av && q.type==='numeric';   /* a typed answer (a number, a fraction); a choice's answer is its own option, marked */ R.seeHeroFrac=!!fm; R.seeHeroPlain=!fm; R.seeHeroN=fm?fm[1]:''; R.seeHeroD=fm?fm[2]:''; R.seeHeroT=av;
+      if(R.seeHeroOn) R.seeChipsDisp='none';   /* T.6: the answer takes the tiles' place (gr-morph fades them out one after another) */
       R.seeHeroUnit=q.unit||''; R.seeHeroUnitOn=!!q.unit; R.seeHeroAria='Answer: '+av+(q.unit?' '+q.unit:''); }
     R.seeDotsOn=true; R.seeEndOn=false;
     R.seeDots=C.map((x,k)=>({go:()=>this._seeGo(k), w:k===i?'26px':'8px', bg:k===i?P.acc:k<i?P.accSoft:P.line, aria:'Card '+(k+1)+' of '+C.length}));
@@ -3302,6 +3312,10 @@ class Component extends DCLogic {
   _vhFinish(k){ this._vhClose(true); this.setState({vh:{open:false}, qsHintFor:-1, qsGuideAt:-1});
     if(k==='retry'){ this._qsRetry(); this.setState({qsVal:''}); }
     else if(k==='next') this._qsNext(); }
+  /* Try it now from Step by step (T.7): the panel's pieces fade where they are, then On your own comes back with the answer open (gr-morph.js moves the picture) */
+  _vhTry(){ if(this._vhTrying) return; this._vhTrying=true; const bx=document.getElementById('vhBox');
+    const done=()=>{ this._vhTrying=false; const sub=!!this.state.qsSubmitted; this._vhClose(true); this.setState({vh:{open:false}, qsHintFor:-1, qsGuideAt:-1, qsVal:''}); if(sub) this._qsRetry(); setTimeout(()=>{ try{ this._seeFocusAnswer(); }catch(e){} }, 360); };
+    if(bx && !this._reduced()){ try{ [...bx.children].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'})); }catch(e){} setTimeout(done, 200); } else done(); }
   _vhVals(){
     const st=this.state, v=this._vh(), H=this._vhH(), onQ=st.step===this.IDX.qset && !st.qsDone && !st.qsBreak;
     const live = !!(H && onQ && v.qIdx===(st.qsIdx||0));
@@ -3403,7 +3417,8 @@ class Component extends DCLogic {
         else if(mode==='steps' && v.start0) R.vhAct={ primary:()=>this._vhSet({start0:false}), pLabel:'Let\u2019s go step by step', pOn:true, secondary:()=>{}, sLabel:'', sOn:false };
         else if(mode==='steps') R.vhAct={ primary:()=>this._vhCheck(), pLabel: kind==='ack' ? (v.step>=H.steps.length-1 ? 'Got it' : 'Next step') : 'Check step', pOn: ready && !v.locked, secondary:()=>this._vhAuto(true), sLabel:'See it done', sOn:true };
         else if(auto && !v.ended) R.vhAct={ primary:()=>this._vhToggle(), pLabel: v.playing ? 'Pause' : 'Play', pOn:true, secondary:()=>{}, sLabel:'', sOn:false };
-        else R.vhAct={ primary:()=>this._vhFinish('next'), pLabel:'Next question', pOn:true, secondary:()=>this._vhAuto(v.viaSteps), sLabel: v.solved ? 'See it done' : 'See it again', sOn:true }; }
+        else { const tryOn = mode==='done' && (this._vhTriesLeft()>0 || !this.state.qsSubmitted);   /* T.7: Try it now takes the child back to On your own while a try is left */
+          R.vhAct={ primary: tryOn ? ()=>this._vhTry() : ()=>this._vhFinish('next'), pLabel: tryOn ? 'Try it now' : 'Next question', pOn:true, secondary:()=>this._vhAuto(v.viaSteps), sLabel: v.solved ? 'See it done' : 'See it again', sOn:true }; } }
       /* SBS.0 (layout rules): before step 1 no step is current, every step is listed plain, and the card says how many steps there are */
       if(mode==='steps' && v.start0 && !v.review && !v.demo){ R.vhStart0=true; R.vhTitle=H.steps.length+' steps to the answer. Read the question first.';
         R.vhRail=(R.vhRail||[]).map(r=>Object.assign({}, r, { n:String((r.label&&r.n)||r.n), bg:'transparent', sh:'none', ink:'#212529', dot:'#ffffff', dotInk:'#495057', cur:'default', go:()=>{}, op:'1', track:'transparent', cls:'' })); }
@@ -3467,7 +3482,7 @@ class Component extends DCLogic {
     document.querySelectorAll('svg[viewBox="0 0 900 180"]').forEach(nl=>{ const pw=nl.parentElement && nl.parentElement.offsetWidth; if(pw){ const k=(900/pw).toFixed(3); if(nl.style.getPropertyValue('--nlk')!==k) nl.style.setProperty('--nlk',k); } });
     /* the step panel and See it done may reach out into the free room beside the canvas */
     document.querySelectorAll('[data-bdr]').forEach(wr=>{ const pn=wr.parentElement; if(!pn) return; const cs=getComputedStyle(pn), g=parseFloat(cs.rowGap)||0; let h=pn.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0); [...pn.children].forEach(ch=>{ if(ch!==wr && ch.offsetHeight && !/absolute|fixed/.test(getComputedStyle(ch).position)){ h-=ch.offsetHeight+g; } }); const v=Math.max(120, Math.floor(h))+'px'; if(pn.style.getPropertyValue('--qs-bdh')!==v) pn.style.setProperty('--qs-bdh', v); });
-    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, m - 20)); this._seeExtW=e; /* the 16:9 canvas keeps 20 at its sides (Books: 20); nothing reaches past it */ { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question reads at --gr-fs-heading (24px); only a question too long for the band at this width steps down, 2px at a time to 20: up to 140 tall, or three lines on a short screen */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=114, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); const top=30; let z=24; for(const t of [30,28,26,24]){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); const fs = z+'px'; if(this._qFsKey!==qq || this._qFs!==fs){ this._qFsKey=qq; this._qFs=fs; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
+    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, m - 20)); this._seeExtW=e; /* the 16:9 canvas keeps 20 at its sides (Books: 20); nothing reaches past it */ { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question reads at --gr-fs-question (24px); only a question too long for the band at this width (114 tall) steps down, 2px at a time to 20 */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=114, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gr-fs-question'))||24; let z=20; for(const t of [top,top-2,top-4].filter(t=>t>=20)){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); const fs = z+'px'; if(this._qFsKey!==qq || this._qFs!==fs){ this._qFsKey=qq; this._qFs=fs; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
     if(dz._fx!==x || dz._fs!==sc || dz._fy!==y){ dz._fx=x; dz._fs=sc; dz._fy=y; dz.style.left=x+'px'; dz.style.top=y+'px'; dz.style.transform='scale('+sc+')'; }
     if(dz._fw!==w || dz._fh!==h){ dz._fw=w; dz._fh=h; dz.style.width=w+'px'; dz.style.height=h+'px'; if(!this._calcUserMoved && this._calcIntroDone && !this._calcBubbleOn()){ this._calcDocked=false; } } }
   componentDidUpdate(pp, ps){ this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
@@ -3933,6 +3948,9 @@ class Component extends DCLogic {
       qsMicBg: st.qsMic ? '#fa5252' : '#eef6ff', qsMicColor: st.qsMic ? '#fff' : '#1c7ed6',
       qsMatchW:'56px', qsMatchH:'0px', qsMatchBox:'0 0 56 0', qsMatchGap:'6px',
       qsBodyRows:'minmax(0,1fr)', qsBodyAc:'normal', qsBodyPadT:'0px',
+      /* the columns glide when the form changes (the picture moves aside for Step by step), never when a new question opens:
+         a question opens with its columns in place, so its picture never creeps (review, 28 Dec: the paratha slid a few px) */
+      qsBodyTr: ((st.qsIdx||0)!==this._trQ && (this._trQ=st.qsIdx||0, this._trT=performance.now()), performance.now()-(this._trT||0)<800) ? 'none' : 'grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1)',
       qsGridCols:'100fr 0fr', qsFigOrd:'0', qsGridGap:'0px', qsFigOp:'0', qsFigDelay:'0s', qsHasFig:false, qsFigPolys:[], qsFigLines:[], qsFigTexts:[],
       qsImgFbOn:false, qsVerdictOn:false, qsFigTf:'translateX(24px)', qsLeftPadL:'0px', qsVerdictText:'', qsVerdictBg:'#ebfbee', qsVerdictFg:'#2b8a3e', qsVerdictIcon:'ti-check', qsWhy:'', ...((window.PracticeBoards && window.PracticeBoards.defaults()) || {bdOn:false, bdPanelOn:false, bdChipRows:[]}) };
     if(!on || !q) return base;
@@ -3941,7 +3959,7 @@ class Component extends DCLogic {
     /* While another try is allowed, a wrong answer only marks the student's own picks; the answer is revealed on a right answer or the last try. */
     const reveal = done && (right || ((st.qsTries||{})[st.qsIdx||0]||1) >= this.QS_MAX_TRIES);
     base.qsReveal = reveal;
-    base.qsQ = q.q; /* the question reads at --gr-fs-heading (24px) in every state; a very long one steps down until it fits (see _vhExt) */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : '30px'; }
+    base.qsQ = q.q; /* the question reads at --gr-fs-question / --gr-fw-question (24 / 800) in every state; a very long one steps down until it fits (see _vhExt) */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : 'var(--gr-fs-question)'; }
     base.qsParts = (()=>{ const t=String(q.q||''), re=/(\d+)\/(\d+)/g, out=[], foc=this.state.qsFocus; let last=0, m, n=0;
       while((m=re.exec(t))){ if(m.index>last) out.push({isT:true,isF:false,t:t.slice(last,m.index)}); const key=n===0?'a':n===1?'b':'x'+n, on=foc===key;
         out.push({isF:true,isT:false,n:m[1],d:m[2],key,bg:on?'#fff3bf':'transparent',sh:on?'0 0 0 3px #fcc419':'none'}); last=m.index+m[0].length; n++; }
@@ -4275,9 +4293,9 @@ class Component extends DCLogic {
       const side=!b.vhStart0 && !!(b.vhStructOn || (b.vhWorkOn && (b.vhWork||[]).length) || b.vhIsAuto || (b.vhIsSteps && (b.vhInFrac || b.vhInNum || b.vhPadOn || b.vhInChoice)) || (window.GRBoard && GRBoard.hasXp && GRBoard.hasXp(q.id, i))), two=mid && side;
       /* a picture and its answers are one group, centred, 64 apart, under the step's card; the answers take what they need, up to 480 */
       const grp=two && fig;
-      Object.assign(b,{ vhMidDisp: mid?'flex':'none', vhPageCols: mid ? 'minmax(0,40fr) minmax(0,60fr)' : 'minmax(0,1fr)', vhPageRows:'92px minmax(0,1fr)',
+      Object.assign(b,{ vhMidDisp: mid?'flex':'none', vhPageCols: two ? 'minmax(0,40fr) minmax(0,60fr)' : 'minmax(0,1fr)', vhPageRows:'92px minmax(0,1fr)',
         vhPageGap: '16px', vhMidJc: 'center', vhSideAs: 'center', vhSideMinH: '0px',
-        vhMidCol: '1', vhSideCol: mid?'2':'1', vhSideRow:'2', vhSideDisp: side?'flex':'none', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign: 'center', vhTitleMax:'none', vhTitleFs: 'min(24px, '+(a.qsQFs||'30px')+')' }); }
+        vhMidCol: '1', vhSideCol: two?'2':'1', vhSideRow:'2', vhSideDisp: side?'flex':'none', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign: 'center', vhTitleMax:'none', vhTitleFs: 'min(24px, '+(a.qsQFs||'30px')+')' }); }
     /* a wrong answer's feedback box offers Step by step */
     { const i=st.qsIdx||0, wrong=(st.qsHintFor===i && !st.qsSubmitted) || (st.qsGuideAt===i && !!st.qsSubmitted);
       a.qsFbStepOn = false; a.qsFbStep=()=>{ clearTimeout(this._vhOT); this._vhOpen(); }; }
@@ -4288,9 +4306,9 @@ class Component extends DCLogic {
     { const sv=this._seeVals(a), P=this._SEE_P; a.qsQZ='auto'; a.qsQInk=P.qInk;
       if(sv.seeOn){ const G=this._seeG||{top:-116};
         Object.assign(b,{ vhPageOn:false, vhBoxT:'0px', vhBoxB:'0px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
-        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit:()=>this._seeTry(), qsSubmitLabel:'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigMargin:'auto', qsGridCols:'minmax(0,544px) minmax(0,1fr)', qsGridGap:'16px', qsBodyPadL:'88px', qsBodyPadT:'46px', qsColPadB:'48px', qsFigCellOv:'visible', qsFigCardOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk:P.quiet }); }
+        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit:()=>this._seeTry(), qsSubmitLabel:'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigMargin:'auto', qsGridCols:'minmax(0,544px) minmax(0,1fr)', qsGridGap:'16px', qsBodyPadL:'88px', qsBodyPadT:'46px', qsColPadB:'48px', qsFigCellOv:'visible', qsFigCardOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk: ((this._seeCard()||{}).final ? P.qInk : P.quiet) }); }   /* T.6: full strength on the last card */
       Object.assign(b, sv);
-      const c=sv.seeOn && !(this.state.see||{}).intro ? this._seeCard() : null, hl=(c && c.q) || [];
+      const c=sv.seeOn && !(this.state.see||{}).intro ? this._seeCard() : null, hl=(c && !c.final && c.q) || [];   /* T.6: the last card gives the whole question back */
       a.qsParts=(a.qsParts||[]).map(p=>{ if(p.isT){ const t=String(p.t==null?'':p.t), g=hl.length ? this._seeSegs(t, hl) : [{t, on:false}];
           return Object.assign({}, p, {segs: g.map(x=>({t:x.t, bg:x.on?P.hlBg:'transparent', sh:x.on?'0 0 0 3px '+P.hlBg:'0 0 0 3px transparent', ink:x.on?P.hlInk:'inherit'}))}); }
         if(p.isF && hl.indexOf(p.n+'/'+p.d)>=0) return Object.assign({}, p, {bg:P.hlBg, sh:'0 0 0 3px '+P.hlBg});

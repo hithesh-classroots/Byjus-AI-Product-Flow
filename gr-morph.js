@@ -17,17 +17,110 @@
     sec: function () { return btn('sec'); },
     strip: function () { return document.getElementById('qsFbBox'); },
     card: function () { return document.querySelector('.gr-card'); },
+    words: function () { return document.querySelector('.gr-card .gr-in'); },
+    chips: function () { return document.querySelector('#seeCard .see-chips'); },
     rail: function () { return document.querySelector('#vhBox .vh-fade'); },
     side: function () { var s = document.querySelector('.gr-in2'); return s && s.querySelector('button, input, [data-vhbox], #bkXpCtl > *') ? s : null; },
     pic: function () { return document.getElementById('qsFigCard'); },
     seeCol: function () { var c = document.getElementById('seeCard'); return c ? c.querySelector('.see-chips, .see-say') && c : null; }
   };
+  /* the step list's rows; the current one is the row with the white tile */
+  function rows() { return [].slice.call(document.querySelectorAll('#vhBox .vh-fade > button')); }
+  function isCur(b) { var c = (b.style.background || b.style.backgroundColor || '').replace(/\s/g, '').toLowerCase(); return c === '#ffffff' || c === '#fff' || c === 'rgb(255,255,255)' || c === 'white'; }
+  /* T.2 / T.3 (layout rules): inside Step by step only what changes moves */
+  function stepMove(S, sc, tries) {
+    var P = S.p, R1 = rows(), oldI = -1, newI = -1;
+    S.rows.forEach(function (o, i) { if (o.cur) oldI = i; });
+    R1.forEach(function (b, i) { if (isCur(b)) newI = i; });
+    if (!tries) {
+      /* the form's label and border flash belong to a change of form, not of step */
+      [].forEach.call(document.querySelectorAll('.gr-lab, .gr-fx'), function (e) { e.getAnimations().forEach(function (a) { try { a.finish(); } catch (x) {} }); });
+      words(P, sc);
+    }
+    /* the step list draws its new current row a frame or two after the step changes: wait for it */
+    if (oldI >= 0 && newI === oldI && (tries || 0) < 8) { requestAnimationFrame(function () { stepMove(S, sc, (tries || 0) + 1); }); return; }
+    var nb = newI >= 0 ? R1[newI] : null;
+    if (nb && oldI >= 0 && oldI !== newI && S.rows[oldI]) {
+      /* T.3: the white tile glides down to the next row on its own, with nothing on it (600 ms) */
+      var o = S.rows[oldI].r, r = nb.getBoundingClientRect(), cs = getComputedStyle(nb), rail = nb.parentElement, L = rail.getBoundingClientRect();
+      /* the tile goes behind the rows (inside the list, under every row's words and dot), in the list's own px */
+      var u = function (x) { return x / sc; };
+      if (getComputedStyle(rail).position === 'static') rail.style.position = 'relative';
+      var t = document.createElement('div'); t.setAttribute('aria-hidden', 'true'); t.className = 'gr-tile';
+      t.style.cssText = 'position:absolute;left:' + u(o.left - L.left) + 'px;top:' + u(o.top - L.top) + 'px;width:' + u(o.width) + 'px;height:' + u(o.height) + 'px;border-radius:12px;background:#fff;box-shadow:' + cs.boxShadow + ';pointer-events:none;z-index:0;';
+      rail.insertBefore(t, rail.firstChild);
+      [].forEach.call(R1, function (b) { if (getComputedStyle(b).zIndex === 'auto') b.style.zIndex = '1'; });
+      var g = t.animate([{ transform: 'translate(0px,0px)', width: u(o.width) + 'px', height: u(o.height) + 'px' }, { transform: 'translate(' + u(r.left - o.left) + 'px,' + u(r.top - o.top) + 'px)', width: u(r.width) + 'px', height: u(r.height) + 'px' }], { duration: 600, easing: EASE, fill: 'forwards' });
+      g.onfinish = g.oncancel = function () { t.remove(); }; setTimeout(function () { t.remove(); }, 1200);
+      nb.animate([{ backgroundColor: 'rgba(255,255,255,0)', boxShadow: 'none' }, { backgroundColor: 'rgba(255,255,255,0)', boxShadow: 'none', offset: .99 }, { backgroundColor: 'rgb(255,255,255)' }], { duration: 600 });
+      /* once it lands, the step's number turns purple */
+      var d1 = nb.querySelector('span'); if (d1 && S.rows[newI] && S.rows[newI].dot) d1.animate([{ backgroundColor: S.rows[newI].dot, color: '#868e96' }, { backgroundColor: getComputedStyle(d1).backgroundColor, color: getComputedStyle(d1).color }], { delay: 600, duration: 260, easing: 'ease-out', fill: 'backwards' });
+      /* the finished step's number gives way to a tick, drawn on its dot */
+      var ob = R1[oldI], ic = ob && ob.querySelector('.ti-check');
+      if (ic) ic.animate([{ transform: 'scale(.2) rotate(-40deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: 200, duration: 320, easing: OUT, fill: 'backwards' });
+    } else if (nb && oldI < 0) {
+      /* T.2: step 1 becomes current: its white tile settles in behind the row (520 ms) */
+      nb.animate([{ backgroundColor: 'rgba(255,255,255,0)', boxShadow: 'none', transform: 'scale(.96)' }, { backgroundColor: 'rgb(255,255,255)', boxShadow: getComputedStyle(nb).boxShadow, transform: 'none' }], { duration: 520, easing: OUT });
+    }
+  }
+  /* T.5 (layout rules): See it done, card to card. The part being read lights up in the question; the card's number
+     lifts out of those words and flies into its new tile (700 ms, the morph curve). Nothing else of the form replays. */
+  function seeMove(S, sc, tries) {
+    if (!tries) [].forEach.call(document.querySelectorAll('.gr-lab, .gr-fx'), function (e) { e.getAnimations().forEach(function (a) { try { a.finish(); } catch (x) {} }); });
+    var hero = document.querySelector('#seeCard .see-hero');
+    var ch = document.querySelector('#seeCard .see-chips');
+    if (hero && S.p.chips && (!ch || !seen(ch))) { heroIn(S.p.chips, hero, sc); return; }
+    var chip = document.querySelector('.see-chip-new'), num = chip && chip.querySelector('span'), q = document.getElementById('qsQText');
+    var hl = q ? [].filter.call(q.querySelectorAll('span[style]'), function (e) { var b = e.style.background || e.style.backgroundColor; return b && b !== 'transparent' && !/rgba\(\d+, \d+, \d+, 0\)/.test(b) && e.textContent.trim(); }) : [];
+    if ((!num || !hl.length) && (tries || 0) < 10) { requestAnimationFrame(function () { seeMove(S, sc, (tries || 0) + 1); }); return; }
+    if (!num || !hl.length) return;
+    var a = hl[0].getBoundingClientRect(), b = num.getBoundingClientRect(), cs = getComputedStyle(num);
+    var fl = document.createElement('div'); fl.setAttribute('aria-hidden', 'true'); fl.textContent = num.textContent;
+    fl.style.cssText = 'position:fixed;left:' + (a.left + Math.min(a.width, 60) / 2 - b.width / 2) + 'px;top:' + (a.top + a.height / 2 - b.height / 2) + 'px;width:' + b.width + 'px;height:' + b.height + 'px;display:grid;place-items:center;pointer-events:none;z-index:62;font-family:' + cs.fontFamily + ';font-weight:' + cs.fontWeight + ';font-size:' + cs.fontSize + ';color:' + cs.color + ';line-height:1;transform-origin:50% 50%;';
+    document.body.appendChild(fl);
+    var dx = b.left - parseFloat(fl.style.left), dy = b.top - parseFloat(fl.style.top);
+    var m = fl.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(0,-' + (14 * sc) + 'px) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: 1 }], { duration: 700, easing: EASE, fill: 'forwards' });
+    m.onfinish = m.oncancel = function () { fl.remove(); }; setTimeout(function () { fl.remove(); }, 1200);
+    num.animate([{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], { duration: 700 });
+  }
+  /* T.6: the last card builds the answer. The tiles fade where they stand, one after another (260 ms, 60 apart);
+     the answer arrives in their space and settles at hero size (600 ms); then Mock C's border flash plays once round it. */
+  function heroIn(P, hero, sc) {
+    var g = ghost(P, sc), kids = g.firstChild ? [].slice.call(g.firstChild.children) : [];
+    kids.forEach(function (k, i) { k.animate([{ opacity: 1 }, { opacity: 0 }], { delay: i * 60, duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }); });
+    var out = kids.length * 60 + 260; setTimeout(function () { g.remove(); }, out + 100);
+    var r = hero.getBoundingClientRect(), dy = (P.r.top - r.top) / sc;
+    hero.animate([{ opacity: 0, transform: 'translateY(' + Math.max(0, dy) + 'px) scale(.86)' }, { opacity: 1, transform: 'none' }], { delay: out - 120, duration: 600, easing: OUT, fill: 'backwards' });
+    if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+    hero.style.overflow = 'hidden';
+    hero.animate([{ boxShadow: 'inset 0 0 0 3px rgba(121,80,242,.55), 0 0 0 0 rgba(121,80,242,.35)' }, { boxShadow: 'inset 0 0 0 1px rgba(121,80,242,.12), 0 0 0 36px rgba(121,80,242,0)', offset: .7 }, { boxShadow: getComputedStyle(hero).boxShadow }], { delay: out + 480, duration: 1200, easing: 'ease-out', fill: 'backwards' });
+    var sw = document.createElement('div'); sw.setAttribute('aria-hidden', 'true');
+    sw.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);';
+    hero.appendChild(sw);
+    var a = sw.animate([{ transform: 'translateX(-110%)' }, { transform: 'translateX(110%)' }], { delay: out + 480, duration: 1000, easing: 'ease-out', fill: 'forwards' });
+    a.onfinish = a.oncancel = function () { sw.remove(); };
+  }
+  /* the instruction card's words change (review, 28 Dec): the old words fade 100 to 0 where they stand over WORDS ms; halfway through,
+     the new ones start, rising 10 px as they fade 0 to 100 over the same WORDS ms. The half overlap ties the two lines together.
+     The card itself stays still; nothing moves sideways and nothing blurs. */
+  var WORDS = 360;
+  function words(P, sc) {
+    var nw = document.querySelector('.gr-card .gr-in');
+    if (!P.words || !nw || P.words.text === nw.textContent.replace(/\s+/g, ' ').trim()) return;
+    if (P.words.clone) { var g = ghost(P.words, sc); g.style.zIndex = '61';
+      var a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WORDS, easing: 'ease', fill: 'forwards' });
+      a.onfinish = function () { g.remove(); }; setTimeout(function () { g.remove(); }, 600); }
+    nw.getAnimations().forEach(function (x) { try { x.cancel(); } catch (e) {} });
+    nw.style.animation = 'none';
+    nw.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { delay: WORDS / 2, duration: WORDS, easing: 'ease', fill: 'backwards' });
+  }
   function snap() {
     var S = { form: form(), sc: scale(), p: {} };
     for (var k in PIECES) { var e = PIECES[k](); if (!e || !seen(e)) continue;
       var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
       S.p[k] = { el: e, r: { left: r.left, top: r.top, width: r.width, height: r.height }, text: e.textContent.replace(/\s+/g, ' ').trim(), bg: cs.backgroundColor, clone: k === 'seeCol' ? null : e.cloneNode(true) }; }
-    var v = window.__TR && window.__TR._vh ? window.__TR._vh() : {}; S.draw = drawing(); S.step = v.step; S.sub = !!(window.__TR && window.__TR.state.qsSubmitted);
+    var v = window.__TR && window.__TR._vh ? window.__TR._vh() : {}; S.draw = drawing(); S.step = v.step; S.start0 = !!v.start0; var sv = (window.__TR && window.__TR.state.see) || {}; S.seeI = sv.intro ? -1 : (sv.i || 0); S.sub = !!(window.__TR && window.__TR.state.qsSubmitted);
+    S.rows = rows().map(function (b) { var r = b.getBoundingClientRect(), d = b.querySelector('span'); return { r: { left: r.left, top: r.top, width: r.width, height: r.height }, cur: isCur(b), dot: d ? getComputedStyle(d).backgroundColor : '' }; });
     return S;
   }
   /* a copy of a piece that has gone, where it stood, scaled as the page is */
@@ -40,9 +133,9 @@
     [].forEach.call(c.querySelectorAll('*'), function (x) { x.style.animation = 'none'; });
     w.appendChild(c); document.body.appendChild(w); return w;
   }
-  function leave(P, sc, dx) {
+  function leave(P, sc, dx, dur) {
     if (!P || !P.clone) return; var g = ghost(P, sc);
-    var a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (dx || 0) + 'px 0' }], { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    var a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (dx || 0) + 'px 0' }], { duration: dur || 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
     a.onfinish = function () { g.remove(); }; setTimeout(function () { g.remove(); }, 900);
   }
   function arrive(e, from, delay, dur) { if (!e) return; e.animate([from, { opacity: 1, translate: '0 0', scale: '1' }], { delay: delay || 0, duration: dur || 560, easing: OUT, fill: 'backwards' }); }
@@ -64,7 +157,8 @@
   }
   function ownAnswers() {
     var q = '#qsBody [data-kb-field], #qsBody .def-opt, #qsBody .bk-frac, #qsBody .pq-pad';
-    return [].filter.call(document.querySelectorAll(q), seen);
+    /* the answers may still be fading in with their row: only what is laid out counts */
+    return [].filter.call(document.querySelectorAll(q), function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
   }
   function play(S) {
     var sc = scale(), to = form(), from = S.form, N = {};
@@ -84,9 +178,11 @@
       [].forEach.call(N.strip.children, function (c) { c.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 120, duration: 300, easing: 'ease-out', fill: 'backwards' }); });
     }
     if (from === to) {   /* a step changed inside Step by step, or the strip changed: only what goes and what comes */
-      if (P.side && !N.side) leave(P.side, sc, 24);
+      if (P.side && !N.side) leave(P.side, sc, 0, 180);   /* a step's answers go at once, in place: nothing of them lingers into the next step */
       if (P.strip && !N.strip) leave(P.strip, sc, 0);
       if (N.strip && !P.strip) arrive(N.strip, { opacity: 0, translate: '0 10px' }, 0, 380);
+      if (to === 'steps') stepMove(S, sc);
+      if (to === 'see') seeMove(S, sc);
       return;
     }
     /* what goes */
@@ -95,9 +191,17 @@
     if (P.card && !N.card) leave(P.card, sc, 0);
     /* what comes */
     if (N.card && !P.card) { if (P.strip && from === 'own') grow(N.card, P.strip, sc); else arrive(N.card, { opacity: 0, scale: '.97' }, 120, 520); }
-    if (N.rail && !P.rail) arrive(N.rail, { opacity: 0, translate: '-40px 0' }, 160, 620);
-    if (N.side && !P.side) arrive(N.side, { opacity: 0, translate: '48px 0' }, 300, 600);
+    /* T.1: the step list slides up into its column, its rows 40 ms apart */
+    if (N.rail && !P.rail) rows().forEach(function (b, i) { arrive(b, { opacity: 0, translate: '0 18px' }, 160 + i * 40, 600); });
+    if (N.side && !P.side) arrive(N.side, { opacity: 0, translate: '0 8px' }, 300, 420);
     if (to === 'own') ownAnswers().forEach(function (e, i) { arrive(e, { opacity: 0, translate: '0 14px' }, 260 + i * 50, 520); });
+    /* T.7: back on your own, Mock C's border flash round row 2: a fresh start */
+    if (to === 'own' && from !== 'own') { var body = document.getElementById('qsBody'), dz = document.getElementById('qsDesign');
+      if (body && dz) { var B = body.getBoundingClientRect(), Z = dz.getBoundingClientRect(), fx = document.createElement('div');
+        fx.className = 'gr-fx'; fx.setAttribute('aria-hidden', 'true');
+        fx.style.cssText = 'position:absolute;inset:auto;left:' + ((B.left - Z.left) / sc) + 'px;top:' + ((B.top - Z.top) / sc) + 'px;width:' + (B.width / sc) + 'px;height:' + (B.height / sc) + 'px;z-index:3;animation-delay:.3s;';
+        if (getComputedStyle(dz).position === 'static') dz.style.position = 'relative';
+        dz.appendChild(fx); setTimeout(function () { fx.remove(); }, 1700); } }
   }
   /* the picture's guard: for a while after a change, the drawing on screen is watched each frame, before it is painted.
      If it lands somewhere new in one frame (the page settling its layout over a few frames, or moving it aside for the answers)
@@ -147,9 +251,10 @@
         var hit = typeof p === 'function' || (p && ('vh' in p || 'see' in p || 'qsSubmitted' in p || 'qsHintFor' in p));
         if (hit) { var S = snap(), tries = 0; pend = S;
           var check = function () {
-            var f = form(), v = T._vh ? T._vh() : {}, changed = f !== S.form || (f === 'steps' && v.step !== S.step) || !!T.state.qsSubmitted !== S.sub;
+            var f = form(), v = T._vh ? T._vh() : {}, sv = T.state.see || {}, changed = f !== S.form || (f === 'steps' && (v.step !== S.step || !!v.start0 !== S.start0)) || (f === 'see' && (sv.intro ? -1 : (sv.i || 0)) !== S.seeI) || !!T.state.qsSubmitted !== S.sub;
+            if (f === 'see' && !sv.on) changed = false;   /* See it done is closing: wait for the page to leave it */
             if (changed) { pend = null; try { play(S); } catch (e) { if (window.console) console.warn('gr-morph', e); } guard(1100, S.draw); return; }
-            if (++tries < 3) requestAnimationFrame(check); else pend = null; };
+            if (++tries < (f === 'see' && !sv.on ? 20 : 3)) requestAnimationFrame(check); else pend = null; };
           requestAnimationFrame(check); } }
       return set.call(this, p, cb);
     };

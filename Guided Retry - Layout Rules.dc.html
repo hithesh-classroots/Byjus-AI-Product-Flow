@@ -56,7 +56,7 @@
   .wf .q{fill:#fff;stroke:#c9c2e4}
   .wf .pic{fill:#e9f5ff;stroke:#7fb3e0}
   .wf .ans{fill:#efeaff;stroke:var(--brand)}
-  .wf .qs{font:600 30px Roboto,sans-serif;fill:#2b2640}
+  .wf .qs{font:800 24px Roboto,sans-serif;fill:#2b2640}
   .wf .ph,.wf .qt{font:400 24px Roboto,sans-serif;fill:#3a3550}
   .wf .ot{font:400 20px Roboto,sans-serif;fill:#3a3550}
   .wf .bl{font:700 16px Roboto,sans-serif;fill:#fff}
@@ -95,7 +95,7 @@
   .trs .stage{position:absolute;left:0;top:0;width:1280px;height:820px;transform-origin:0 0;font-family:Roboto,system-ui,sans-serif;isolation:isolate}
   .trs .bg{position:absolute;left:0;top:0;width:1280px;height:720px;background:#fff}
   .trs .qbox{display:none}
-  .trs .qtxt{position:absolute;left:16px;top:16px;width:1248px;height:114px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:30px;font-weight:600;line-height:38px;color:#2b2640;z-index:5;pointer-events:none}
+  .trs .qtxt{position:absolute;left:16px;top:16px;width:1248px;height:114px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:24px;font-weight:800;line-height:30px;color:#2b2640;z-index:5;pointer-events:none}
   .trs .frame{position:absolute;left:-2px;top:-2px;width:1284px;height:724px;border:2px dashed #3d3a50;border-radius:4px;box-sizing:border-box;z-index:11;pointer-events:none}
   .trs .frame b{position:absolute;left:0;top:-30px;font-size:16px;font-weight:700;color:#3d3a50;white-space:nowrap}
   .trs .qtxt .qk{color:#2b2640}
@@ -213,14 +213,14 @@
   <ol class="log" id="t-typeissues"></ol>
 
   <h2 id="oyo">On your own layouts · OYO.1 to OYO.4</h2>
-  <p>Hithesh, 25 Dec 2026. The canvas is two rows, both the full 1280 wide, with no gap or margin between them and 16 px padding inside each (dashed line). Row 1 holds the question: statement 30, 600 weight, centred, up to three lines (20.28% of the height). Row 2, 79.72%, holds the answer: one of the Practice answer types of <a href="https://buildjourneyrelay.classrootsedu.in/design-systems">Relay chapter 15</a>, at the sizes set there. Every layout number is a % of the canvas (x and widths of its width, y and heights of its height), except padding, which is always 16 px. The previews are drawn from them.</p>
+  <p>Hithesh, 25 Dec 2026. The canvas is two rows, both the full 1280 wide, with no gap or margin between them and 16 px padding inside each (dashed line). Row 1 holds the question: statement 24, 800 weight, centred, up to three lines (20.28% of the height). Row 2, 79.72%, holds the answer: one of the Practice answer types of <a href="https://buildjourneyrelay.classrootsedu.in/design-systems">Relay chapter 15</a>, at the sizes set there. Every layout number is a % of the canvas (x and widths of its width, y and heights of its height), except padding, which is always 16 px. The previews are drawn from them.</p>
   <div class="note" style="margin-top:12px"><p style="margin:0"><strong>Which layout:</strong> a picture with the question? &nbsp;No → OYO.1 (OYO.3 with parts). &nbsp;Yes → OYO.2 (OYO.4 with parts). &nbsp;Tap on the picture → OYO.1, the figure scaled to fill row 2.</p></div>
   <div class="oyo" id="t-oyo"></div>
   <h3>Open points</h3>
   <table id="t-oyodiff"></table>
 
   <h2 id="steps">Step by step layouts · SBS.0 to SBS.3</h2>
-  <p>Draft, 25 Dec 2026, in the same terms as On your own. Opens after the second wrong try, or from Vyom. The question row stays exactly as in On your own (statement 30 / 600, centred, 20.28% of the height). Row 2, still the full width, splits into the step list and the step column. Layout numbers are % of the canvas; padding and gaps are px.</p>
+  <p>Draft, 25 Dec 2026, in the same terms as On your own. Opens after the second wrong try, or from Vyom. The question row stays exactly as in On your own (statement 24 / 800, centred, 20.28% of the height). Row 2, still the full width, splits into the step list and the step column. Layout numbers are % of the canvas; padding and gaps are px.</p>
   <div class="note" style="margin-top:12px"><p style="margin:0"><strong>Which layout:</strong> always opens on SBS.0 (start). Then: the step is answered on the picture → SBS.1. &nbsp;Needs the picture, answered off it → SBS.2. &nbsp;No picture → SBS.3.</p></div>
   <div class="oyo" id="t-sbs"></div>
   <h3>Open points</h3>
@@ -277,7 +277,7 @@
     58
    ],
    "v": "row 1: 0, 0, 1280 × 146",
-   "rule": "Statement 30 / 600, centred, up to three lines, 16 padding (see OYO).",
+   "rule": "Statement 24 / 800, centred, up to three lines, 16 padding (see OYO).",
    "s": "lock"
   },
   {
@@ -303,9 +303,9 @@
   {
    "k": "Question",
    "font": "Roboto",
-   "set": "30 / 600, centred",
-   "screen": "25.7",
-   "rule": "Statement 30 at 600 weight, centred in row 1, up to three lines at 38 px a line (Hithesh, 25 Dec).",
+   "set": "24 / 800, centred",
+   "screen": "20.6",
+   "rule": "Statement 24 at 800 weight, centred in row 1: the page tokens --gr-fs-question and --gr-fw-question. Up to three lines at 30 px a line; a question too long for the band (114 px) steps down to 22, then 20 (Hithesh, 28 Dec).",
    "s": "lock"
   },
   {
@@ -313,7 +313,7 @@
    "font": "Roboto",
    "set": "24 / 600",
    "screen": "20.6",
-   "rule": "Never bigger than the question. It was one weight lighter (600 under an 800 question); with the question now at 600, both are 600. To confirm: 500, or keep 600.",
+   "rule": "The same size as the question (24), one step lighter: 600 under the question's 800, so the question still leads. To confirm: 500, or keep 600.",
    "s": "todo"
   },
   {
@@ -351,14 +351,14 @@
  ],
  "typeIssues": [
   "The canvas uses Roboto; the picture's letters use system-ui.",
-  "On a 1280 × 720 screen the canvas shows at 0.858, so the question reads at 25.7. It reads at 30 only where the room under the top bar is 1280 × 720 or more."
+  "On a 1280 × 720 screen the canvas shows at 0.858, so the question reads at 20.6. It reads at 24 only where the room under the top bar is 1280 × 720 or more."
  ],
  "oyo": [
   {
    "id": "OYO.1",
    "name": "No picture, one answer",
    "when": "The question needs no picture, and has one answer.",
-   "rule": "Two rows, each 100% of the canvas width, no gap or margin between them, each with 16 px padding inside. Row 1 (20.28% of the height) holds the question: statement 30, 600 weight, centred, up to three lines. Row 2 (79.72%) holds one Practice answer type (Chapter 15) at the sizes that chapter sets.",
+   "rule": "Two rows, each 100% of the canvas width, no gap or margin between them, each with 16 px padding inside. Row 1 (20.28% of the height) holds the question: statement 24, 800 weight, centred, up to three lines. Row 2 (79.72%) holds one Practice answer type (Chapter 15) at the sizes that chapter sets.",
    "books": "Row 1: 0, 0, 100% × 20.28% · row 2: 0, 20.28%, 100% × 79.72% (% of the canvas width and height). Padding inside every row, column and part: 16 px. The question and the answer sit inside their rows, 16 px in from each edge.",
    "boxes": [
     [
@@ -605,7 +605,7 @@
   },
   {
    "k": "Row 1 height",
-   "rule": "20.28% of the canvas height (146 of 720); row 2 79.72% (574). Three lines of statement 30 at 38 a line (114) plus padding above and below (Hithesh, 25 Dec). Was 17 / 83 for body 24.",
+   "rule": "20.28% of the canvas height (146 of 720); row 2 79.72% (574). The question's band is 114 tall plus padding above and below (Hithesh, 25 Dec); three lines of statement 24 at 30 a line take 90 of it (28 Dec). To confirm: row 1 could now shrink. Was 17 / 83 for body 24.",
    "s": "lock"
   },
   {
@@ -643,12 +643,12 @@
   },
   {
    "k": "T.2 Start → step 1 (Let's go step by step)",
-   "rule": "Out: The start card's words fade where they stand (260 ms). In: Step 1 becomes current: its white card settles in behind the row (520 ms). The step's words come in from the right (64 px, 600 ms), at their final width. The one button glides back to its place as Check step; See it done rises in beside it. Delight: None beyond the move itself: inside a form, only what changes moves.",
+   "rule": "Out: The start card's words fade from 100% to 0 where they stand (360 ms). In: Step 1 becomes current: its white card settles in behind the row (520 ms). Halfway through, the step's words start: they rise 10 px into place as they fade from 0 to 100% over the same 360 ms, at their final width. The one button glides back to its place as Check step; See it done rises in beside it. Delight: None beyond the move itself: inside a form, only what changes moves.",
    "s": "todo"
   },
   {
    "k": "T.3 Step → next step",
-   "rule": "Out: The step's words fade where they stand (260 ms). In: Step 1's number gives way to a tick, drawn on its dot. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. The next step's words come in from the right (64 px). The picture stays; it glides only if the step needs it bigger. Delight: The tick draws itself; the card glides, it never jumps.",
+   "rule": "Out: The step's words fade from 100% to 0 where they stand (360 ms). In: Step 1's number gives way to a tick, drawn on its dot. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. Halfway through, the next step's words rise 10 px into place as they fade from 0 to 100% over the same 360 ms, so the two lines overlap by half and read as one change; the step's answers rise in after them, never from the side. The picture stays where it is, or glides between the centre (a step with nothing beside it) and the left (a step with answers), 600 ms. Delight: The tick draws itself; the card glides, it never jumps.",
    "s": "todo"
   },
   {
@@ -717,164 +717,6 @@
    "k": "Vyom's button over the canvas",
    "rule": "On a 1280 × 720 screen Vyom's \"Take help from Vyom\" button (outside the canvas) overlaps the canvas's bottom-left corner, about 23–275 × 649–703 in canvas pixels, level with the buttons. Nothing of the canvas sits there today; to decide whether that corner is kept clear.",
    "s": "todo"
-  }
- ],
- "log": [
-  {
-   "d": "20 Nov",
-   "t": "Books kit: On your own takes the layouts OYO.1–OYO.4; the picture sits on the left, a third wide (Hithesh)."
-  },
-  {
-   "d": "26 Nov",
-   "t": "Books kit: a sourced question keeps every part; one the AI Agent creates has two at most (Hithesh)."
-  },
-  {
-   "d": "22 Dec",
-   "t": "Mock C is the layout for the three help forms."
-  },
-  {
-   "d": "22 Dec",
-   "t": "Question is always the biggest and heaviest text; instruction and See it done line are 600."
-  },
-  {
-   "d": "22 Dec",
-   "t": "See it done: dots stay on the last card; Try it now stays in the bottom bar."
-  },
-  {
-   "d": "22 Dec",
-   "t": "First-time cue is a pulsing ripple, not a tapping hand."
-  },
-  {
-   "d": "22 Dec",
-   "t": "Top bar, bottom buttons, Vyom, answer types and how the picture behaves when tapped stay exactly as they are."
-  },
-  {
-   "d": "23 Dec",
-   "t": "The ripple visits 2–3 random parts, never one fixed spot."
-  },
-  {
-   "d": "23 Dec",
-   "t": "No feedback strip. Vyom says every feedback line in his bubble."
-  },
-  {
-   "d": "23 Dec",
-   "t": "The picture grows when it's needed."
-  },
-  {
-   "d": "24 Dec",
-   "t": "Beta: the steps rail page is removed."
-  },
-  {
-   "d": "25 Dec",
-   "t": "OYO.1–OYO.4 from the Books kit added as the On your own layouts."
-  },
-  {
-   "d": "25 Dec",
-   "t": "Follow Books: the practice area is one 1280 × 720 canvas, scaled whole (KIT.45)."
-  },
-  {
-   "d": "25 Dec",
-   "t": "Step by step and See it done: the picture is sized to what's drawn, not to the kit's whole frame. See it done arrows reach the content edges; the text column is plain and starts 64 past the picture's labels."
-  },
-  {
-   "d": "25 Dec",
-   "t": "This page covers only the 16:9 canvas. The top bar, Vyom and the chat sit outside it and are not defined here."
-  },
-  {
-   "d": "25 Dec",
-   "t": "The canvas made a true 1280 × 720 (first try was 1236 × 618, 2:1); nothing reaches past its sides."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "On your own redefined (Hithesh): two full-width rows, no gap, 16 px padding inside each; row 1 holds a three-line question at body 24; row 2 one answer type at Chapter 15 sizes; Tap on the picture scales the figure, never its strokes or dots; OYO.2 and OYO.4 split row 2 40 / 60; OYO.3 and OYO.4 parts are full-width accordions."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Row 1 set at 122 px (17%), row 2 at 598 px, so the question fits three lines (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "The question statement is body 24 at 800 weight, centred (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Practice room frame added (Hithesh): top chrome, progress row, the 16:9 canvas, then the Vyom row with the primary and secondary buttons; chat handle on the left edge. Buttons and the set row leave the canvas."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "The question moves to statement 30 at 600 weight, centred; row 1 grows to 146 px and row 2 becomes 574 (20 / 80) (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Layouts are given in % so the UI can respond to the screen: the canvas in % of 1280 × 720, the room in % of the screen (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Padding stays 16 px, never a % (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Both buttons use Relay's --cc-label, 16 / 800; buttons and the progress row move from the canvas typography to the room's (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "The On your own screenshot section is removed; OYO.1 to OYO.4 define On your own (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Step by step drafted as SBS.1 to SBS.3 in the On your own style: same question row, row 2 split 20 / 80 into the step list and the step column (Hithesh asked; layout proposed, to confirm)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Step by step row 2 split 20 / 80: step list and step column (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "See it done drafted as SID.1 and SID.2 in the On your own style: same question row, row 2 one full-width panel with the label, the card band between back and next arrows, and the dots (Hithesh asked; layout proposed, to confirm)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "See it done card split 50 / 50: picture and text column (Hithesh)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "Step by step opens on a start state with one primary button (Let's go step by step); See it done's first card carries only \"Let's see how it's done\" (Hithesh; copy to confirm)."
-  },
-  {
-   "d": "25 Dec 2026",
-   "t": "See it done keeps Books' fact tiles (value + words on a tinted tile) and gains a working area for calculations (SID.3) (Hithesh)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "Step by step's start button reads \"Let's go step by step\" (Hithesh)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "Step by step start card reads \"4 steps to the answer. Read the question first.\" with the real count (Hithesh)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "Transitions between forms drafted, T.1 to T.7, with animated previews (Hithesh asked; to confirm)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "Transitions T.1 to T.7 rebuilt on Mock C's motion: 750 ms morph for what stays, arrivals from outside, 260 ms fades, the frame pulse and sweep on every change of form (Hithesh)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "Transition previews rebuilt on Mock C's own CSS (its .fx border flash keyframes, its curves and timings) instead of a hand-drawn copy; highlight sits behind the question words, card text centred, moves continue from one another."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "Canvas surfaces: only the current step's tile and the step card keep a box; the question, the picture and everything else are transparent (Hithesh)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "The two boxes (current step tile, step card) are fill and shadow only, no stroke; the lavender is gone from the transition previews (Hithesh)."
-  },
-  {
-   "d": "26 Dec 2026",
-   "t": "When words in the question are highlighted, the rest of the question fades to 30% (Hithesh)."
   }
  ],
  "room": [
@@ -1036,7 +878,7 @@
    "id": "SBS.1",
    "name": "Tap step: the work is on the picture",
    "when": "A step answered by tapping the picture (dots, lines, parts).",
-   "rule": "The question row stays as On your own (statement 30 / 600, centred). Row 2 splits into the step list (20%) and the step column (80%). The step column holds the instruction card on top and the picture under it, scaled to fill the work area, strokes and dots unchanged.",
+   "rule": "The question row stays as On your own (statement 24 / 800, centred). Row 2 splits into the step list (20%) and the step column (80%). The step column holds the instruction card on top and the picture under it, scaled to fill the work area, strokes and dots unchanged.",
    "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%. Row 2: step list column 0 to 20% of the width, step column 20% to 100%. Padding inside every row and column: 16 px. In the step column: the instruction card (12.78% of the height), 16 px gap, then the work area (the rest). The picture fits the work area, keeping its proportions.",
    "boxes": [
     [
@@ -1242,7 +1084,7 @@
  "sbsDiff": [
   {
    "k": "Question row",
-   "rule": "Unchanged from On your own: 20.28% of the height, statement 30 / 600, centred, 16 px padding.",
+   "rule": "Unchanged from On your own: 20.28% of the height, statement 24 / 800, centred, 16 px padding.",
    "s": "lock"
   },
   {
@@ -1331,7 +1173,7 @@
    "id": "SID.1",
    "name": "A card with a picture",
    "when": "A worked-answer card that shows the picture (most cards).",
-   "rule": "The question row stays as On your own (statement 30 / 600, centred). Row 2 stays one full-width panel. The card band holds the back arrow, the card and the next arrow. The card splits 50 / 50: the picture on the left, scaled to fit with strokes and dots unchanged; on the right the text column: the fact tiles (the board) on top, the card's line at the foot.",
+   "rule": "The question row stays as On your own (statement 24 / 800, centred). Row 2 stays one full-width panel. The card band holds the back arrow, the card and the next arrow. The card splits 50 / 50: the picture on the left, scaled to fit with strokes and dots unchanged; on the right the text column: the fact tiles (the board) on top, the card's line at the foot.",
    "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%, one panel the full width, 16 px padding inside. In row 2, top to bottom: the label, 16 px gap, the card band (back arrow, the card, next arrow), 16 px gap, the dots row (16 px). Card: picture 50%, 16 px gap, text column 50%.",
    "boxes": [
     [
@@ -1473,7 +1315,7 @@
  "sidDiff": [
   {
    "k": "Question row",
-   "rule": "Unchanged from On your own: 20.28% of the height, statement 30 / 600, centred, 16 px padding. The part the card is about is highlighted in it.",
+   "rule": "Unchanged from On your own: 20.28% of the height, statement 24 / 800, centred, 16 px padding. The part the card is about is highlighted in it.",
    "s": "lock"
   },
   {
@@ -1806,8 +1648,8 @@
    "id": "T.2",
    "name": "Start → step 1 (Let's go step by step)",
    "when": "The child taps Let's go step by step.",
-   "exits": "The start card's words fade where they stand (260 ms).",
-   "enters": "Step 1 becomes current: its white card settles in behind the row (520 ms). The step's words come in from the right (64 px, 600 ms), at their final width. The one button glides back to its place as Check step; See it done rises in beside it.",
+   "exits": "The start card's words fade from 100% to 0 where they stand (360 ms).",
+   "enters": "Step 1 becomes current: its white card settles in behind the row (520 ms). Halfway through, the step's words start: they rise 10 px into place as they fade from 0 to 100% over the same 360 ms, at their final width. The one button glides back to its place as Check step; See it done rises in beside it.",
    "delight": "None beyond the move itself: inside a form, only what changes moves.",
    "els": [
     {
@@ -1989,8 +1831,8 @@
       0
      ],
      "d": 0,
-     "t": 260,
-     "e": "in",
+     "t": 360,
+     "e": "inout",
      "txt": "4 steps to the answer. Read the question first.",
      "c": ""
     },
@@ -1998,8 +1840,8 @@
      "id": "t2",
      "k": "ctext",
      "a": [
-      832,
-      216,
+      768,
+      226,
       0,
       0,
       0
@@ -2011,9 +1853,9 @@
       0,
       1
      ],
-     "d": 200,
-     "t": 600,
-     "e": "out",
+     "d": 180,
+     "t": 360,
+     "e": "inout",
      "txt": "Which two dots does a cut through the middle run between?",
      "c": ""
     },
@@ -2087,14 +1929,14 @@
      "c": ""
     }
    ],
-   "ms": "words out 260 · current card 520 · words in 600, 200 after · buttons 420 · See it done 360"
+   "ms": "words out 360 · words in 360, starting 180 in · current card 520 · buttons 420 · See it done 360"
   },
   {
    "id": "T.3",
    "name": "Step → next step",
    "when": "A step is answered right.",
-   "exits": "The step's words fade where they stand (260 ms).",
-   "enters": "Step 1's number gives way to a tick, drawn on its dot. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. The next step's words come in from the right (64 px). The picture stays; it glides only if the step needs it bigger.",
+   "exits": "The step's words fade from 100% to 0 where they stand (360 ms).",
+   "enters": "Step 1's number gives way to a tick, drawn on its dot. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. Halfway through, the next step's words rise 10 px into place as they fade from 0 to 100% over the same 360 ms, so the two lines overlap by half and read as one change; the step's answers rise in after them, never from the side. The picture stays where it is, or glides between the centre (a step with nothing beside it) and the left (a step with answers), 600 ms.",
    "delight": "The tick draws itself; the card glides, it never jumps.",
    "els": [
     {
@@ -2299,8 +2141,8 @@
       0
      ],
      "d": 0,
-     "t": 260,
-     "e": "in",
+     "t": 360,
+     "e": "inout",
      "txt": "Which two dots does a cut through the middle run between?",
      "c": ""
     },
@@ -2308,8 +2150,8 @@
      "id": "t2",
      "k": "ctext",
      "a": [
-      832,
-      216,
+      768,
+      226,
       0,
       0,
       0
@@ -2321,9 +2163,9 @@
       0,
       1
      ],
-     "d": 200,
-     "t": 600,
-     "e": "out",
+     "d": 180,
+     "t": 360,
+     "e": "inout",
      "txt": "Look at the two parts the cut makes.",
      "c": ""
     },
@@ -2443,7 +2285,7 @@
      "c": ""
     }
    ],
-   "ms": "words out 260 · number out 200 · tick 320 · tile glide 600 · new number 260, as the tile lands · words in 600"
+   "ms": "words out 360 · words in 360, starting 180 in · number out 200 · tick 320 · tile glide 600 · new number 260, as the tile lands"
   },
   {
    "id": "T.4",
@@ -3750,7 +3592,7 @@
   },
   {
    "k": "What comes, comes from outside",
-   "rule": "A new piece arrives once, already at its final size, from outside its place: the step list slides up, content beside the picture comes in from the right (64 px), the navigators from beyond the edges (48 px), answers and labels rise (16 px). 600 ms, cubic-bezier(.2,.8,.2,1), starting 120–400 ms into the morph.",
+   "rule": "A new piece arrives once, already at its final size, from outside its place: the step list slides up, content beside the picture comes in from the right (64 px), the navigators from beyond the edges (48 px), answers and labels rise (16 px). 600 ms, cubic-bezier(.2,.8,.2,1), starting 120–400 ms into the morph. Inside a form (step to step) nothing comes from the side: the old words fade where they stand and, halfway through, the new words rise 10 px as they fade in, both over the same 360 ms; the answers rise in after them (Hithesh, 28 Dec).",
    "s": "lock"
   },
   {
@@ -3783,6 +3625,168 @@
    "rule": "With reduced motion on, nothing glides, slides, pulses or sweeps: every change is a 150 ms crossfade.",
    "s": "todo"
   }
+ ],
+ "log": [
+  {
+   "d": "20 Nov",
+   "t": "Books kit: On your own takes the layouts OYO.1–OYO.4; the picture sits on the left, a third wide (Hithesh)."
+  },
+  {
+   "d": "26 Nov",
+   "t": "Books kit: a sourced question keeps every part; one the AI Agent creates has two at most (Hithesh)."
+  },
+  {
+   "d": "22 Dec",
+   "t": "Mock C is the layout for the three help forms."
+  },
+  {
+   "d": "22 Dec",
+   "t": "Question is always the biggest and heaviest text; instruction and See it done line are 600."
+  },
+  {
+   "d": "22 Dec",
+   "t": "See it done: dots stay on the last card; Try it now stays in the bottom bar."
+  },
+  {
+   "d": "22 Dec",
+   "t": "First-time cue is a pulsing ripple, not a tapping hand."
+  },
+  {
+   "d": "22 Dec",
+   "t": "Top bar, bottom buttons, Vyom, answer types and how the picture behaves when tapped stay exactly as they are."
+  },
+  {
+   "d": "23 Dec",
+   "t": "The ripple visits 2–3 random parts, never one fixed spot."
+  },
+  {
+   "d": "23 Dec",
+   "t": "No feedback strip. Vyom says every feedback line in his bubble."
+  },
+  {
+   "d": "23 Dec",
+   "t": "The picture grows when it's needed."
+  },
+  {
+   "d": "24 Dec",
+   "t": "Beta: the steps rail page is removed."
+  },
+  {
+   "d": "25 Dec",
+   "t": "OYO.1–OYO.4 from the Books kit added as the On your own layouts."
+  },
+  {
+   "d": "25 Dec",
+   "t": "Follow Books: the practice area is one 1280 × 720 canvas, scaled whole (KIT.45)."
+  },
+  {
+   "d": "25 Dec",
+   "t": "Step by step and See it done: the picture is sized to what's drawn, not to the kit's whole frame. See it done arrows reach the content edges; the text column is plain and starts 64 past the picture's labels."
+  },
+  {
+   "d": "25 Dec",
+   "t": "This page covers only the 16:9 canvas. The top bar, Vyom and the chat sit outside it and are not defined here."
+  },
+  {
+   "d": "25 Dec",
+   "t": "The canvas made a true 1280 × 720 (first try was 1236 × 618, 2:1); nothing reaches past its sides."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "On your own redefined (Hithesh): two full-width rows, no gap, 16 px padding inside each; row 1 holds a three-line question at body 24; row 2 one answer type at Chapter 15 sizes; Tap on the picture scales the figure, never its strokes or dots; OYO.2 and OYO.4 split row 2 40 / 60; OYO.3 and OYO.4 parts are full-width accordions."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Row 1 set at 122 px (17%), row 2 at 598 px, so the question fits three lines (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "The question statement is body 24 at 800 weight, centred (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Practice room frame added (Hithesh): top chrome, progress row, the 16:9 canvas, then the Vyom row with the primary and secondary buttons; chat handle on the left edge. Buttons and the set row leave the canvas."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "The question moves to statement 30 at 600 weight, centred; row 1 grows to 146 px and row 2 becomes 574 (20 / 80) (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Layouts are given in % so the UI can respond to the screen: the canvas in % of 1280 × 720, the room in % of the screen (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Padding stays 16 px, never a % (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Both buttons use Relay's --cc-label, 16 / 800; buttons and the progress row move from the canvas typography to the room's (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "The On your own screenshot section is removed; OYO.1 to OYO.4 define On your own (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Step by step drafted as SBS.1 to SBS.3 in the On your own style: same question row, row 2 split 20 / 80 into the step list and the step column (Hithesh asked; layout proposed, to confirm)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Step by step row 2 split 20 / 80: step list and step column (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "See it done drafted as SID.1 and SID.2 in the On your own style: same question row, row 2 one full-width panel with the label, the card band between back and next arrows, and the dots (Hithesh asked; layout proposed, to confirm)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "See it done card split 50 / 50: picture and text column (Hithesh)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "Step by step opens on a start state with one primary button (Let's go step by step); See it done's first card carries only \"Let's see how it's done\" (Hithesh; copy to confirm)."
+  },
+  {
+   "d": "25 Dec 2026",
+   "t": "See it done keeps Books' fact tiles (value + words on a tinted tile) and gains a working area for calculations (SID.3) (Hithesh)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "Step by step's start button reads \"Let's go step by step\" (Hithesh)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "Step by step start card reads \"4 steps to the answer. Read the question first.\" with the real count (Hithesh)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "Transitions between forms drafted, T.1 to T.7, with animated previews (Hithesh asked; to confirm)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "Transitions T.1 to T.7 rebuilt on Mock C's motion: 750 ms morph for what stays, arrivals from outside, 260 ms fades, the frame pulse and sweep on every change of form (Hithesh)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "Transition previews rebuilt on Mock C's own CSS (its .fx border flash keyframes, its curves and timings) instead of a hand-drawn copy; highlight sits behind the question words, card text centred, moves continue from one another."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "Canvas surfaces: only the current step's tile and the step card keep a box; the question, the picture and everything else are transparent (Hithesh)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "The two boxes (current step tile, step card) are fill and shadow only, no stroke; the lavender is gone from the transition previews (Hithesh)."
+  },
+  {
+   "d": "26 Dec 2026",
+   "t": "When words in the question are highlighted, the rest of the question fades to 30% (Hithesh)."
+  },
+  {
+   "d": "28 Dec 2026",
+   "t": "The question statement goes to 24 at 800 weight, centred (page tokens --gr-fs-question, --gr-fw-question); a long one steps down to 22, then 20. Row 1 keeps 146 for now (Hithesh)."
+  }
  ]
 }</script>
 <script>
@@ -3802,9 +3806,9 @@
 
   /* Placeholder contents, drawn in canvas px. Option box: 358 x 48 min, 14 padding, 28 letter badge, 14 apart (Relay ch. 15 / .cc-option-box). */
   function T(x,y,t,c,sz,anc){ return '<text class="'+(c||'ph')+'" x="'+x+'" y="'+y+'"'+(sz?' style="font-size:'+sz+'px"':'')+(anc?' text-anchor="'+anc+'"':'')+'>'+esc(t)+'</text>'; }
-  function Q(){ return T(640,16+29,'Placeholder question, statement 30 at 600 weight, centred.','qs',null,'middle')
-    + T(640,54+29,'Three lines fit in row 1, 20.28% of the height:','qs',null,'middle')
-    + T(640,92+29,'3 × 38 = 114, plus 16 px above and below, makes 146 of 720.','qs',null,'middle'); }
+  function Q(){ return T(640,28+23,'Placeholder question, statement 24 at 800 weight, centred.','qs',null,'middle')
+    + T(640,58+23,'Three lines fit in row 1, 20.28% of the height:','qs',null,'middle')
+    + T(640,88+23,'3 × 30 = 90, inside the 114 the band allows; 146 of 720 with padding.','qs',null,'middle'); }
   function OPT(x,y,l){ return '<rect class="opt" x="'+x+'" y="'+y+'" width="358" height="48" rx="10"/><rect class="badge" x="'+(x+14)+'" y="'+(y+10)+'" width="28" height="28" rx="6"/>'
     + T(x+28,y+30,l,'bl',16,'middle') + T(x+56,y+31,'Option '+l+' text','ot'); }
   function OPTS(x,y,n){ var r=''; for(var i=0;i<n;i++) r+=OPT(x,y+i*62,'ABCD'[i]); return r; }
