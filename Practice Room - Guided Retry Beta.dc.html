@@ -234,9 +234,9 @@
   @keyframes recpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
   /* --- question set: same type ramp as the Practice Room --- */
   .pq-q{font-size:var(--mantine-h2-font-size,26px);line-height:1.25;}
-  .pq-lbl{font-size:22px;line-height:1.25;}
-  .pq-let{font-size:15px;line-height:1.25;}
-  .pq-mark{font-size:var(--mantine-font-size-md,16px);}
+  .pq-lbl:not(.cc-option-label){font-size:22px;line-height:1.25;}
+  .pq-let:not(.cc-option-letter){font-size:15px;line-height:1.25;}
+  .pq-mark:not(.cc-option-mark){font-size:var(--mantine-font-size-md,16px);}
   .pq-btn{font-size:var(--gr-fs-lead);line-height:1.25;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s cubic-bezier(.2,.8,.3,1),background-color .15s ease !important;}
   .cc-button.pq-lift{transform:translateY(calc(-1 * var(--cc-edge-height,6px)));}
   .cc-button.pq-lift:not(:disabled):active{transform:translateY(0);box-shadow:0 0 0 var(--cc-button-edge);transition-duration:70ms !important;}
@@ -259,6 +259,29 @@
   .vh-frame::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;border:2px solid transparent;pointer-events:none;background-image:linear-gradient(180deg,var(--vh-ring) 0%,var(--vh-ring) 12%,rgba(255,255,255,0) 92%);background-origin:border-box;background-clip:border-box;background-repeat:no-repeat;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box;}
   @keyframes vhPage{from{opacity:0}to{opacity:1}}
   .vh-page{animation:vhPage .35s ease both;}
+  /* Mock C: the panel has no frame; the step's instruction sits on one card across the top, the picture below on the left and the answers
+     beside it, centred on it. A new step keeps the card where it is and slides its words in; the answers slide in after them. */
+  .vh-frame::after{content:none;}
+  .gr-in2>div:not(:has(*)){display:none!important}
+#qsDesign [data-gr] .cc-button.pq-btn{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease,transform .1s ease!important}
+.gr-in2{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;justify-content:safe center!important;scrollbar-width:thin;padding:4px 6px 4px 0;box-sizing:border-box}
+.gr-card{display:flex;align-items:center;justify-content:center;height:92px;box-sizing:border-box;padding:16px;border-radius:18px;background:#ffffff;box-shadow:0 12px 28px -14px rgba(76,56,160,.5);overflow:hidden;text-align:center;}
+  @keyframes grIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+  .gr-in{animation:grIn .55s cubic-bezier(.2,.8,.2,1) .12s both;}
+  .gr-in2{animation:grIn .55s cubic-bezier(.2,.8,.2,1) .26s both;}
+  /* the form's name, plain text: Step by step, See it done (On your own has none) */
+  @keyframes grLab{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+  .gr-lab{animation:grLab .6s cubic-bezier(.2,.8,.2,1) .15s both;}
+  /* a change of form: a light ring pulses out from the working area and a sheen sweeps across it */
+  .gr-fx{position:absolute;inset:0;border-radius:24px;pointer-events:none;overflow:hidden;opacity:0;animation:grFx 1.2s ease-out;}
+  .gr-fx::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(110%);animation:grSw 1s ease-out;}
+  @keyframes grFx{0%{opacity:1;box-shadow:inset 0 0 0 3px rgba(121,80,242,.55),0 0 0 0 rgba(121,80,242,.35)}70%{opacity:1;box-shadow:inset 0 0 0 1px rgba(121,80,242,.12),0 0 0 36px rgba(121,80,242,0)}100%{opacity:0}}
+  @keyframes grSw{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+  /* the first-time cue on a picture or an answer: a ripple where to tap (in place of the books' hand) */
+  .cc-hint svg{display:none!important;}
+  .cc-hint::before{content:"";position:absolute;left:37.5%;top:6.25%;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;border-radius:50%;border:1px solid #7950f2;animation:grRip 1.1s cubic-bezier(.25,.6,.35,1) infinite;pointer-events:none;}   /* the kit's own hint where it is still used (a slider): drawn on a board scaled about 2x, so half size and a 1px line here */
+  @keyframes grRip{0%{transform:scale(.35);opacity:.85}100%{transform:scale(1);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.gr-in,.gr-in2,.gr-lab,.gr-fx,.gr-fx::before{animation:none;}.gr-fx{display:none;}.cc-hint::before{animation:none;opacity:.8;}}
   /* the box keeps one ring colour that can change smoothly: purple for steps, blue for See it done, back to the feedback colour */
   @property --vh-ring{syntax:'<color>';inherits:true;initial-value:transparent;}
   @keyframes seeW{from{opacity:0}to{opacity:1}}
@@ -287,6 +310,50 @@
 
   .cc-button:not(:disabled):not([data-variant=ghost]):not([style*="box-shadow: none"]){transform:translateY(calc(-1 * var(--cc-edge-height,6px)));transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s cubic-bezier(.2,.8,.3,1),background-color .15s ease;}
   .cc-button:not(:disabled):not([data-variant=ghost]):not([style*="box-shadow: none"]):active{transform:translateY(0);box-shadow:0 0 0 var(--cc-button-edge);transition-duration:70ms;}
+
+  /* ---- Practice answer types, Content Canvas 15 (relay design system, "this chapter is the one practice reads"; Guided Retry layout rules: answer options 20 / 500).
+     The option box: a white face, a 2 px --cc-line2 border and a 3 px edge under it, 12 px corners, at least 56 tall, 14 px apart.
+     Hover: border and edge light violet. Picked: a 3 px blue border (--cc-select), the edge spent. Right / wrong: the verdict's tint, ink and border, no edge,
+     a 26 px badge over the top-right corner; wrong shakes once, 3 px. Shown: as right, dashed. Out of play: flat and grey. */
+  #qsDesign .cc-option-box{display:grid;grid-template-columns:22px 1fr 22px;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:2px solid var(--cc-line2);border-radius:var(--cc-r-row);background:var(--cc-surface);box-shadow:0 3px 0 var(--cc-line2);color:var(--cc-ink);text-align:center;transition:border-color .15s,background-color .15s,box-shadow .15s,transform .1s}
+  #qsDesign .cc-option-box .cc-option-label{font-size:20px;font-weight:var(--cc-w-content);line-height:1.25;text-align:center}
+  #qsDesign .cc-option-box .cc-option-letter{border:none;background:var(--cc-surface2);color:var(--cc-muted);font-size:12px;font-weight:700}
+  #qsDesign .cc-option-box[data-state=default]:hover:not([disabled]){border-color:var(--cc-fill2);box-shadow:0 3px 0 var(--cc-fill2)}
+  #qsDesign .cc-option-box[data-state=default]:active:not([disabled]){border-color:var(--cc-fill2);box-shadow:none;transform:translateY(3px)}
+  #qsDesign .cc-option-box[data-state=selected]{border-color:var(--cc-select);background:var(--cc-surface);box-shadow:inset 0 0 0 1px var(--cc-select)}
+  #qsDesign .cc-option-box[data-state=selected] .cc-option-letter{background:var(--cc-base);color:var(--cc-on-base)}
+  #qsDesign .cc-option-box:is([data-state=correct],[data-state=wrong],[data-state=revealed],[data-state=muted],[data-state=excluded]){box-shadow:none}
+  #qsDesign .cc-option-box:is([data-state=correct],[data-state=wrong],[data-state=revealed]){z-index:2}
+  #qsDesign .cc-option-box[data-state=correct]{border-color:var(--cc-correct-mark);background:var(--cc-correct-tint);color:var(--cc-correct-ink)}
+  #qsDesign .cc-option-box[data-state=wrong]{border-color:var(--cc-wrong-mark);background:var(--cc-wrong-tint);color:var(--cc-wrong-ink);animation:cc15Shake .32s ease-in-out 1}
+  #qsDesign .cc-option-box[data-state=revealed]{border-color:var(--cc-correct-mark);border-style:dashed;background:var(--cc-correct-tint);color:var(--cc-correct-ink)}
+  #qsDesign .cc-option-box:is([data-state=correct],[data-state=revealed]) .cc-option-letter{background:var(--cc-correct-mark);color:#fff}
+  #qsDesign .cc-option-box[data-state=wrong] .cc-option-letter{background:var(--cc-wrong-mark);color:#fff}
+  #qsDesign .cc-option-box:is([data-state=correct],[data-state=wrong],[data-state=revealed]) .cc-option-label{color:inherit}
+  #qsDesign .cc-option-box:is([data-state=muted],[data-state=excluded]){border-color:var(--cc-line);background:var(--cc-surface2);color:var(--cc-faint)}
+  #qsDesign .cc-option-box:is([data-state=muted],[data-state=excluded]) .cc-option-label{color:var(--cc-faint)}
+  #qsDesign .cc-option-box .cc-option-mark{font:800 15px/26px Roboto,sans-serif}
+  #qsDesign .cc-option-box[data-state=correct] .cc-option-mark{background:var(--cc-correct-mark)}
+  #qsDesign .cc-option-box[data-state=wrong] .cc-option-mark{background:var(--cc-wrong-mark)}
+  #qsDesign .cc-option-box[data-state=revealed] .cc-option-mark{visibility:hidden}
+  #qsDesign .cc-option-box.cc15-tile{display:block;aspect-ratio:4/3;min-height:0;padding:22px 28px;cursor:pointer}
+  #qsDesign .cc-option-box.cc15-tile .cc-option-letter{position:absolute;left:9px;top:9px;width:22px;height:22px;display:grid;place-items:center}
+  #qsDesign .cc-option-box.cc15-tile[data-badge=square] .cc-option-letter{border-radius:6px}
+  #qsDesign input.cc15-num::placeholder{font-size:20px;font-weight:500;color:var(--cc-faint,#868e96);}
+#qsDesign .cc15-pad{display:grid;grid-template-columns:repeat(5,44px);gap:8px;padding:8px;border-radius:20px;background:var(--cc-surface,#fff);box-shadow:0 14px 30px -12px rgba(70,46,146,.34),0 3px 8px -3px rgba(70,46,146,.16);}
+#qsDesign .cc15-pad button{height:44px;min-width:0;border:none;border-radius:var(--cc-r-row,12px);background:var(--cc-neutral-face);box-shadow:inset 0 0 0 1px var(--cc-neutral-edge),0 3px 0 var(--cc-neutral-edge);font-family:inherit;font-size:24px;font-weight:800;line-height:1;color:var(--cc-ink,#212529);cursor:pointer;padding:0;display:grid;place-items:center;}
+#qsDesign .cc15-pad button:active{transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--cc-neutral-edge);}
+#qsDesign .cc15-pad button .ti{font-size:24px;}
+#qsDesign .cc15-pad button.del{color:var(--cc-base,#5f3dc4);}
+#qsDesign .cc15-pad.off{box-shadow:none;background:var(--cc-surface2,#f1f3f5);}
+#qsDesign .cc15-pad.off button{background:var(--cc-surface2,#f1f3f5);box-shadow:inset 0 0 0 1px var(--cc-line,#dee2e6);color:var(--cc-faint,#adb5bd);cursor:default;transform:none;}
+#qsDesign .cc15-box{width:58px;height:56px;box-sizing:border-box;border-radius:var(--cc-r-row,12px);border:2px dashed var(--cc-line2,#ced4da);background:var(--cc-surface,#fff);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--cc-ink,#212529);cursor:pointer;}
+#qsDesign .cc15-box.has{border-style:solid;border-color:var(--cc-fill2,#d0bfff);}
+#qsDesign .cc15-box.sel{border:2px solid var(--cc-base,#5f3dc4);outline:var(--cc-ring,3px) solid var(--cc-attn,#f0c419);outline-offset:4px;}
+#qsDesign .cc15-box.given{border:2px solid var(--cc-line,#dee2e6);background:var(--cc-surface2,#f1f3f5);color:var(--cc-muted,#626975);cursor:default;}
+#qsDesign .cc15-field{min-width:160px;max-width:460px;height:56px;padding:0 16px;box-sizing:border-box;border-radius:var(--cc-r-shape,14px);border:2px solid var(--cc-fill2,#d0bfff);background:var(--cc-surface,#fff);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--cc-ink,#212529);}
+@keyframes cc15Shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  @media (prefers-reduced-motion:reduce){#qsDesign .cc-option-box{animation:none!important}}
 </style>
 <script src="practice-boards.js?v=1793011829170"></script>
 <script src="./beta-soon.js"></script>
@@ -755,7 +822,7 @@
         <!-- QUESTION SET · 7 questions, every answer format, no hint panel -->
         <sc-if value="{{ isQset }}" hint-placeholder-val="{{ false }}">
           <div class="cc-theme" style="position:absolute;inset:0;overflow:hidden;container-type:size;background:transparent;">
-          <div id="qsDesign" style="position:absolute;top:0;left:0;width:1280px;height:720px;transition:transform .42s cubic-bezier(.4,0,.2,1),left .42s cubic-bezier(.4,0,.2,1);transform-origin:top left;transform:scale(min(calc(100cqw / 1280px), calc(100cqh / 720px)));display:flex;flex-direction:column;padding:0 48px;box-sizing:border-box;">
+          <div id="qsDesign" style="position:absolute;top:0;left:0;width:1280px;height:720px;transition:transform .42s cubic-bezier(.4,0,.2,1),left .42s cubic-bezier(.4,0,.2,1);transform-origin:top left;transform:scale(min(calc(100cqw / 1280px), calc(100cqh / 720px)));display:flex;flex-direction:column;padding:0;box-sizing:border-box;">
             <sc-if value="{{ vyBrOn }}" hint-placeholder-val="{{ false }}">
   <div class="popin" style="position:absolute;inset:0;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 72px 96px;">
     <div style="position:relative;width:150px;height:150px;flex:none;">
@@ -891,7 +958,7 @@
             
 
 
-            <div data-band="chrome" style="flex:none;height:32px;display:flex;align-items:center;justify-content:center;">
+            <div data-band="chrome" style="position:absolute;left:50%;bottom:100%;width:calc(1280px * var(--qs-sc,1));height:32px;transform:translateX(-50%) scale(var(--qs-inv,1));transform-origin:bottom center;display:flex;align-items:center;justify-content:center;z-index:6;">
               <sc-if value="{{ isQset }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;align-items:center;justify-content:center;gap:40px;visibility:{{ qsBodyVis }};">
                   <span style="font-size:var(--fs-body,16px);font-weight:700;color:#5f3dc4;white-space:nowrap;">{{ qsSetTxt }}</span>
@@ -904,10 +971,10 @@
                 </div>
               </sc-if>
             </div>
-            <div id="qsQText" style="flex:none;min-height:120px;max-height:176px;box-sizing:border-box;padding:18px 0;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
-              <div class="pq-q" style="width:100%;font-weight:700;color:{{ qsQInk }};transition:color .4s ease;letter-spacing:-.01em;font-size:{{ qsQFs }};display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;"><sc-for list="{{ qsParts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;text-wrap:balance;"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="1"><span style="border-radius:6px;background:{{ g.bg }};box-shadow:{{ g.sh }};color:{{ g.ink }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .35s ease,box-shadow .35s ease,color .35s ease;">{{ g.t }}</span></sc-for></span></sc-if><sc-if value="{{ p.isF }}" hint-placeholder-val="{{ false }}"><span data-qf="{{ p.key }}" style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 10px;border-radius:12px;line-height:1.05;background:{{ p.bg }};box-shadow:{{ p.sh }};transition:background .3s ease, box-shadow .3s ease;"><span>{{ p.n }}</span><span style="align-self:stretch;height:3px;margin:2px 0;border-radius:2px;background:#212529;"></span><span>{{ p.d }}</span></span></sc-if></sc-for></div>
+            <div id="qsQText" style="flex:none;height:146px;box-sizing:border-box;padding:16px;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:center;visibility:{{ qsBodyVis }};position:relative;z-index:{{ qsQZ }};">
+              <div class="pq-q" style="width:100%;font-weight:600;line-height:1.25;color:{{ qsQInk }};transition:color .4s ease;letter-spacing:-.01em;font-size:{{ qsQFs }};display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;"><sc-for list="{{ qsParts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.isT }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap;text-wrap:balance;"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="1"><span style="border-radius:6px;background:{{ g.bg }};box-shadow:{{ g.sh }};color:{{ g.ink }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .35s ease,box-shadow .35s ease,color .35s ease;">{{ g.t }}</span></sc-for></span></sc-if><sc-if value="{{ p.isF }}" hint-placeholder-val="{{ false }}"><span data-qf="{{ p.key }}" style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 10px;border-radius:12px;line-height:1.05;background:{{ p.bg }};box-shadow:{{ p.sh }};transition:background .3s ease, box-shadow .3s ease;"><span>{{ p.n }}</span><span style="align-self:stretch;height:3px;margin:2px 0;border-radius:2px;background:#212529;"></span><span>{{ p.d }}</span></span></sc-if></sc-for></div>
             </div>
-            <div id="qsBody" style="position:relative;box-sizing:border-box;padding-bottom:{{ qsColPadB }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:minmax(0,1fr);align-items:center;justify-content:center;visibility:{{ qsBodyVis }};transition:grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1);">
+            <div id="qsBody" style="position:relative;box-sizing:border-box;padding-left:{{ qsBodyPadL }};padding-right:16px;padding-bottom:{{ qsColPadB }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:{{ qsBodyRows }};align-content:{{ qsBodyAc }};padding-top:{{ qsBodyPadT }};align-items:center;justify-content:center;visibility:{{ qsBodyVis }};transition:grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1);">
             <div style="min-width:0;min-height:0;box-sizing:border-box;padding-left:{{ qsLeftPadL }};padding-top:{{ qsColShift }};display:flex;flex-direction:column;justify-content:center;">
               <div style="width:100%;flex:none;display:flex;flex-direction:column;align-items:stretch;gap:36px;">
                 <div style="display:flex;flex-direction:column;align-items:stretch;gap:36px;opacity:{{ qsBehindOp }};pointer-events:{{ qsBehindPE }};transition:opacity .2s ease;">
@@ -915,28 +982,31 @@
 
                 <!-- SINGLE + MULTIPLE CHOICE + TRUE/FALSE -->
                 <sc-if value="{{ qsIsChoice }}" hint-placeholder-val="{{ true }}">
-                <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <div class="cc-tokens" data-theme="light" style="flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--cc-gap-inner, 12px);">
                   <sc-for list="{{ qsOptions }}" as="o" hint-placeholder-count="4">
-                    <div onClick="{{ o.onClick }}" class="def-opt" style="width:{{ qsOptW }};max-width:100%;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px;border-radius:10px;cursor:pointer;border:2px solid {{ o.borderColor }};background:{{ o.bg }};box-shadow:0 4px 13px rgba(120,90,200,.08);transition:border-color .18s ease,background .18s ease;">
-                      <div class="pq-let" style="width:30px;height:30px;flex:none;border-radius:{{ o.letterRadius }};display:grid;place-items:center;font-weight:700;background:{{ o.letterBg }};color:{{ o.letterColor }};border:2px solid {{ o.letterBorder }};box-sizing:border-box;">{{ o.letter }}</div>
-                      <div class="pq-lbl" style="flex:1;min-width:0;font-weight:600;color:{{ o.textColor }};text-align:{{ qsOptAlign }};text-wrap:pretty;">{{ o.label }}</div>
-                      <div class="pq-mark" style="width:22px;flex:none;color:{{ o.markColor }};">{{ o.mark }}</div>
-                    </div>
+                    <!-- Content Canvas option (books-kit/content-canvas.css, .cc-option-box; canvas.js createOption): its look and states are the kit's; the page sets only its width -->
+                    <button type="button" onClick="{{ o.onClick }}" class="cc-option-box def-opt" data-cc-part="option" data-badge="{{ o.badge }}" data-state="{{ o.state }}" aria-pressed="{{ o.pressed }}" style="width:{{ qsOptW }};">
+                      <div class="cc-option-letter pq-let" data-cc-part="letter">{{ o.letter }}</div>
+                      <div class="cc-option-label pq-lbl" data-cc-part="label">{{ o.label }}</div>
+                      <div class="cc-option-mark pq-mark" data-cc-part="mark">{{ o.mark }}</div>
+                    </button>
                   </sc-for>
                 </div>
                 </sc-if>
 
-                <!-- PICTURE CHOICE · four 4:5 tiles in a row, each a drawing to pick -->
+                <!-- PICTURE CHOICE · Content Canvas 15 image options: 4:3 option boxes in rows by count (2-3 in one row; 4 = 2+2, 5 = 3+2, 6 = 3+3, 7 = 4+3), 24 apart;
+                     the letter top left (circle for one answer, rounded square for Select all); the picture never changes with the state, only its card does -->
                 <sc-if value="{{ qsIsImgChoice }}" hint-placeholder-val="{{ false }}">
-                  <div style="flex:none;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
-                    <sc-for list="{{ qsImgOpts }}" as="o" hint-placeholder-count="4">
-                      <div onClick="{{ o.onClick }}" role="button" tabindex="0" style="position:relative;flex:none;width:188px;aspect-ratio:4/5;box-sizing:border-box;border-radius:14px;border:2px solid {{ o.borderColor }};background:{{ o.bg }};box-shadow:0 4px 13px rgba(120,90,200,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:18px;transition:border-color .18s ease,background .18s ease;">
-                        <div class="pq-let" style="position:absolute;top:12px;left:12px;width:24px;height:24px;border-radius:{{ o.letterRadius }};display:grid;place-items:center;font-weight:700;background:{{ o.letterBg }};color:{{ o.letterColor }};border:2px solid {{ o.letterBorder }};box-sizing:border-box;">{{ o.letter }}</div>
-                        <div class="pq-mark" style="position:absolute;top:12px;right:14px;color:{{ o.markColor }};font-weight:800;">{{ o.mark }}</div>
-                        <svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;">
-                          <polygon points="{{ o.pts }}" fill="{{ o.fill }}" stroke="{{ o.stroke }}" stroke-width="3" stroke-linejoin="round" style="transition:stroke .3s ease;"></polygon>
+                  <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:24px;">
+                    <sc-for list="{{ qsImgRows }}" as="row" hint-placeholder-count="2">
+                    <div style="display:flex;justify-content:center;gap:24px;">
+                    <sc-for list="{{ row.opts }}" as="o" hint-placeholder-count="3">
+                      <button type="button" onClick="{{ o.onClick }}" class="cc-option-box cc15-tile" data-cc-part="option" data-badge="{{ o.badge }}" data-state="{{ o.state }}" aria-pressed="{{ o.pressed }}" aria-label="{{ o.aria }}" style="width:{{ qsImgW }};">
+                        <div class="cc-option-letter" data-cc-part="letter">{{ o.letter }}</div>
+                        <svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;overflow:visible;">
+                          <polygon points="{{ o.pts }}" fill="{{ o.fill }}" stroke="{{ o.stroke }}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polygon>
                           <sc-if value="{{ o.hasLine }}" hint-placeholder-val="{{ false }}">
-                            <line x1="{{ o.lx1 }}" y1="{{ o.ly1 }}" x2="{{ o.lx2 }}" y2="{{ o.ly2 }}" stroke="{{ o.lineColor }}" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"></line>
+                            <line x1="{{ o.lx1 }}" y1="{{ o.ly1 }}" x2="{{ o.lx2 }}" y2="{{ o.ly2 }}" stroke="{{ o.lineColor }}" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round" vector-effect="non-scaling-stroke"></line>
                           </sc-if>
                           <sc-for list="{{ o.hl }}" as="h" hint-placeholder-count="0">
                             <line x1="{{ h.x1 }}" y1="{{ h.y1 }}" x2="{{ h.x2 }}" y2="{{ h.y2 }}" stroke="{{ h.c }}" stroke-width="5" stroke-linecap="round" style="animation:popIn .35s cubic-bezier(.2,.8,.3,1) both;"></line>
@@ -945,7 +1015,10 @@
                             <path d="{{ a.d }}" fill="none" stroke="{{ a.c }}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                           </sc-for>
                         </svg>
-                      </div>
+                        <div class="cc-option-mark" data-cc-part="mark">{{ o.mark }}</div>
+                      </button>
+                    </sc-for>
+                    </div>
                     </sc-for>
                   </div>
                 </sc-if>
@@ -956,7 +1029,7 @@
                     <div style="width:{{ qsBarW }};max-width:100%;display:flex;align-items:flex-start;gap:12px;transition:width .3s ease;">
                       <div data-kb-field="1" class="{{ qsDisCls }}" style="position:relative;flex:1;min-width:0;border-radius:14px;border:2px solid {{ qsFieldBorder }};background:{{ qsFieldBg }};box-shadow:{{ qsBarSh }};overflow:hidden;transition:box-shadow .25s ease,border-color .2s ease;">
                         <div style="position:relative;height:52px;">
-                          <input value="{{ qsVal }}" onChange="{{ qsOnField }}" onKeyDown="{{ qsOnFieldKey }}" readOnly="{{ qsFieldRO }}" placeholder="{{ qsPlaceholder }}" class="pq-lbl" style="width:100%;height:52px;box-sizing:border-box;padding:0 96px;border:none;background:transparent;font-family:inherit;font-weight:600;color:{{ qsDisInk }};text-decoration:{{ qsDisDeco }};text-decoration-color:#fa5252;text-decoration-thickness:2px;opacity:{{ qsDisOp }};transition:opacity .35s ease, color .2s ease;text-align:center;outline:none;" />
+                          <input value="{{ qsVal }}" onChange="{{ qsOnField }}" onKeyDown="{{ qsOnFieldKey }}" readOnly="{{ qsFieldRO }}" placeholder="{{ qsPlaceholder }}" class="pq-lbl cc15-num" style="width:100%;height:52px;box-sizing:border-box;padding:0 96px;border:none;background:transparent;font-family:inherit;font-weight:800;font-size:24px;color:{{ qsDisInk }};text-decoration:{{ qsDisDeco }};text-decoration-color:#fa5252;text-decoration-thickness:2px;opacity:{{ qsDisOp }};transition:opacity .35s ease, color .2s ease;text-align:center;outline:none;" />
                           <div style="position:absolute;top:50%;right:8px;transform:translateY(-50%);display:flex;gap:6px;">
                             <div onClick="{{ qsKbToggle }}" role="button" aria-label="On-screen keyboard" title="On-screen keyboard" style="width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:{{ qsKbBg }};color:{{ qsKbColor }};cursor:pointer;transition:background .15s ease,color .15s ease;"><i class="ti ti-keyboard" style="font-size:19px;"></i></div>
                             <div style="position:relative;">
@@ -1250,9 +1323,11 @@
 
                 </div>
                 <sc-if value="{{ vhWide }}" hint-placeholder-val="{{ false }}">
-                <div id="vhBox" class="vh-frame" data-noflip="1" style="--vh-ring:{{ vhRingC }};position:absolute;left:{{ vhBoxL }};top:{{ vhBoxT }};bottom:{{ vhBoxB }};width:{{ vhBoxW }};z-index:6;box-sizing:border-box;display:flex;border-radius:16px;border:2px solid transparent;background-image:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0) 100%);background-origin:border-box;background-repeat:no-repeat;box-shadow:0 -10px 26px -18px {{ vhRingG }};overflow:{{ vhBoxOv }};transition:left .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),top .76s cubic-bezier(.65,0,.35,1),bottom .76s cubic-bezier(.65,0,.35,1),--vh-ring .6s ease,box-shadow .6s ease;">
+                <div id="vhBox" class="vh-frame" data-noflip="1" style="--vh-ring:{{ vhRingC }};position:absolute;left:{{ vhBoxL }};top:{{ vhBoxT }};bottom:{{ vhBoxB }};width:{{ vhBoxW }};z-index:6;box-sizing:border-box;display:flex;border-radius:16px;border:2px solid transparent;box-shadow:none;overflow:{{ vhBoxOv }};transition:left .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),top .76s cubic-bezier(.65,0,.35,1),bottom .76s cubic-bezier(.65,0,.35,1),--vh-ring .6s ease,box-shadow .6s ease;">
+                  <div key="{{ grFxKey }}" class="gr-fx" aria-hidden="true" style="top:{{ grFxT }};"></div>
+                  <div key="{{ grLabKey }}" class="gr-lab" style="position:absolute;left:{{ grLabL }};top:{{ grLabT }};z-index:9;display:inline-flex;align-items:center;gap:8px;height:24px;font-size:var(--gr-fs-small);font-weight:700;color:#5f3dc4;white-space:nowrap;pointer-events:none;"><i style="width:8px;height:8px;border-radius:50%;background:#7950f2;"></i>{{ grFormName }}</div>
                   <sc-if value="{{ vhPageOn }}" hint-placeholder-val="{{ true }}">
-                  <div class="vh-fade" style="flex:none;width:196px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:20px 0 16px 8px;overflow:hidden;scrollbar-width:none;">
+                  <div class="vh-fade" style="flex:none;width:20%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:56px 16px 16px;overflow:hidden;scrollbar-width:none;">
                     <sc-for list="{{ vhRail }}" as="r" hint-placeholder-count="5">
                       <sc-if value="{{ r.isAct }}" hint-placeholder-val="{{ true }}">
                         <div style="display:flex;align-items:center;gap:9px;height:30px;padding:0 6px;font-size:var(--gr-fs-small);font-weight:{{ r.aW }};color:{{ r.aTxt }};white-space:nowrap;">
@@ -1260,15 +1335,19 @@
                         </div>
                       </sc-if>
                       <sc-if value="{{ r.isStep }}" hint-placeholder-val="{{ false }}">
-                        <button onClick="{{ r.go }}" style="position:relative;display:flex;flex:1 1 0;align-items:center;gap:10px;min-height:30px;max-height:56px;margin-left:12px;padding:1px 12px 1px 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:600;text-align:left;cursor:{{ r.cur }};overflow:hidden;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
+                        <button onClick="{{ r.go }}" style="position:relative;display:flex;flex:0 1 56px;align-items:center;gap:10px;min-height:30px;max-height:56px;margin-left:0;padding:1px 12px 1px 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:600;text-align:left;cursor:{{ r.cur }};overflow:hidden;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
                         <span style="flex:none;width:28px;height:28px;border-radius:50%;background:{{ r.dot }};color:{{ r.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.n }}</span>{{ r.label }}
                         <span style="position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:999px;background:{{ r.track }};overflow:hidden;"><span key="{{ r.key }}" class="{{ r.cls }}" style="position:absolute;inset:0 auto 0 0;width:0;background:{{ vhAccent }};animation-duration:{{ r.dur }};animation-play-state:{{ r.ps }};"></span></span>
                       </button>
                       </sc-if>
                     </sc-for>
                   </div>
-                  <div key="{{ vhPageKey }}" class="vh-page" style="flex:1;min-width:0;display:grid;grid-template-columns:{{ vhPageCols }};grid-template-rows:{{ vhPageRows }};column-gap:24px;row-gap:12px;padding:20px 20px 16px;">
-                    <div style="grid-column:1;grid-row:1;min-width:0;min-height:0;display:{{ vhMidDisp }};flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+                  <div key="{{ vhPageKey }}" style="flex:1;min-width:0;display:grid;grid-template-columns:{{ vhPageCols }};grid-template-rows:{{ vhPageRows }};column-gap:{{ vhPageGap }};row-gap:16px;padding:16px;">
+                    <div class="gr-card" style="grid-column:1 / -1;grid-row:1;"><div class="gr-in" style="display:flex;flex-direction:column;align-items:center;">
+                      <div style="max-width:900px;font-size:{{ vhTitleFs }};font-weight:600;line-height:1.3;color:#212529;letter-spacing:-.01em;text-wrap:balance;">{{ vhTitle }}</div>
+                      <sc-if value="{{ vhFbOn }}" hint-placeholder-val="{{ false }}"><div key="{{ vhCoachKey }}" class="vh-say" style="display:flex;align-items:center;justify-content:center;gap:8px;max-width:900px;margin-top:6px;color:{{ vhCoachColor }};font-size:var(--gr-fs-body);font-weight:500;line-height:1.4;text-wrap:pretty;"><i class="ti {{ vhCoachIcon }}" style="flex:none;font-size:18px;"></i><span>{{ vhCoach }}</span></div></sc-if>
+                    </div></div>
+                    <div style="grid-column:{{ vhMidCol }};grid-row:2;min-width:0;min-height:0;display:{{ vhMidDisp }};flex-direction:column;align-items:center;justify-content:{{ vhMidJc }};gap:12px;">
                       <sc-if value="{{ vhArtCmp }}" hint-placeholder-val="{{ false }}"><div class="vh-page" style="position:relative;width:100%;max-width:520px;"><sc-for list="{{ vhCmpBars }}" as="r" hint-placeholder-count="0"><div style="position:absolute;left:6.5%;top:{{ r.top }};transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:22px;font-weight:700;line-height:1.1;color:{{ r.c }};"><span>{{ r.n }}</span><span style="align-self:stretch;height:2px;margin:2px -4px;background:{{ r.c }};"></span><span>{{ r.d }}</span></div></sc-for><svg viewBox="0 0 520 236" width="100%" style="display:block;overflow:visible;"><sc-for list="{{ vhCmpSegs }}" as="g" hint-placeholder-count="0"><rect x="{{ g.x }}" y="{{ g.y }}" width="{{ g.w }}" height="64" rx="4" fill="{{ g.f }}" stroke="#343a40" stroke-width="1.5" style="transition:fill .35s ease;"></rect></sc-for><line x1="{{ vhCmpMX }}" y1="8" x2="{{ vhCmpMX }}" y2="226" stroke="#fcc419" stroke-width="3" stroke-dasharray="6 6" style="opacity:{{ vhCmpMOp }};transition:opacity .4s ease;"></line></svg></div></sc-if>
                       <sc-if value="{{ vhArtPar }}" hint-placeholder-val="{{ false }}"><div class="vh-page" style="width:100%;max-width:460px;"><svg viewBox="0 0 460 260" width="100%" style="display:block;overflow:visible;"><line x1="150" y1="70" x2="200" y2="4" stroke="#fd7e14" stroke-width="2" stroke-dasharray="5 6" style="opacity:{{ vhParLegOp }};transition:opacity .4s ease;"></line><line x1="330" y1="70" x2="270" y2="4" stroke="#fd7e14" stroke-width="2" stroke-dasharray="5 6" style="opacity:{{ vhParLegOp }};transition:opacity .4s ease;"></line><polygon points="70,200 390,200 330,70 150,70" fill="#f1f3f5" stroke="#343a40" stroke-width="2.5" stroke-linejoin="round"></polygon><line x1="150" y1="70" x2="330" y2="70" stroke="#7950f2" stroke-width="6" stroke-linecap="round" style="opacity:{{ vhParHlOp }};transition:opacity .4s ease;"></line><line x1="70" y1="200" x2="390" y2="200" stroke="#7950f2" stroke-width="6" stroke-linecap="round" style="opacity:{{ vhParHlOp }};transition:opacity .4s ease;"></line><g fill="none" stroke="#7950f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ vhParHlOp }};transition:opacity .4s ease;"><path d="M233 62 l9 8 l-9 8"></path><path d="M223 192 l9 8 l-9 8"></path></g><text x="240" y="56" text-anchor="middle" font-size="18" font-weight="600" fill="#495057">top</text><text x="230" y="232" text-anchor="middle" font-size="18" font-weight="600" fill="#495057">bottom</text></svg></div></sc-if>
                       <sc-if value="{{ vhFrOn }}" hint-placeholder-val="{{ false }}">
@@ -1294,8 +1373,8 @@
                       </sc-if>
                       <sc-if value="{{ vhFigIn }}" hint-placeholder-val="{{ false }}"><div id="vhFigSlot" style="flex:none;width:{{ vhSlotW }};height:{{ vhSlotH }};"></div></sc-if>
                     </div>
-                    <div style="grid-column:{{ vhSideCol }};grid-row:{{ vhSideRow }};min-width:0;min-height:0;display:flex;flex-direction:{{ vhSideDir }};flex-wrap:{{ vhSideWrap }};align-items:{{ vhSideAlign }};justify-content:safe center;gap:14px 32px;overflow:hidden;">
-                      <div style="flex:0 1 auto;min-width:0;max-width:{{ vhTitleMax }};font-size:var(--gr-fs-heading);font-weight:700;line-height:1.3;color:#212529;letter-spacing:-.01em;text-wrap:pretty;">{{ vhTitle }}</div><div id="bkXpCtl" style="flex:none;width:100%;max-width:{{ vhTitleMax }};"></div>
+                    <div class="gr-in2" style="grid-column:{{ vhSideCol }};grid-row:{{ vhSideRow }};align-self:{{ vhSideAs }};min-width:0;min-height:{{ vhSideMinH }};display:{{ vhSideDisp }};flex-direction:{{ vhSideDir }};flex-wrap:{{ vhSideWrap }};align-items:{{ vhSideAlign }};justify-content:safe center;gap:14px 32px;overflow:hidden;">
+                      <div id="bkXpCtl" style="flex:none;width:100%;max-width:{{ vhTitleMax }};"></div>
                       <sc-if value="{{ vhStructOn }}" hint-placeholder-val="{{ false }}">
                         <div style="align-self:stretch;flex:{{ vhWorkFlex }};min-width:0;display:flex;flex-direction:column;justify-content:center;">
                           <div style="display:flex;flex-direction:column;gap:6px;padding:0;background:transparent;">
@@ -1323,28 +1402,28 @@
                         </div>
                       </sc-if>
                       <sc-if value="{{ vhIsSteps }}" hint-placeholder-val="{{ false }}">
-                        <div style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;pointer-events:{{ vhPadPE }};position:relative;opacity:{{ vhPadOp }};transition:opacity .25s ease;">
+                        <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:{{ vhPadPE }};position:relative;opacity:{{ vhPadOp }};transition:opacity .25s ease;">
                           <sc-if value="{{ vhInFrac }}" hint-placeholder-val="{{ false }}">
                             <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                              <div data-vhbox="num" onClick="{{ vhPickNum }}" style="width:66px;height:42px;box-sizing:border-box;border-radius:10px;background:{{ vhNumBg }};border:{{ vhNumBd }};display:grid;place-items:center;font-size:var(--gr-fs-num);font-weight:700;color:#212529;cursor:pointer;">{{ vhNum }}</div>
-                              <div style="width:78px;height:3px;border-radius:2px;background:#212529;"></div>
-                              <div data-vhbox="den" onClick="{{ vhPickDen }}" style="width:66px;height:42px;box-sizing:border-box;border-radius:10px;background:{{ vhDenBg }};border:{{ vhDenBd }};display:grid;place-items:center;font-size:var(--gr-fs-num);font-weight:700;color:{{ vhDenInk }};cursor:pointer;">{{ vhDen }}</div>
+                              <div data-vhbox="num" onClick="{{ vhPickNum }}" class="cc15-box {{ vhNumCls }}">{{ vhNum }}</div>
+                              <div style="width:66px;height:3px;border-radius:2px;background:var(--cc-ink,#212529);margin:6px 0;"></div>
+                              <div data-vhbox="den" onClick="{{ vhPickDen }}" class="cc15-box {{ vhDenCls }}">{{ vhDen }}</div>
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInNum }}" hint-placeholder-val="{{ false }}">
-                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;align-items:center;gap:8px;"><div data-vhbox="num" style="min-width:96px;height:50px;padding:0 12px;box-sizing:border-box;border-radius:10px;background:#f3f0ff;border:2.5px solid #7048e8;display:grid;place-items:center;font-size:var(--gr-fs-num);font-weight:700;color:#212529;">{{ vhNum }}</div><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--gr-fs-lead);font-weight:600;color:#495057;">{{ vhUnit }}</span></sc-if></div>
+                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;align-items:center;gap:8px;"><div data-vhbox="num" class="cc15-field {{ vhNumFieldCls }}">{{ vhNum }}</div><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--gr-fs-lead);font-weight:600;color:#495057;">{{ vhUnit }}</span></sc-if></div>
                           </sc-if>
                           <sc-if value="{{ vhPadOn }}" hint-placeholder-val="{{ false }}">
-                            <div style="display:grid;grid-template-columns:repeat(6,42px);gap:5px;">
-                              <sc-for list="{{ vhKeys }}" as="k" hint-placeholder-count="12">
-                                <button data-vhkey="{{ k.k }}" onClick="{{ k.go }}" style="height:42px;border:1px solid #dee2e6;border-radius:9px;background:#ffffff;color:#212529;font:inherit;font-size:var(--gr-fs-lead);font-weight:600;cursor:pointer;opacity:{{ k.op }};display:grid;place-items:center;" style-hover="background:#f8f9fa;" style-active="background:#f1f3f5;"><sc-if value="{{ k.isIcon }}" hint-placeholder-val="{{ false }}"><i class="ti {{ k.icon }}" style="font-size:17px;color:#495057;"></i></sc-if>{{ k.label }}</button>
+                            <div class="cc15-pad {{ vhPadCls }}" role="group" aria-label="Number keys">
+                              <sc-for list="{{ vhKeys }}" as="k" hint-placeholder-count="13">
+                                <button type="button" data-vhkey="{{ k.k }}" onClick="{{ k.go }}" class="{{ k.cls }}" aria-label="{{ k.aria }}" style="grid-column:{{ k.col }};"><sc-if value="{{ k.isIcon }}" hint-placeholder-val="{{ false }}"><i class="ti {{ k.icon }}" aria-hidden="true"></i></sc-if>{{ k.label }}</button>
                               </sc-for>
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInChoice }}" hint-placeholder-val="{{ false }}">
-                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;flex-wrap:wrap;gap:8px;max-width:560px;">
+                            <div key="{{ vhShakeKey }}" class="cc-tokens {{ vhShakeCls }}" data-theme="light" style="display:flex;flex-direction:column;align-items:stretch;gap:14px;width:380px;max-width:100%;">
                               <sc-for list="{{ vhChoices }}" as="c" hint-placeholder-count="2">
-                                <button data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" style="display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 18px 8px 12px;box-sizing:border-box;border:{{ c.bd }};border-radius:12px;background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:var(--gr-fs-lead);font-weight:600;text-align:left;cursor:pointer;"><span style="flex:none;width:30px;height:30px;border-radius:7px;background:{{ c.kb }};color:{{ c.kbInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:700;">{{ c.n }}</span>{{ c.t }}</button>
+                                <button type="button" data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" class="cc-option-box" data-cc-part="option" data-badge="letter" data-state="{{ c.state }}" aria-pressed="{{ c.pressed }}" style="width:100%;"><div class="cc-option-letter pq-let" data-cc-part="letter">{{ c.n }}</div><div class="cc-option-label" data-cc-part="label">{{ c.t }}</div><div class="cc-option-mark" data-cc-part="mark">{{ c.mark }}</div></button>
                               </sc-for>
                             </div>
                           </sc-if>
@@ -1362,15 +1441,7 @@
                         </div>
                       </sc-if>
                     </div>
-                    <div style="grid-column:{{ vhCoachCol }};grid-row:{{ vhCoachRow }};min-width:0;min-height:40px;display:flex;align-items:center;gap:16px;">
-                      <div style="flex:1;min-width:0;display:flex;align-items:center;">
-                        <sc-if value="{{ vhFbOn }}" hint-placeholder-val="{{ false }}">
-                          <div key="{{ vhCoachKey }}" class="vh-say" style="display:flex;align-items:center;gap:10px;padding:0;color:{{ vhCoachColor }};font-size:var(--gr-fs-lead);font-weight:500;line-height:1.45;text-wrap:pretty;"><i class="ti {{ vhCoachIcon }}" style="flex:none;font-size:22px;"></i><span>{{ vhCoach }}</span></div>
-                        </sc-if>
-                      </div>
-                      <span style="display:none"></span>
-                    </div>
-                  </div>
+                                      </div>
                   </sc-if>
                   <!-- See it done: the step panel's own box, grown over the question and the buttons. The question stays where it is (it sits above the box);
                        the picture is back in its own place on the left. The facts so far and one line sit to its right. -->
@@ -1388,14 +1459,15 @@
                     </sc-if>
                     <div style="position:absolute;left:{{ seeColL }};top:{{ seeColT }};width:{{ seeColW }};min-height:{{ seeColH }};max-height:{{ seeColMax }};display:flex;flex-direction:column;justify-content:center;gap:24px;">
                       <div class="see-chips" style="display:{{ seeChipsDisp }};grid-template-columns:{{ seeChipCols }};gap:8px;opacity:{{ seeChipsOp }};transition:opacity .35s ease;">
-                        <sc-for list="{{ seeChips }}" as="c" hint-placeholder-count="2"><div class="{{ c.cls }}" style="display:flex;align-items:center;gap:14px;min-width:0;min-height:{{ seeChipH }};padding:4px 14px;box-sizing:border-box;border-radius:12px;background:#f3f0ff;"><span style="flex:none;min-width:32px;font-size:{{ seeChipFs }};font-weight:800;line-height:1;color:#5f3dc4;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ c.n }}</span><span style="min-width:0;font-size:{{ seeChipLs }};font-weight:600;line-height:1.25;color:#212529;">{{ c.l }}</span></div></sc-for>
+                        <sc-for list="{{ seeChips }}" as="c" hint-placeholder-count="2"><div class="{{ c.cls }}" style="display:flex;align-items:center;gap:14px;min-width:0;min-height:{{ seeChipH }};padding:4px 0;box-sizing:border-box;"><span style="flex:none;min-width:32px;font-size:{{ seeChipFs }};font-weight:800;line-height:1;color:#5f3dc4;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ c.n }}</span><span style="min-width:0;font-size:{{ seeChipLs }};font-weight:600;line-height:1.25;color:#212529;">{{ c.l }}</span></div></sc-for>
                       </div>
-                      <div key="{{ seeKey }}" aria-live="polite" style="font-size:{{ seeSayFs }};font-weight:700;line-height:1.45;color:#212529;text-wrap:pretty;"><span style="border-radius:8px;padding:2px 6px;margin:0 -6px;background:{{ seeSayBg }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s ease;"><sc-for list="{{ seeWords }}" as="w" hint-placeholder-count="6"><span class="see-w" style="animation-delay:{{ w.dl }};">{{ w.t }}</span></sc-for></span></div>
+                      <sc-if value="{{ seeHeroOn }}" hint-placeholder-val="{{ false }}"><div class="see-hero" aria-label="{{ seeHeroAria }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:12px;padding:10px 28px;border-radius:16px;background:#ffffff;border:2px solid #7b61d9;box-shadow:0 12px 28px -14px rgba(76,56,160,.5);color:#5f3dc4;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;animation:pfIn .6s cubic-bezier(.2,.8,.3,1) both;"><sc-if value="{{ seeHeroFrac }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;flex-direction:column;align-items:center;font-size:44px;"><span style="padding:0 8px 4px;">{{ seeHeroN }}</span><span style="align-self:stretch;height:4px;border-radius:2px;background:currentColor;"></span><span style="padding:4px 8px 0;">{{ seeHeroD }}</span></span></sc-if><sc-if value="{{ seeHeroPlain }}" hint-placeholder-val="{{ true }}"><span>{{ seeHeroT }}</span></sc-if><sc-if value="{{ seeHeroUnitOn }}" hint-placeholder-val="{{ false }}"><span style="font-size:24px;font-weight:600;color:#495057;">{{ seeHeroUnit }}</span></sc-if></div></sc-if>
+                      <div key="{{ seeKey }}" aria-live="polite" style="font-size:{{ seeSayFs }};font-weight:600;line-height:1.45;color:#212529;text-wrap:pretty;"><span style="border-radius:8px;padding:2px 6px;margin:0 -6px;background:{{ seeSayBg }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s ease;"><sc-for list="{{ seeWords }}" as="w" hint-placeholder-count="6"><span class="see-w" style="animation-delay:{{ w.dl }};">{{ w.t }}</span></sc-for></span></div>
                     </div>
-                    <div class="see-ctl" style="position:absolute;left:0;right:0;bottom:20px;height:56px;display:flex;align-items:center;justify-content:center;gap:16px;">
+                    <div class="see-ctl" style="position:absolute;left:0;right:0;top:524px;height:48px;display:flex;align-items:center;justify-content:center;gap:16px;">
                       <sc-if value="{{ seeDotsOn }}" hint-placeholder-val="{{ true }}">
                         <div style="display:flex;align-items:center;gap:8px;">
-                          <sc-for list="{{ seeDots }}" as="d" hint-placeholder-count="5"><button onClick="{{ d.go }}" class="see-btn" aria-label="{{ d.aria }}" style="width:{{ d.w }};height:8px;padding:0;border:none;border-radius:999px;background:{{ d.bg }};cursor:pointer;transition:width .3s ease,background .3s ease;"></button></sc-for>
+                          <sc-for list="{{ seeDots }}" as="d" hint-placeholder-count="5"><button onClick="{{ d.go }}" class="see-btn" aria-label="{{ d.aria }}" style="width:{{ d.w }};height:8px;padding:0;border:none;border-radius:999px;background:{{ d.bg }};cursor:pointer;transition:width .5s cubic-bezier(.65,0,.25,1),background-color .5s ease;"></button></sc-for>
                         </div>
                         <button onClick="{{ seeReplay }}" class="see-btn" aria-label="Start again" title="Start again" style="width:40px;height:40px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:transparent;color:#6b6790;cursor:pointer;" style-hover="color:#212529;"><i class="ti ti-rotate" style="font-size:20px;"></i></button>
                       </sc-if>
@@ -1403,8 +1475,8 @@
                         <button onClick="{{ seeReplay }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:none;border-radius:12px;background:transparent;color:#6b6790;font:inherit;font-size:var(--gr-fs-body);font-weight:700;cursor:pointer;" style-hover="background:rgba(73,80,87,.06);color:#212529;"><i class="ti ti-rotate" style="font-size:18px;"></i>See it again</button>
                       </sc-if>
                     </div>
-                    <button onClick="{{ seePrev }}" class="see-btn see-side" aria-label="Back" style="position:absolute;left:-28px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:#212529;cursor:pointer;visibility:{{ seePrevVis }};"><i class="ti ti-chevron-left" style="font-size:26px;"></i></button>
-                    <button id="seeNext" onClick="{{ seeNext }}" class="see-btn see-side {{ seeNextCls }}" aria-label="Next" style="position:absolute;right:-28px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:{{ seeNextBg }};box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:{{ seeNextInk }};cursor:pointer;visibility:{{ seeNextVis }};transition:background .3s ease,color .3s ease;"><i class="ti ti-chevron-right" style="font-size:26px;"></i></button>
+                    <button onClick="{{ seePrev }}" class="see-btn see-side" aria-label="Back" style="position:absolute;left:14px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:#212529;cursor:pointer;visibility:{{ seePrevVis }};"><i class="ti ti-chevron-left" style="font-size:26px;"></i></button>
+                    <button id="seeNext" onClick="{{ seeNext }}" class="see-btn see-side {{ seeNextCls }}" aria-label="Next" style="position:absolute;right:14px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:{{ seeNextBg }};box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:{{ seeNextInk }};cursor:pointer;visibility:{{ seeNextVis }};transition:background .3s ease,color .3s ease;"><i class="ti ti-chevron-right" style="font-size:26px;"></i></button>
                   </div>
                   </sc-if>
                 </div>
@@ -1418,9 +1490,9 @@
                     </div>
                   </sc-if>
                 </div>
-                <div data-noflip="1" style="position:{{ qsActPos }};left:0;right:0;bottom:{{ qsActBottom }};height:{{ qsActH }};align-content:center;z-index:5;flex:none;display:{{ qsActDisp }};grid-template-rows:{{ qsActGrid }};margin-top:{{ qsActMt }};opacity:{{ qsActOp }};visibility:{{ qsActVis }};transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),margin-top .34s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility .34s;">
-                <div style="min-height:0;overflow:hidden;display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 12px 4px;margin:-8px -12px 0;">
-                  <div style="display:flex;justify-content:center;min-width:180px;">
+                <div data-noflip="1" data-vyrow="1" style="position:{{ qsActPos }};left:50%;top:100%;width:calc(100% * var(--qs-sc,1));transform:translateX(-50%) scale(var(--qs-inv,1));transform-origin:top center;bottom:{{ qsActBottom }};height:{{ qsActH }};align-content:center;z-index:5;flex:none;display:{{ qsActDisp }};grid-template-rows:{{ qsActGrid }};margin-top:{{ qsActMt }};opacity:{{ qsActOp }};visibility:{{ qsActVis }};transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),margin-top .34s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility .34s;">
+                <div style="min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;column-gap:16px;padding:10px 12px 2px;margin:-8px -12px 0;">
+                  <div data-gr="pri" style="grid-column:2;grid-row:1;display:flex;justify-content:center;min-width:180px;">
                   <sc-if value="{{ qsUnsubmitted }}" hint-placeholder-val="{{ true }}">
                     <button onClick="{{ qsSubmit }}" class="cc-button pq-btn {{ qsMainLift }} {{ qsSubShkCls }}" data-cc-kind="control" data-state="{{ qsMainSubState }}" disabled="{{ qsMainSubOff }}" style="min-width:180px;box-shadow:{{ qsMainSubSh }};font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><sc-if value="{{ qsSubIco }}" hint-placeholder-val="{{ false }}"><i class="ti ti-rotate" style="font-size:19px;"></i></sc-if>{{ qsSubmitLabel }}</button>
                   </sc-if>
@@ -1432,11 +1504,13 @@
                   </sc-if>
                   </div>
 
+                  <div data-gr="sec" style="grid-column:3;grid-row:1;display:flex;justify-content:flex-start;align-items:center;gap:16px;min-width:0;">
                   <div style="display:{{ qsRetryNextDisp }};justify-content:flex-start;">
                     <button onClick="{{ qsNext }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:var(--gr-fs-lead);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsNextLabel }}</button>
                   </div>
                   <div style="display:{{ qsSkipDisp }};justify-content:flex-start;min-width:{{ qsSkipSlotW }};">
                     <button onClick="{{ qsSkip }}" disabled="{{ qsSkipOff }}" tabIndex="{{ qsSkipTab }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:64px;min-height:64px;padding:20px 28px;border:none;border-radius:var(--cc-r-shape,20px);background:transparent;color:#495057;font:inherit;font-size:var(--gr-fs-lead);line-height:1.25;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease;" style-hover="background:rgba(73,80,87,.06);color:#212529;" style-active="background:rgba(73,80,87,.1);">{{ qsSkipLabel }}</button>
+                  </div>
                   </div>
 
                 </div>
@@ -1480,7 +1554,7 @@
 
               </sc-if>
               <sc-if value="{{ qsHasFig }}" hint-placeholder-val="{{ false }}">
-                <div id="qsFigCard" style="position:relative;z-index:{{ qsFigZ }};flex:none;margin:{{ qsFigMargin }};max-width:100%;min-height:0;box-sizing:border-box;border-radius:var(--cc-r-shape);background:{{ qsFigBg }};box-shadow:{{ qsFigSh }};transition:background .45s ease,box-shadow .45s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px 20px;overflow:hidden;">
+                <div id="qsFigCard" style="position:relative;z-index:{{ qsFigZ }};flex:none;margin:{{ qsFigMargin }};max-width:100%;min-height:0;box-sizing:border-box;border-radius:var(--cc-r-shape);background:{{ qsFigBg }};box-shadow:{{ qsFigSh }};transition:background .45s ease,box-shadow .45s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px 20px;overflow:{{ qsFigCardOv }};">
                   <div id="qsFigBox" style="position:relative;width:var(--qs-figw,420px);max-width:100%;aspect-ratio:3/2;flex:none;margin:auto 0;">
                   <svg viewBox="0 0 300 200" style="position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;">
                     <sc-for list="{{ qsFigPolys }}" as="p" hint-placeholder-count="0">
@@ -2497,7 +2571,7 @@ class Component extends DCLogic {
     return { polys:[{key:'fp', pts:[P.A,P.B,P.C,P.D].map(p=>p.join(',')).join(' '), fill:'#ffffff'}], lines, texts };
   }
   _qsPick(i){
-    const st=this.state; if(st.qsSubmitted) return; const q=this._qsQ();
+    const st=this.state; if(st.qsSubmitted) return; const q=this._qsQ(); this._qsMiss=null;
     if(q.type==='multi'){
       const cur=(st.qsPicks||[]).slice();
       const at=cur.indexOf(i); if(at>=0) cur.splice(at,1); else cur.push(i);
@@ -2784,7 +2858,13 @@ class Component extends DCLogic {
   /* ===== Vyom step-by-step help =====
      offer (compact card by Vyom) -> steps (wide panel, guided) -> auto (watch it solved) -> done (close the loop on the question). */
   _vh(){ return this.state.vh || {open:false}; }
-  _vhSet(p, cb){ this.setState(s=>({vh:Object.assign({}, s.vh||{}, typeof p==='function'?p(s.vh||{}):p)}), cb); }
+  _vhSet(p, cb){ const was=this.state.vh||{}; this.setState(s=>({vh:Object.assign({}, s.vh||{}, typeof p==='function'?p(s.vh||{}):p)}), ()=>{ try{ this._vhFbSay(was); }catch(e){} if(cb) cb(); }); }
+  /* Step feedback is Vyom's to give: there is no feedback line in the step card. Each new message (a new text, or the same text after another
+     try) goes to Vyom's bubble beside his face, and he says it. Watching it solved (auto) narrates on its own, so it is left alone. */
+  _vhFbSay(was){ const v=this.state.vh||{}, c=String(v.coach||'').trim(); if(!c || v.mode==='auto' || v.demo) return;
+    if(c===String(was.coach||'').trim() && (v.shake||0)===(was.shake||0) && (v.step||0)===(was.step||0)) return;
+    const k=c+'|'+(v.shake||0)+'|'+(v.step||0)+'|'+(v.wrong||0)+'|'+(this.state.qsIdx||0); if(k===this._vhFbK) return; this._vhFbK=k;
+    this._pushChat('max', c); if(this._speak) this._speak(c, 'max'); }
   _vhH(q0){ const q=q0||this._qsQ(); if(!q) return null; this._vhCache=this._vhCache||new Map(); if(this._vhCache.has(q)) return this._vhCache.get(q);
     const H = q.help ? Object.assign({line:true, watchTitle:q.help.a[0]+'/'+q.help.a[1]+' + '+q.help.b[0]+'/'+q.help.b[1]+', one part at a time',
       summary:(ok,left)=>(ok?'You did it: ':'So ')+q.help.a[0]+'/'+q.help.a[1]+' + '+q.help.b[0]+'/'+q.help.b[1]+' = '+q.help.sum[0]+'/'+q.help.sum[1]+'. When the bottoms match, only the tops add.'+(!ok&&left>0?' Now you try it.':'')}, q.help)
@@ -2794,7 +2874,7 @@ class Component extends DCLogic {
   _vhGen(q){ const uniq=a=>a.filter((x,i)=>x && a.indexOf(x)===i);
     if(q.vhSteps){ const why=q.why ? (q.why.no||q.why.ok||'') : '';
       return { line:false, steps:q.vhSteps, frames:q.vhSteps.filter(x=>x.cap).map(x=>({cap:x.cap, ms:Math.max(3200, x.cap.length*55)})), done:{cap:why}, watchTitle:'Watch it solved, one part at a time',
-        summary:(ok,left)=>(ok?'Nice, you got there. ':'')+why+(!ok&&left>0?' Now you try it.':'') }; }
+        summary:(ok,left)=>(ok ? 'Nice, you got there. '+((q.why&&q.why.ok)||why) : why+(left>0?' Now you try it.':'')) }; }   /* solved: the books' right-answer words, never the wrong cut's */
     const hints=uniq([this._qsHint(q,1), this._qsHint(q,2)]), why = q.why ? (q.why.no||q.why.ok||'') : '';
     const O=q.opts||[]; let ansText='', steps=[];
     if((q.type==='single'||q.type==='truefalse'||!q.type) && O.length && typeof q.ans==='number'){
@@ -2812,10 +2892,10 @@ class Component extends DCLogic {
       steps.push({input:'ack', ask: ansText ? 'The answer is \u201c'+ansText+'\u201d.' : 'Here\u2019s the key idea.', cap: why || 'Read the question again with this in mind.'}); }
     const frames=uniq([...hints, ansText?'So the answer is '+ansText+'.':'', why]).map(c=>({cap:c, ms:Math.max(3200, c.length*55)}));
     return { line:false, steps, frames, done:{cap: why || (ansText?'The answer is '+ansText+'.':'')}, watchTitle:'Watch it solved, one part at a time',
-      summary:(ok,left)=>(ok?'Nice, you got there. ':'')+(why || ('The answer is '+ansText+'.'))+(!ok&&left>0?' Now you try it.':'') }; }
+      summary:(ok,left)=>(ok ? 'Nice, you got there. '+((q.why&&q.why.ok) || why || ('The answer is '+ansText+'.')) : (why || ('The answer is '+ansText+'.'))+(left>0?' Now you try it.':'')) }; }
   _vhTriesLeft(){ const st=this.state; return (this.QS_MAX_TRIES||3) - ((st.qsTries||{})[st.qsIdx||0]||1); }
   _vhChats(){}
-  _vhPush(text){ try{ this._pushChat('max', text, {noFloat:true}); if(this._speak) this._speak(text,'max'); }catch(e){} }
+  _vhPush(text, card){ try{ this._pushChat('max', text, card ? {noFloat:true} : {}); if(this._speak) this._speak(text,'max'); }catch(e){} }
   _vhScrollEnd(){ const go=()=>{ const el=document.getElementById('chatScroll'); if(el) el.scrollTop=el.scrollHeight; };
     requestAnimationFrame(()=>requestAnimationFrame(go)); [250,500,900,1600,2600].forEach(t=>setTimeout(go,t)); }
   _vhShowChat(){}
@@ -2843,7 +2923,7 @@ class Component extends DCLogic {
     try{ const dz=document.getElementById('qsDesign'), qt=document.getElementById('qsQText'), dr=dz.getBoundingClientRect(), sc=(dr.height/720)||1;
       this._vhTopPx = qt ? Math.max(120, Math.round((qt.getBoundingClientRect().bottom-dr.top)/sc + 14)) : 170;
       const f=document.querySelector('#qsBody input') || document.getElementById('qsBody'); if(f){ const r=f.getBoundingClientRect(); this._vhFrom={x:(r.left-dr.left+r.width/2)/sc, y:(r.top-dr.top+r.height/2)/sc, w:r.width/sc, h:Math.max(44,r.height/sc)}; } }catch(e){}
-    this.setState({vh:{open:true, wide:true, mode:'steps', intro, answers:{}, review:false, maxStep:0, cur0:null, qIdx:st.qsIdx||0, step:0, num:'', den:S0.den?String(S0.den):'', box:'num', wrong:0, coach:'', tone:'info', vis:S0.vis, finished:false, shake:0, frame:0, playing:false, ended:false, solved:false, choice:'', locked:false, given}}); }
+    this.setState({vh:{open:true, wide:true, mode:'steps', intro, answers:{}, review:false, maxStep:0, cur0:null, qIdx:st.qsIdx||0, step:0, start0:true, num:'', den:S0.den?String(S0.den):'', box:'num', wrong:0, coach:'', tone:'info', vis:S0.vis, finished:false, shake:0, frame:0, playing:false, ended:false, solved:false, choice:'', locked:false, given}}); }
   _vhChoose(k){ const H=this._vhH(); if(!H) return; clearTimeout(this._vhT); clearTimeout(this._vhP);
     this._vhChats(c=>c.filter(x=>x.kind!=='vhOffer'));
     if(k==='self'){ this._vhPush('user','I\u2019ll try again myself.'); this._vhSet({mode:'self', open:false}); if(this._vhTriesLeft()>0) this._qsRetry(); return; }
@@ -2856,7 +2936,7 @@ class Component extends DCLogic {
     const t=Math.max(0,(F.top-B.top)/sc), l=Math.max(0,(F.left-B.left)/sc), r=Math.max(0,(B.right-F.right)/sc), b=Math.max(0,(B.bottom-F.bottom)/sc);
     const from='inset('+t.toFixed(1)+'px '+r.toFixed(1)+'px '+b.toFixed(1)+'px '+l.toFixed(1)+'px round 12px)';
     const E='cubic-bezier(.65,0,.35,1)', ring=getComputedStyle(bx).borderColor;
-    bx.animate([{clipPath:from, background:F.bg||'#fff5f5', borderColor:F.bd||'#ffc9c9'},{clipPath:'inset(0px 0px 0px 0px round 16px)', background:'#ffffff', borderColor:ring}],{delay:140, duration:780, easing:E, fill:'backwards'});
+    bx.animate([{clipPath:from, background:F.bg||'#fff5f5', borderColor:F.bd||'#ffc9c9'},{clipPath:'inset(0px 0px 0px 0px round 16px)', background:'rgba(255,255,255,0)', borderColor:ring}],{delay:140, duration:780, easing:E, fill:'backwards'});
     [...bx.children].forEach((c,k)=>c.animate([{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}],{delay:600+k*90, duration:420, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
     if(F.txt){ const g=document.createElement('div'); g.setAttribute('aria-hidden','true');
       g.style.cssText='position:absolute;left:'+l.toFixed(1)+'px;right:'+r.toFixed(1)+'px;bottom:'+b.toFixed(1)+'px;height:'+((F.bottom-F.top)/sc).toFixed(1)+'px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px;box-sizing:border-box;font-size:16px;line-height:1.35;pointer-events:none;z-index:2;';
@@ -2973,6 +3053,8 @@ class Component extends DCLogic {
     (phrases||[]).forEach(p=>{ if(!p) return; const k=this._seeFind(text, p); if(k>=0) for(let j=k;j<k+p.length;j++) on[j]=true; });
     const out=[]; let cur=null; for(let j=0;j<text.length;j++){ if(!cur || cur.on!==on[j]){ cur={t:'', on:on[j]}; out.push(cur); } cur.t+=text[j]; } return out; }
   /* where the card's pieces go, in the box's own units: the box's top (above the question), the picture's own place, and the space beside it */
+  /* Mock C: See it done's arrows sit on the content's very edges; a picture standing closer than the arrow's width moves in by the difference */
+  _grSeeShift(){ const E=this._seeExtW||this._vhExt||0; return Math.max(0, 72-(42+E)); }
   _seeMeasure(){ const G={top:-116, w:900, h:560, qb:120, fig:false, L:40, T:150, W:480, H:277};
     try{ const dz=document.getElementById('qsDesign'), qb=document.getElementById('qsBody'), qt=document.getElementById('qsQText'), sc=(dz.getBoundingClientRect().height/dz.offsetHeight)||1, B=qb.getBoundingClientRect(), Q=qt.getBoundingClientRect();
       G.top=Math.round((Q.top-B.top)/sc)+4; G.w=B.width/sc; G.h=B.height/sc-G.top-8; G.qb=(Q.bottom-B.top)/sc-G.top;
@@ -2980,14 +3062,16 @@ class Component extends DCLogic {
       if(c){ const r=c.getBoundingClientRect(), T=this._figT||{x:0,y:0}; G.fig=true; G.W=r.width/sc; G.H=r.height/sc; G.L=(r.left-B.left)/sc-T.x-2; G.T=(r.top-B.top)/sc-T.y-G.top-2; }
       else { G.W=Math.round(Math.min(640, G.w*.52)); G.H=Math.round(G.W*300/520); G.L=48; G.T=G.qb+Math.max(0,(G.h-96-G.qb-G.H)/2); }
       /* the box reaches out beyond the question's own area by E on each side */
-      const E=this._vhExt||0; G.L+=E; G.w+=2*E; }catch(e){}
+      const E=this._seeExtW||this._vhExt||0; G.L+=E; G.w+=2*E;
+      /* the picture's words (a dot's letter) can stand outside its card: the text column starts 64 from what is drawn, not from the card */
+      if(c){ const r=c.getBoundingClientRect(); let mx=r.right; c.querySelectorAll('text,div,span').forEach(e=>{ if(e.children.length || !(e.textContent||'').trim()) return; const q=e.getBoundingClientRect(); if(q.width>0 && q.width<200 && q.right>mx && q.left<r.right+60 && q.top<r.bottom && q.bottom>r.top) mx=q.right; }); G.W+=Math.max(0, (mx-r.right)/sc); } }catch(e){}
     return G; }
   _seeOpen(from){ const q=this._qsQ(), C=this._seeCards(q), v=this._vh(); if(!q || !C.length || this._seeOn() || this._seeOpening || !v.wide) return;
     clearTimeout(this._vhT); clearTimeout(this._vhP); clearTimeout(this._vhDT); clearTimeout(this._seeT); clearTimeout(this._vhOT); this._sparkSolving=false; if(this._pilotHide) this._pilotHide();
     const box=document.getElementById('vhBox'); this._seeOpening=true; this._seeG=this._seeMeasure(); let fades=[];
     const go=()=>{ this._seeOpening=false; this._seeGrow=true; this._figBackMs=760;
       if(!this._seeKey){ this._seeKey=e=>this._seeOnKey(e); window.addEventListener('keydown', this._seeKey, true); }
-      this.setState({ see:{on:true, i:0, ready:-1, n:0, from, qIdx:this.state.qsIdx||0}, qsFocus:null }, ()=>{ fades.forEach(a=>{ try{ a.cancel(); }catch(e){} }); this._seeArm(); setTimeout(()=>{ const n=document.getElementById('seeNext'); if(n && this._seeOn()) try{ n.focus({preventScroll:true}); }catch(e){} }, 1000); }); };
+      this.setState({ see:{on:true, i:0, intro:true, ready:-1, n:0, from, qIdx:this.state.qsIdx||0}, qsFocus:null }, ()=>{ fades.forEach(a=>{ try{ a.cancel(); }catch(e){} }); this._seeArm(); setTimeout(()=>{ const n=document.getElementById('seeNext'); if(n && this._seeOn()) try{ n.focus({preventScroll:true}); }catch(e){} }, 1000); }); };
     /* the rail, the step and the coach line fade where they are; then the box grows */
     if(box && !this._reduced()){ fades=[...box.children].map(c=>{ try{ return c.animate([{opacity:1},{opacity:0}],{duration:150, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}); }catch(e){ return null; } }).filter(Boolean); setTimeout(go,150); } else go(); }
   /* Next glows once the line has typed in */
@@ -2996,7 +3080,7 @@ class Component extends DCLogic {
     this._seeT=setTimeout(()=>{ const t=this.state.see; if(t && t.on && t.i===i) this.setState({see:Object.assign({}, t, {ready:i})}); }, ms); }
   _seeGo(i){ const s=this.state.see, C=this._seeCards(); if(!this._seeOn()) return; i=Math.max(0, Math.min(C.length-1, i)); if(i===s.i) return;
     this.setState({see:Object.assign({}, s, {i, ready:-1})}, ()=>{ this._seeArm(); if(C[i].final) setTimeout(()=>{ const b=[...document.querySelectorAll('#qsDesign button')].find(x=>x.textContent.trim()==='Try it now'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); else if(document.activeElement && !document.activeElement.isConnected){ const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }); }
-  _seeReplay(){ const s=this.state.see; if(!this._seeOn()) return; this.setState({see:Object.assign({}, s, {i:0, ready:-1, n:(s.n||0)+1})}, ()=>{ this._seeArm(); const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }); }
+  _seeReplay(){ const s=this.state.see; if(!this._seeOn()) return; this.setState({see:Object.assign({}, s, {i:0, intro:true, ready:-1, n:(s.n||0)+1})}, ()=>{ this._seeArm(); const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }); }
   _seeOnKey(e){ if(!this._seeOn()) return; const s=this.state.see;
     if(e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i+1); }
     else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i-1); }
@@ -3011,6 +3095,8 @@ class Component extends DCLogic {
       this.setState({vh:{open:false}, qsHintFor:-1, qsGuideAt:-1, qsVal:''}); if(sub) this._qsRetry(); setTimeout(()=>this._seeFocusAnswer(), 360); };
     const bx=document.getElementById('vhBox'), c=document.getElementById('seeCard');
     if(!bx || this._reduced()){ if(bx) try{ bx.animate([{opacity:1},{opacity:0}],{duration:150, fill:'forwards'}); }catch(e){} setTimeout(done, bx?150:0); return; }
+    /* Mock C: the card's own pieces fade where they are; the picture glides back to On your own's place and its answers come back (gr-morph.js) */
+    if(window.GRMorph){ try{ [...bx.children].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'})); }catch(e){} setTimeout(done, 200); return; }
     try{ const P=this._SEE_P, E='cubic-bezier(.65,0,.35,1)', dz=document.getElementById('qsDesign'), qb=document.getElementById('qsBody'), sc=(dz.getBoundingClientRect().height/dz.offsetHeight)||1, Q=qb.getBoundingClientRect(), B=bx.getBoundingClientRect(), F=this._vhFb;
       const u=x=>(x/sc).toFixed(1)+'px', W=Q.width, H=Q.height;
       const to = F ? {top:u(F.top-Q.top), bottom:u(Q.bottom-F.bottom), left:u(F.left-Q.left), width:u(F.right-F.left)}
@@ -3053,24 +3139,32 @@ class Component extends DCLogic {
     bar(64, A.a||1, A.sa||0, A.la||'', A.glow!=null?A.glow:-1); bar(178, A.b||1, A.sb||0, A.lb||'', -1);
     return R; }
   _seeVals(a){ const R={seeOn:this._seeOn()}; if(!R.seeOn) return R;
-    const P=this._SEE_P, q=this._qsQ(), C=this._seeCards(q), s=this.state.see, i=Math.min(s.i||0, C.length-1), c=C[i], last=!!c.final, G=this._seeG||this._seeMeasure(), px=x=>Math.round(x)+'px';
+    const P=this._SEE_P, q=this._qsQ(), C=this._seeCards(q), s=this.state.see, i=Math.min(s.i||0, C.length-1), c0=C[i], c=s.intro ? Object.assign({}, c0, {say:'Let\u2019s see how it\u2019s done.', chip:null, q:null, final:false}) : c0, last=!s.intro && !!c.final, G=this._seeG||this._seeMeasure(), px=x=>Math.round(x)+'px';
     const fig=!!a.qsHasFig, art=!fig && (q.help || C.some(x=>x.art)) ? this._seeArt(q, c) : null; R.seeArtOn=!!art; Object.assign(R, art || {seeRects:[], seeLines:[], seePaths:[], seeTexts:[]});
     /* the drawing's words sit on it as text, placed in the drawing's own units (520 x 300) */
     R.seeTexts=R.seeTexts.map(t=>Object.assign({}, t, {lx:(t.x/520*100).toFixed(2)+'%', ly:((t.y-(+t.fs)*0.35)/300*100).toFixed(2)+'%', tx: t.a==='start' ? '0%' : t.a==='end' ? '-100%' : '-50%', px:((+t.fs)*(fig?480:G.W)/520).toFixed(1)+'px'}));
-    const side = fig || !!art, L = side ? G.L : 40, T = side ? G.T : G.qb+24, W = side ? G.W : 0, H = side ? G.H : 200, colL = side ? L+W+56 : 96;
+    const sh = fig ? this._grSeeShift() : 0, side = fig || !!art, L = side ? G.L + sh : 40, T = side ? G.T : G.qb+24, W = side ? G.W : 0, H = side ? G.H : 200, colL = side ? L+W+64 : 96;
     R.seeArtL=px(L); R.seeArtT=px(T); R.seeArtW=px(W);
-    R.seeColL=px(colL); R.seeColT=px(T); R.seeColH=px(H); R.seeColW=px(side ? Math.max(260, Math.min(460, G.w-colL-72)) : G.w-192); R.seeColMax=px(Math.max(H, G.h-96-T));
-    R.seeArrT=px(T+H/2-28);
-    const chips=[]; C.slice(0, i+1).forEach((x,k)=>{ if(x.chip) chips.push({n:x.chip.n, l:x.chip.l, cls: k===i ? 'see-chip-new' : ''}); });
+    /* layout rules (SID.1): one card 478 tall from y 194 of the canvas; the picture takes the left half (88-632), the words the right (648-1192);
+       the box's own top sits at the question's foot (146), its border 2: the card's top is 46 down inside it */
+    R.seeColL=px(646); R.seeColT=px(46); R.seeColH=px(478); R.seeColW=px(544); R.seeColMax=px(478);
+    if(art){ R.seeArtL=px(86+(544-480)/2); R.seeArtW=px(480); R.seeArtT=px(46+(478-480*300/520)/2); }
+    R.seeArrT=px(46+478/2-28);
+    const chips=[]; (s.intro ? [] : C.slice(0, i+1)).forEach((x,k)=>{ if(x.chip) chips.push({n:x.chip.n, l:x.chip.l, cls: k===i ? 'see-chip-new' : ''}); });
     const two=chips.length>3;
     R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = 'var(--gr-fs-num)'; R.seeChipLs = two ? 'var(--gr-fs-body)' : 'var(--gr-fs-lead)'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1'; R.seeChipsDisp = chips.length ? 'grid' : 'none';
     const words=String(c.say||'').split(/\s+/).filter(Boolean), d0=(i===0 && !s.n) ? 900 : 0;
     R.seeWords=words.map((t,k)=>({t: t+(k<words.length-1?' ':''), dl:(d0+k*70)+'ms'}));
-    R.seeSayFs = 'var(--gr-fs-heading)'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
-    R.seeDotsOn=!last; R.seeEndOn=last;
+    R.seeSayFs = 'min(24px, '+(a.qsQFs||'30px')+')'; R.seeSayBg = last ? P.ansBg : 'transparent'; R.seeKey='s'+i+'-'+(s.n||0);
+    /* SID.3 (layout rules): the last card builds the answer at hero size, in the answer's own shape (a fraction stacked) */
+    { const A0=q.accept || q.ans, av=String(Array.isArray(A0) ? A0[0] : (A0==null ? '' : A0)).trim(), fm=av.match(/^(\d+)\s*\/\s*(\d+)$/);
+      R.seeHeroOn = last && !!av && q.type==='numeric';   /* a typed answer (a number, a fraction); a choice's answer is its own option, marked */ R.seeHeroFrac=!!fm; R.seeHeroPlain=!fm; R.seeHeroN=fm?fm[1]:''; R.seeHeroD=fm?fm[2]:''; R.seeHeroT=av;
+      R.seeHeroUnit=q.unit||''; R.seeHeroUnitOn=!!q.unit; R.seeHeroAria='Answer: '+av+(q.unit?' '+q.unit:''); }
+    R.seeDotsOn=true; R.seeEndOn=false;
     R.seeDots=C.map((x,k)=>({go:()=>this._seeGo(k), w:k===i?'26px':'8px', bg:k===i?P.acc:k<i?P.accSoft:P.line, aria:'Card '+(k+1)+' of '+C.length}));
-    R.seePrev=()=>this._seeGo(i-1); R.seePrevVis = i===0 ? 'hidden' : 'visible';
-    const rd=s.ready===i; R.seeNext=()=>this._seeGo(i+1); R.seeNextVis = last ? 'hidden' : 'visible'; R.seeNextCls = rd ? 'see-glow' : ''; R.seeNextBg = rd ? P.acc : P.arrBg; R.seeNextInk = rd ? P.onAcc : P.ink;
+    R.seePrev=()=> i===0 ? this.setState({see:Object.assign({}, s, {intro:true, ready:-1})}) : this._seeGo(i-1); R.seePrevVis = s.intro ? 'hidden' : 'visible';
+    const rd=s.ready===i && !s.intro; R.seeNext=()=> s.intro ? this.setState({see:Object.assign({}, s, {intro:false, ready:-1})}, ()=>this._seeArm()) : this._seeGo(i+1);
+    if(s.intro) R.seeDots=R.seeDots.map(d=>Object.assign({}, d, {w:'8px', bg:P.line})); R.seeNextVis = last ? 'hidden' : 'visible'; R.seeNextCls = rd ? 'see-glow' : ''; R.seeNextBg = rd ? P.acc : P.arrBg; R.seeNextInk = rd ? P.onAcc : P.ink;
     R.seeReplay=()=>this._seeReplay(); R.seeTry=()=>this._seeTry();
     return R; }
   /* every old way into "watch it solved" now opens See it done */
@@ -3197,7 +3291,7 @@ class Component extends DCLogic {
       if(x && typeof x==='object'){ const o={}; for(const k in x) o[k]=fix(x[k]); return o; } return x; };
     const v=fix(base); v.help.mixed=[w,r,9]; return v; }
   _vhWatchChat(){ const v=this._vh(); if(!v.open || v.demo || v.mode!=='steps' || v.review) return; const H=this._vhH(); if(!H) return; const S=H.steps[v.step]; if(!S) return;
-    const k=v.qIdx+':'+v.step; if(this._vhAnn!==k){ this._vhAnn=k; this._vhPush('Step '+((v.step||0)+1)+'. '+(S.ask||S.cap||'')); }
+    const k=v.qIdx+':'+v.step; if(this._vhAnn!==k){ this._vhAnn=k; this._vhPush('Step '+((v.step||0)+1)+'. '+(S.ask||S.cap||''), true); }
     const w=v.wrong||0, wk=k+':'+w; if(w<1) this._vhWr=null; else if(w<2 && this._vhWr!==wk){ this._vhWr=wk; if(v.coach) this._vhPush(/^(Not quite|No worries)/i.test(v.coach) ? v.coach : 'Not quite. '+v.coach); } }
   _vhSay(text){ try{ this._pushChat('max', text); if(this._speak) this._speak(text,'max'); }catch(e){} }
   _vhTick(){}
@@ -3213,7 +3307,7 @@ class Component extends DCLogic {
     const live = !!(H && onQ && v.qIdx===(st.qsIdx||0));
     const open = live && !!v.open, wide = live && !!v.wide;
     const vw=window.innerWidth||1200, vhh=window.innerHeight||800, split = wide && vw>=1000 && vhh<880, short = vhh<720;
-    const R={ vhPageOn:true, vhBoxL:'0px', vhBoxT:'0px', vhBoxB:'80px', vhBoxOv:'hidden', vhSeeOn:false, vhSee:()=>{}, vhMidDisp:'none', vhPageCols:'minmax(0,1fr)', vhPageRows:'minmax(0,1fr) auto', vhSideCol:'1', vhSideRow:'1', vhCoachRow:'2', vhCoachCol:'1 / -1', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign:'stretch', vhTitleMax:'none', vhStructOn:false, vhRows:[], vhStructNote:'', vhStructNoteOn:false, vhFigIn:false, vhSlotW:'0px', vhSlotH:'0px', vhStageDir:'column', vhStageGap:'2px', vhWorkFlex:'none', vhOpen:open, vhWide:wide, vhNarrow:!wide, chatLayerW:'372px', vhChipText: v.ended ? 'See the solution' : 'Continue step-by-step',
+    const R={ vhPageOn:true, vhBoxL:'0px', vhBoxT:'0px', vhBoxB:'0px', vhBoxOv:'hidden', vhSeeOn:false, vhSee:()=>{}, vhMidDisp:'none', vhPageGap:'40px', vhMidJc:'center', vhSideAs:'stretch', vhSideMinH:'0px', vhPageCols:'minmax(0,1fr)', vhPageRows:'minmax(0,1fr) auto', vhSideCol:'1', vhSideRow:'1', vhCoachRow:'2', vhCoachCol:'1 / -1', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign:'stretch', vhTitleMax:'none', vhStructOn:false, vhRows:[], vhStructNote:'', vhStructNoteOn:false, vhFigIn:false, vhSlotW:'0px', vhSlotH:'0px', vhStageDir:'column', vhStageGap:'2px', vhWorkFlex:'none', vhOpen:open, vhWide:wide, vhNarrow:!wide, chatLayerW:'372px', vhChipText: v.ended ? 'See the solution' : 'Continue step-by-step',
       vhQBlur: wide ? 'blur(6px) saturate(.85)' : 'none', vhQOp: wide ? '.6' : '1', vhQPE: wide ? 'none' : 'auto',
       vhMiniIcon: v.ended ? (v.solved?'ti-circle-check':'ti-player-play') : 'ti-stairs-up',
       vhMiniText: v.ended ? (v.solved ? 'Solved together: '+(H.line?H.sum[0]+'/'+H.sum[1]:'') : 'Watched the full solution') : (v.mode==='auto' ? 'Watching the solution' : 'Step '+((v.step||0)+1)+' of 3 \u00b7 paused'),
@@ -3237,12 +3331,16 @@ class Component extends DCLogic {
       vhWatch:()=>this._vhAuto(true),
       vhNum:v.num||'', vhDen: S.den ? String(S.den) : (v.den||''), vhDenLocked: !!S.den,
       vhShakeKey:'s'+(v.shake||0), vhShakeCls: v.shake ? 'vh-shake' : '',
+      vhNumCls: (!S.den && v.box==='num' && !v.locked) ? 'sel' : (v.num ? 'has' : ''), vhDenCls: S.den ? 'given' : (v.box==='den' && !v.locked) ? 'sel' : (v.den ? 'has' : ''), vhNumFieldCls: v.num ? 'has' : '',
       vhNumBg: (S.den||v.box==='num') ? '#f3f0ff' : '#ffffff', vhNumBd: (S.den||v.box==='num') ? '2.5px solid #7048e8' : '2px dashed #ced4da', vhNumInk:'#212529',
       vhDenBg: S.den ? '#f1f3f5' : v.box==='den' ? '#f3f0ff' : '#ffffff', vhDenBd: S.den ? '2px solid #f1f3f5' : v.box==='den' ? '2.5px solid #7048e8' : '2px dashed #adb5bd', vhDenInk: S.den ? '#868e96' : '#212529',
       vhPickNum:()=>this._vhSet({box:'num'}), vhPickDen:()=>{ if(!S.den) this._vhSet({box:'den'}); },
-      vhKeys:['1','2','3','4','5','6','7','8','9','0','del','swap'].map(k=>({ k, label: /\d/.test(k)?k:'', isIcon: !/\d/.test(k),
-        icon: k==='del' ? 'ti-backspace' : (v.box==='den' ? 'ti-arrow-up' : 'ti-arrow-down'),
-        op: k==='swap' && (S.den || S.input==='num' || S.input==='work') ? '.3' : '1', go:()=>this._vhKeyPress(k) })),
+      vhKeys:(()=>{ const fr=S.input!=='num' && S.input!=='work' && !S.den, ks=['1','2','3','4','5','6','7','8','9','0'].concat(fr ? ['up','down','del'] : ['del']);
+        return ks.map(k=>({ k, label: /\d/.test(k)?k:'', isIcon: !/\d/.test(k), icon: k==='del' ? 'ti-backspace' : k==='up' ? 'ti-arrow-up' : 'ti-arrow-down',
+          cls: k==='del' ? 'del' : (k==='up'||k==='down') ? 'nav' : '', col: k==='up' ? '1 / span 2' : k==='down' ? '3 / span 2' : (k==='del' ? '5' : 'auto'),
+          aria: k==='del' ? 'Delete' : k==='up' ? 'Top box' : k==='down' ? 'Bottom box' : k,
+          go:()=> (k==='up' ? this._vhSet({box:'num'}) : k==='down' ? (S.den ? null : this._vhSet({box:'den'})) : this._vhKeyPress(k)) })); })(),
+      vhPadCls: v.locked ? 'off' : '',
       vhCheck:()=>this._vhCheck(), vhCheckBg: (v.num && (S.den||v.den) && !v.locked) ? '#7048e8' : '#e9ecef', vhCheckInk:(v.num && (S.den||v.den) && !v.locked) ? '#ffffff' : '#adb5bd', vhCheckSh:(v.num && (S.den||v.den) && !v.locked) ? '0 10px 20px -10px rgba(112,72,232,.8)' : 'none',
       vhPadPE: v.locked ? 'none' : 'auto', vhPadOp: (v.locked && !v.demo) ? '.55' : '1',
       vhPlayIcon: v.ended ? 'ti-rotate-clockwise' : v.playing ? 'ti-player-pause-filled' : 'ti-player-play-filled',
@@ -3262,7 +3360,7 @@ class Component extends DCLogic {
       R.vhPageKey = auto ? 'auto' : 'st'+(v.step||0);
       R.vhTitle = auto ? 'Watch it solved' : (mode==='done' ? 'You solved it' : S.ask);
       R.vhCap = (auto && !v.watched) ? ((H.frames[v.frame||0]||{}).cap||'') : (mode==='done' ? H.done.cap : S.cap);
-      R.vhCoach = v.coach || (mode==='steps' && S.cap && S.cap!==S.ask ? S.cap : ''); R.vhFbOn = !!R.vhCoach && !auto;
+      R.vhCoach = v.coach || (mode==='steps' && S.cap && S.cap!==S.ask ? S.cap : ''); R.vhFbOn = false;   /* feedback is said by Vyom (_vhFbSay), not shown in the card */
       R.vhSeeOn = mode==='steps' && !v.demo && !v.review && (v.wrong||0)>=2 && this._seeCards().length>0; R.vhSee=()=>this._seeOpen('steps');
       R.vhCoachBd = v.tone==='ok' ? '#b2f2bb' : '#ffd8a8';
       R.vhShowPlay = auto && !v.ended;
@@ -3278,7 +3376,7 @@ class Component extends DCLogic {
       R.vhInFrac = stepsOn && kind==='frac'; R.vhInNum = stepsOn && kind==='num'; R.vhInChoice = stepsOn && kind==='choice'; R.vhPadOn = (R.vhInFrac || R.vhInNum) && !v.review; R.vhDemo = !!v.demo && mode==='steps'; R.vhRowDir = 'row'; R.vhSparkOn = R.vhDemo && !!v.sparkOn; R.vhSparkOp = '0'; R.vhSparkY = v.sparkOn ? '0px' : '4px';
       R.vhUnit = S.unit || ''; R.vhHasUnit = !!S.unit;
       if(S.input==='work'){ const bl=this._vhBlanks(S), u=(bl[this._vhWorkIdx(v)]||{}).u||''; R.vhUnit=u; R.vhHasUnit=!!u; }
-      R.vhChoices = kind==='choice' ? (S.opts||[]).map((o,k)=>{ const on=v.pick===o.i; return { t:o.t, idx:o.i, n:String(k+1), go:()=>this._vhSet({pick:o.i}), bg: on?'#f3f0ff':'#ffffff', bd: on?'2px solid #7048e8':'1px solid #dee2e6', ink: on?'#5f3dc4':'#212529', kb: on?'#7048e8':'#f1f3f5', kbInk: on?'#ffffff':'#495057' }; }) : [];
+      R.vhChoices = kind==='choice' ? (S.opts||[]).map((o,k)=>{ const on=v.pick===o.i; return { t:o.t, idx:o.i, n:'ABCDEFG'[k]||String(k+1), go:()=>this._vhSet({pick:o.i}), state: on ? (v.locked ? 'correct' : 'selected') : (v.locked ? 'muted' : 'default'), pressed: String(on), mark: on && v.locked ? '\u2713' : '' }; }) : [];
       const ready = kind==='ack' || (kind==='choice' ? v.pick!=null : kind==='num' ? !!v.num : !!(v.num && (S.den||v.den)));
       R.vhCheckW = kind==='ack' ? '220px' : '150px'; R.vhCheckH = kind==='ack' ? '52px' : '98px'; R.vhCheckDir = kind==='ack' ? 'row-reverse' : 'column'; R.vhCheckGap = kind==='ack' ? '8px' : '4px';
       R.vhCheckLabel = kind==='ack' ? (v.step>=H.steps.length-1 ? 'Got it' : 'Next') : 'Check'; R.vhCheckIco = kind==='ack' ? 'ti-arrow-right' : 'ti-check';
@@ -3290,7 +3388,7 @@ class Component extends DCLogic {
         const mx=v.maxStep||0;
         const stepRow=(x,i,w)=>{ const done = w ? (allDone || i<cur) : (v.solved || v.watched || i<mx || (v.demo && i===cur && v.tone==='ok')), on = i===cur, reach = w ? (allDone || i<=cur) : (i<=mx || v.solved);
           return { isAct:false, isStep:true, n: done && !on ? '' : String(i+1), done: done && !on, label:nm(x,i,w),
-            bg: on ? '#ffffff' : 'transparent', sh: on ? '0 4px 12px -6px rgba(112,72,232,.55)' : 'none', bd: on ? '1.5px solid '+acc : '1.5px solid transparent', ink: on ? accInk : (done||reach) ? '#212529' : '#adb5bd',
+            bg: on ? '#ffffff' : 'transparent', sh: on ? '0 12px 28px -14px rgba(76,56,160,.5)' : 'none', bd: '1.5px solid transparent', ink: on ? accInk : (done||reach) ? '#212529' : '#adb5bd',
             dot: on ? acc : done ? '#40c057' : '#e9ecef', dotInk: (on||done) ? '#ffffff' : '#868e96', cur: reach && !on ? 'pointer' : 'default',
             go: !reach ? ()=>{} : w ? ()=>this._vhJump(i) : ()=>this._vhStepTo(i), op: reach ? '1' : '.55',
             track: on && w ? '#e9ecef' : 'transparent', cls: on && w && !v.ended ? 'vh-fill' : '', dur: ((x.ms||3600)/1000)+'s', ps: v.playing ? 'running' : 'paused', key:'r'+(w?'w':'s')+i+'-'+cur+'-'+(v.ended?1:0)+(v.viaSteps?'v':'') }; };
@@ -3302,9 +3400,13 @@ class Component extends DCLogic {
         if(mode==='done' || (auto && v.ended)) R.vhTitle = H.summary(!!v.solved, 0).replace(/ Now you try it\.$/,'');
         if(mode==='steps' && v.review) R.vhAct={ primary:()=> v.backDone ? this._vhSet({mode:'done', review:false, backDone:false, coach:v.doneCoach||'', tone:'ok', vis:(H.done||{}).vis, locked:true}) : this._vhStepTo(v.backTo!=null ? v.backTo : mx), pLabel: v.backDone ? 'Back to the answer' : 'Back to my step', pOn:true, secondary:()=>this._vhAuto(true), sLabel:'See it done', sOn:!v.backDone };
         else if(mode==='steps' && v.demo) R.vhAct={ primary:()=>this._vhToggle(), pLabel: v.playing ? 'Pause' : 'Play', pOn:true, secondary:()=>this._vhFinish('next'), sLabel:'Skip', sOn:true };
+        else if(mode==='steps' && v.start0) R.vhAct={ primary:()=>this._vhSet({start0:false}), pLabel:'Let\u2019s go step by step', pOn:true, secondary:()=>{}, sLabel:'', sOn:false };
         else if(mode==='steps') R.vhAct={ primary:()=>this._vhCheck(), pLabel: kind==='ack' ? (v.step>=H.steps.length-1 ? 'Got it' : 'Next step') : 'Check step', pOn: ready && !v.locked, secondary:()=>this._vhAuto(true), sLabel:'See it done', sOn:true };
         else if(auto && !v.ended) R.vhAct={ primary:()=>this._vhToggle(), pLabel: v.playing ? 'Pause' : 'Play', pOn:true, secondary:()=>{}, sLabel:'', sOn:false };
         else R.vhAct={ primary:()=>this._vhFinish('next'), pLabel:'Next question', pOn:true, secondary:()=>this._vhAuto(v.viaSteps), sLabel: v.solved ? 'See it done' : 'See it again', sOn:true }; }
+      /* SBS.0 (layout rules): before step 1 no step is current, every step is listed plain, and the card says how many steps there are */
+      if(mode==='steps' && v.start0 && !v.review && !v.demo){ R.vhStart0=true; R.vhTitle=H.steps.length+' steps to the answer. Read the question first.';
+        R.vhRail=(R.vhRail||[]).map(r=>Object.assign({}, r, { n:String((r.label&&r.n)||r.n), bg:'transparent', sh:'none', ink:'#212529', dot:'#ffffff', dotInk:'#495057', cur:'default', go:()=>{}, op:'1', track:'transparent', cls:'' })); }
       R.vhStructOn=false; R.vhRows=[];
       const WkG = S.work || ((mode==='steps' && S.cap) ? {note:S.cap} : null);
       if(!H.line && WkG && !auto){ const Wk=WkG, bl=this._vhBlanks(S), bi=this._vhWorkIdx(v), stepDone=(v.step||0)<(v.maxStep||0) || !!v.solved || mode==='done' || !!v.watched; let ix=0;
@@ -3349,9 +3451,15 @@ class Component extends DCLogic {
     R.vhEq=T.map((t,i)=>({ isFrac:!!t.f, isOp:!!t.o, isMixed:!!t.m, n:t.n, d:t.d, w:t.w, o:t.o, op: i<fr ? '1' : '0', ty: i<fr ? '0px' : '8px', hl: i===fr-1 && fr>3 ? '#7048e8' : '#212529' }));
     return R; }
   _fitStage(){ const dz=document.getElementById('qsDesign'); if(!dz) return; const box=dz.parentElement; const BW=box.clientWidth, H=box.clientHeight; if(!BW||!H) return;
-    /* The question area keeps design-system sizes: laid out 1280 wide, never scaled above 1, fitted to the width the chat leaves free (the whole row while it is closed), and shrunk only when that room is smaller than the design. */
-    const tw=document.querySelector('[data-teach-wrap]'), row=tw&&tw.parentElement; const W=Math.max(320, row ? row.clientWidth-(this.state.chatCollapsed?0:372) : BW);
-    const sc=Math.min(1, W/1000, H/560); const w=Math.round(Math.min(1280, W/sc)), h=Math.round(H/sc), x=Math.max(0, Math.round((BW-w*sc)/2*100)/100);
+    /* The question area keeps its design (laid out up to 1280 wide, as on a 1920 x 1080 screen) and is scaled evenly to the screen, up or down:
+       a smaller screen shows the same composition, smaller, never a squeezed one. The scale comes from the whole row (1876 x 978 on 1920 x 1080),
+       so opening the chat narrows the area (to the width it leaves free) without resizing anything. */
+    const tw=document.querySelector('[data-teach-wrap]'), row=tw&&tw.parentElement, RW=Math.max(320, row ? row.clientWidth : BW); const W=Math.max(320, row ? row.clientWidth-(this.state.chatCollapsed?0:372) : BW);
+    /* Books kit (KIT.45; Hithesh, 25 Dec 2026: "Yes, follow Books"): one 16:9 canvas, 1280 x 720, scaled whole into the room under the
+       top bar and centred in it; nothing of the practice is drawn outside it. Opening the chat narrows it (to the width the chat leaves) without rescaling */
+    /* Layout rules (room): the progress row takes 32 of 978 above the canvas, the Vyom row 76 under it; the canvas fits the 870 between, centred across */
+    const rr=H/978, cTop=32*rr, cH=870*rr; const sc=Math.min(RW/1280, cH/720); const w=Math.round(Math.min(1280, W/sc)), h=720, x=Math.max(0, Math.round((BW-w*sc)/2*100)/100), y=Math.round((cTop+(cH-720*sc)/2)*100)/100;
+    if(dz._fsv!==sc){ dz._fsv=sc; dz.style.setProperty('--qs-sc', sc); dz.style.setProperty('--qs-inv', 1/sc); }
     /* short screens: the compact layout (no offset for the picture, the picture fits the room left) */
     { const c = h < 800; if(c!==this._qsCompact){ this._qsCompact=c; setTimeout(()=>this.forceUpdate(), 0); }
       const fh = c ? Math.max(160, Math.min(280, h-32-((document.getElementById('qsQText')||{}).offsetHeight||120)-204-32-12)) : 280; const qbw=(document.getElementById('qsBody')||{}).clientWidth||(w-96), fwMax=qbw+2*(this._vhExt||0)-760; /* in Step by step the picture's slot and a 420px maths column must both fit beside the 196px rail */ dz.style.setProperty('--qs-figw', Math.round(Math.max(240, Math.min(fh*1.5, fwMax)))+'px'); }
@@ -3359,28 +3467,29 @@ class Component extends DCLogic {
     document.querySelectorAll('svg[viewBox="0 0 900 180"]').forEach(nl=>{ const pw=nl.parentElement && nl.parentElement.offsetWidth; if(pw){ const k=(900/pw).toFixed(3); if(nl.style.getPropertyValue('--nlk')!==k) nl.style.setProperty('--nlk',k); } });
     /* the step panel and See it done may reach out into the free room beside the canvas */
     document.querySelectorAll('[data-bdr]').forEach(wr=>{ const pn=wr.parentElement; if(!pn) return; const cs=getComputedStyle(pn), g=parseFloat(cs.rowGap)||0; let h=pn.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0); [...pn.children].forEach(ch=>{ if(ch!==wr && ch.offsetHeight && !/absolute|fixed/.test(getComputedStyle(ch).position)){ h-=ch.offsetHeight+g; } }); const v=Math.max(120, Math.floor(h))+'px'; if(pn.style.getPropertyValue('--qs-bdh')!==v) pn.style.setProperty('--qs-bdh', v); });
-    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, Math.min(180, m + x/sc - 40))); { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question reads at --gr-fs-heading (24px); only a question too long for the band at this width steps down, 2px at a time to 20: up to 140 tall, or three lines on a short screen */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=this._qsCompact ? 96 : 140, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gr-fs-heading'))||24; let z=20; for(const t of [top,top-2,top-4].filter(x=>x>=20)){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); const fs = z===top ? 'var(--gr-fs-heading)' : z+'px'; if(this._qFsKey!==qq || this._qFs!==fs){ this._qFsKey=qq; this._qFs=fs; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
-    if(dz._fx!==x || dz._fs!==sc){ dz._fx=x; dz._fs=sc; dz.style.left=x+'px'; dz.style.transform='scale('+sc+')'; }
+    { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, m - 20)); this._seeExtW=e; /* the 16:9 canvas keeps 20 at its sides (Books: 20); nothing reaches past it */ { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question reads at --gr-fs-heading (24px); only a question too long for the band at this width steps down, 2px at a time to 20: up to 140 tall, or three lines on a short screen */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=114, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); const top=30; let z=24; for(const t of [30,28,26,24]){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); const fs = z+'px'; if(this._qFsKey!==qq || this._qFs!==fs){ this._qFsKey=qq; this._qFs=fs; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
+    if(dz._fx!==x || dz._fs!==sc || dz._fy!==y){ dz._fx=x; dz._fs=sc; dz._fy=y; dz.style.left=x+'px'; dz.style.top=y+'px'; dz.style.transform='scale('+sc+')'; }
     if(dz._fw!==w || dz._fh!==h){ dz._fw=w; dz._fh=h; dz.style.width=w+'px'; dz.style.height=h+'px'; if(!this._calcUserMoved && this._calcIntroDone && !this._calcBubbleOn()){ this._calcDocked=false; } } }
   componentDidUpdate(pp, ps){ this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
+    if(this._vhMorph && window.GRMorph){ this._vhMorph=null; }
     if(this._vhMorph){ const bx=document.getElementById('vhBox'); if(bx){ const F=this._vhMorph; this._vhMorph=null; bx.style.opacity='0'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ bx.style.opacity=''; this._vhMorphRun(bx,F); })); } }
-    { const bx=document.getElementById('vhBox'), qt=document.getElementById('qsQText'); if(bx && qt && bx.offsetParent){ const dz=document.getElementById('qsDesign'), sc=dz?((dz.getBoundingClientRect().height/720)||1):1; const t=Math.max(0, Math.round((qt.getBoundingClientRect().bottom - bx.offsetParent.getBoundingClientRect().top)/sc + 16)); if(Math.abs(t-(this._vhBoxTopPx||0))>1){ this._vhBoxTopPx=t; this.forceUpdate(); } } }
+    { const bx=document.getElementById('vhBox'), qt=document.getElementById('qsQText'); if(bx && qt && bx.offsetParent){ const dz=document.getElementById('qsDesign'), sc=dz&&dz.offsetWidth?((dz.getBoundingClientRect().width/dz.offsetWidth)||1):1; const t=Math.max(0, Math.round((qt.getBoundingClientRect().bottom - bx.offsetParent.getBoundingClientRect().top)/sc + 16)); if(Math.abs(t-(this._vhBoxTopPx||0))>1){ this._vhBoxTopPx=t; this.forceUpdate(); } } }
     /* The question's own picture slides into the solution panel at its original size, stays glued to its slot there, and slides back out when the panel closes. */
     { const card=document.getElementById('qsFigCard'), slot=document.getElementById('vhFigSlot'), dz=document.getElementById('qsDesign'), sc=dz ? (dz.getBoundingClientRect().width/dz.offsetWidth)||1 : 1;
       if(card && !slot && !this._figLive && !this._figPend){ const r=card.getBoundingClientRect(); if(r.width/sc>150 && r.height/sc>100) this._figSize={w:Math.round(r.width/sc), h:Math.round(r.height/sc)}; }
-      if(card && slot && !this._figLive && !this._figPend){ this._figPend=setTimeout(()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
+      if(card && slot && !this._figLive && !this._figPend){ /* the books' board: the card is placed in its slot at once (the board glides there, the one move); our own drawing slides */ const bkNow=!!document.querySelector('#qsFigBox.bk-on'); const go=()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
           this._figUnclip=[]; { const stop=document.getElementById('qsBody'); for(let p=c.parentElement; p && p!==stop; p=p.parentElement){ if(getComputedStyle(p).overflow!=='visible'){ this._figUnclip.push([p,p.style.overflow]); p.style.overflow='visible'; } } }
-          c.style.transform='none'; this._figT={x:0,y:0}; const t0=performance.now(), D=760; this._figLive=true;
+          c.style.transform='none'; this._figT={x:0,y:0}; const t0=performance.now(), D=bkNow?0:760; this._figLive=true;
           /* Every frame: find where the card would be without our own offset, then close the gap to the slot. The canvas itself slides when the chat opens or closes, so nothing may be measured once and reused. */
           const tick=(now)=>{ const sl=document.getElementById('vhFigSlot'), cc=document.getElementById('qsFigCard'); if(!sl||!cc){ this._figLive=false; return; }
             const cr=cc.getBoundingClientRect(); { const w=cr.width/sc, h=cr.height/sc; if(w>150 && h>100 && (Math.abs(w-(parseFloat(sl.style.width)||0))>0.5 || Math.abs(h-(parseFloat(sl.style.height)||0))>0.5)){ sl.style.width=w+'px'; sl.style.height=h+'px'; this._figSize={w:Math.round(w), h:Math.round(h)}; } }
-            const sr=sl.getBoundingClientRect(), T=this._figT||{x:0,y:0}, nl=cr.left-T.x*sc, nt=cr.top-T.y*sc, p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,4);
+            const sr=sl.getBoundingClientRect(), T=this._figT||{x:0,y:0}, nl=cr.left-T.x*sc, nt=cr.top-T.y*sc, p=D?Math.min(1,(now-t0)/D):1, e=1-Math.pow(1-p,4);
             const tx=(sr.left-nl)/sc*e, ty=(sr.top-nt)/sc*e; this._figT={x:tx,y:ty}; cc.style.transform=(Math.abs(tx)<0.05 && Math.abs(ty)<0.05) ? 'none' : 'translate('+tx+'px,'+ty+'px)';
             if(p>=1 && !this._figChecked){ this._figChecked=true; const r2=cc.getBoundingClientRect(), st=sl.parentElement.getBoundingClientRect(); if(r2.left<st.left-1||r2.right>st.right+1||r2.top<st.top-1||r2.bottom>st.bottom+1) console.warn('[practice] the question picture does not fit inside the solution panel; see docs/practice-solution-panel.md rule 2'); }
             this._figRaf=requestAnimationFrame(tick); };
-          this._figRaf=requestAnimationFrame(tick); }, 380); }
+          if(bkNow) tick(performance.now()); else this._figRaf=requestAnimationFrame(tick); }; if(bkNow){ this._figPend=-1; go(); } else this._figPend=setTimeout(go, 380); }
       if(!slot && (this._figLive || this._figPend)){ this._figChecked=false; clearTimeout(this._figPend); this._figPend=null; cancelAnimationFrame(this._figRaf); this._figLive=false; { const un=this._figUnclip||[]; this._figUnclip=null; setTimeout(()=>un.forEach(([p,o])=>{ p.style.overflow=o; }), 460); }
-        if(card){ const t=getComputedStyle(card).transform; card.style.transform=''; if(t && t!=='none'){ try{ card.animate([{transform:t},{transform:'none'}],{duration:this._figBackMs||420, easing:this._figBackMs?'cubic-bezier(.65,0,.35,1)':'cubic-bezier(.22,1,.36,1)'}); }catch(e){} } } } }
+        if(card){ const t=getComputedStyle(card).transform; card.style.transform=''; if(t && t!=='none' && !document.querySelector('#qsFigBox.bk-on')){ try{ card.animate([{transform:t},{transform:'none'}],{duration:this._figBackMs||420, easing:this._figBackMs?'cubic-bezier(.65,0,.35,1)':'cubic-bezier(.22,1,.36,1)'}); }catch(e){} } } } }
     { const b=this.state.vh, a=ps&&ps.vh; if(b && b.wide && !this._vhFlipped && this._vhFrom){ this._vhFlipped=true; (()=>{ const c=document.getElementById('vhCard'), dz=document.getElementById('qsDesign'); if(!c||!dz) return;
         const dr=dz.getBoundingClientRect(), sc=(dr.height/720)||1, r=c.getBoundingClientRect(), F=this._vhFrom;
         const cx=(r.left-dr.left+r.width/2)/sc, cy=(r.top-dr.top+r.height/2)/sc, cw=r.width/sc, ch=r.height/sc;
@@ -3389,11 +3498,17 @@ class Component extends DCLogic {
           [...c.children].forEach(k=>k.animate([{opacity:0},{opacity:0, offset:.45},{opacity:1}],{duration:760, easing:'ease-out'})); }catch(e){} })(); } }
     const cl=(st)=>((st&&st.chats)||[]).length, b=this.state.vh, a=ps&&ps.vh;
     if(b && (cl(ps)!==cl(this.state) || !a || a.mode!==b.mode || a.step!==b.step || a.ended!==b.ended || a.wide!==b.wide)){
-      clearTimeout(this._vhScT); this._vhScT=setTimeout(()=>{ const el=document.getElementById('chatScroll'); if(el) el.scrollTo({top:el.scrollHeight, behavior:'smooth'}); }, 160); } }
+      clearTimeout(this._vhScT); this._vhScT=setTimeout(()=>{ const el=document.getElementById('chatScroll'); if(el) el.scrollTo({top:el.scrollHeight, behavior:'smooth'}); }, 160); }
+    /* the newest line is never left under the typing box: the panel opening or a line arriving rewraps the list after the first scroll,
+       so the list follows its end until it settles */
+    if(ps && (cl(ps)!==cl(this.state) || ps.chatCollapsed!==this.state.chatCollapsed) && !this.state.chatCollapsed) this._vhScrollEnd();
+    if(!this.state.chatCollapsed){ const el=document.getElementById('chatScroll'); if(el && el.scrollHeight-el.scrollTop-el.clientHeight<260) el.scrollTop=el.scrollHeight; } }
 
   _qsResetHelp(){ clearTimeout(this._vhT); clearTimeout(this._vhP); clearTimeout(this._vhDT); clearTimeout(this._vhOT); this.setState({vh:{open:false}, qsHintFor:-1, qsGuideAt:-1}); }
   _qsRetry(){
     const st=this.state, i=st.qsIdx||0, T={...(st.qsTries||{})}; T[i]=(T[i]||1)+1;
+    /* Content Canvas 15 (after a miss): the picks keep their marks until the child's next tap, which starts the new try */
+    this._qsMiss = (st.qsPick!=null || (st.qsPicks||[]).length) ? { i, pick:st.qsPick, picks:(st.qsPicks||[]).slice() } : null;
     clearTimeout(this._qsFxT);
     this.setState({qsSubmitted:false, qsPick:null, qsPicks:[], qsTries:T, bgFx:'', qsOrdHold:false, qsMatchAnim:null});
   }
@@ -3418,6 +3533,7 @@ class Component extends DCLogic {
     if(wasWrong) marks[idx].retried=true;
     { const tries=(st.qsTries||{})[idx]||1;
       if(!ok && qq && this._vhH() && tries<2){ const T={...(st.qsTries||{})}; T[idx]=tries+1;
+        if(st.qsPick!=null || (st.qsPicks||[]).length) this._qsMiss={ i:idx, pick:st.qsPick, picks:(st.qsPicks||[]).slice() };   /* Content Canvas 15: the picks keep their marks until the next tap */
         this.setState({qsKb:false, qsMarks:marks, qsTries:T, qsHintFor:idx, qsHintText:this._qsHint(qq,1), qsDiscard:1, bgFx:'fail', bgFxColor:'fail'});
         clearTimeout(this._disT); clearTimeout(this._disT2);
         this._disT=setTimeout(()=>{ if((this.state.qsIdx||0)===idx) this.setState({qsDiscard:2}); }, 900);
@@ -3674,19 +3790,26 @@ class Component extends DCLogic {
       : (v.qsWhy || (v.ixMsgOn ? v.ixMsg : '') || (q && q.why ? (ok ? q.why.ok : q.why.no) : '') || '');
     /* Long options read better left-aligned and a little wider; short ones stay centred. */
     const cq=st.step===this.IDX.qset ? this._qsQ() : null, longOpt=!!(cq && Array.isArray(cq.opts) && cq.opts.some(o=>typeof o==='string' && o.length>26));
-    v.qsOptAlign = 'left'; v.qsOptW = (v.qsHasFig && v.qsColShift!=='0px') ? '420px' : (longOpt ? (v.qsHasFig ? '380px' : '460px') : '358px');
+    v.qsOptAlign = 'left'; v.qsOptW = '380px';   /* Content Canvas 15: text options in one column, up to 380 wide; a row grows to fit its text */   /* beside a picture a long choice takes the answers' whole 480 (two lines, not four) */
     Object.assign(v,{ qsFbOn:on, qsFbText: ok?'Correct':(retry && !this._vhH() ? 'Not quite \u00b7 '+(left===1?'1 try left':left+' tries left') : 'Not quite'), qsFbIcon: ok?'ti-check':'ti-x', qsFbFg: ok?'#2b8a3e':'#c92a2a', qsFbBg: ok?'#ebfbee':'#fff5f5',
       qsFbWhy: why, qsFbHasWhy: !!why, qsFbNote: (on && v.bdFbNote) || '', qsFbHasNote: !!(on && v.bdFbNote), qsVerdictOn:false, qsImgFbOn:false, ixMsgOn:false });
     if(on && !hintOn && st.qsGuideAt===(st.qsIdx||0) && !ok && !(st.vh&&st.vh.wide)) Object.assign(v,{ qsFbText:'Still not right', qsFbIcon:'ti-x', qsFbFg:'#c92a2a', qsFbBg:'#fff5f5', qsFbWhy:'Let\u2019s try to solve it step by step.', qsFbHasWhy:true, qsFbHasNote:false });
     v.qsFbLabW = 'none'; v.qsFbWrap = 'nowrap';
     v.qsFbBd = v.qsFbFg==='#2b8a3e' ? '#b2f2bb' : '#ffc9c9';
     if(hintOn) Object.assign(v,{ qsFbText:'Not quite. Try this hint', qsFbFg:'#d9480f', qsFbIcon:'ti-bulb', qsFbFg:'#d9480f', qsFbBg:'#fff4e6', qsFbBd:'#ffd8a8', qsFbWhy:st.qsHintText||'', qsFbHasWhy:!!st.qsHintText, qsFbHasNote:false });
+    /* No feedback strip: Vyom gives the feedback in his bubble, once each time it changes, and the strip's room goes back to the page */
+    if(v.qsFbOn){ const lab=String(v.qsFbText||'').replace(/\.\s*Try this hint$/,'.').replace(/\s*\u00b7\s*/,'. ').replace(/^Correct$/,'Correct!').replace(/([^.!?])$/,'$1.');
+      const say=[lab, v.qsFbHasWhy ? v.qsFbWhy : '', v.qsFbHasNote ? v.qsFbNote : ''].filter(Boolean).join(' ').trim(), k=(st.qsIdx||0)+'|'+JSON.stringify(st.qsTries||{})+'|'+say;
+      this._qsFbSaid=this._qsFbSaid||{}; const helpOpen=!!(st.vh && (st.vh.wide || st.vh.open)) || !!(st.see && st.see.on);
+      /* said once per try: a line already said is never said again, and while Step by step or See it done is open, they speak for themselves */
+      if(say && k!==this._qsFbK && !helpOpen && !this._qsFbSaid[k]){ this._qsFbK=k; this._qsFbSaid[k]=1; setTimeout(()=>{ this._pushChat('max', say); if(this._speak) this._speak(say, 'max'); }, 0); } }
+    v.qsFbOn=false;
     return v; }
   _qsVals(){
     const st=this.state, on = st.step===this.IDX.qset;
     const q = on ? this._qsQ() : null;
     const base = { isQset:on, qsStats:[], qsBars:[], qsOptions:[], qsLeft:[], qsRight:[], qsPaths:[], qsMatchDots:[],
-      qsIsChoice:false, qsIsImgChoice:false, qsImgOpts:[], qsIsField:false, qsIsMatch:false, qsIsOrder:false, qsOrder:[], qsQ:'', qsParts:[], qsQFs:'', qsFigZ:'auto', qsFigBg:'#ffffff', qsFigSh:'inset 0 0 0 1px #e9ecef', qsFigCellOv:'hidden', qsFigMargin:'auto', qsColShift:'0px', qsBehindOp:'1', qsBehindPE:'auto',
+      qsIsChoice:false, qsIsImgChoice:false, qsImgOpts:[], qsIsField:false, qsIsMatch:false, qsIsOrder:false, qsOrder:[], qsQ:'', qsParts:[], qsQFs:'', qsFigZ:'auto', qsFigBg:'transparent', qsFigSh:'none', qsFigCellOv:'hidden', qsFigMargin:'auto', qsColShift:'0px', qsBehindOp:'1', qsBehindPE:'auto',
       qsIsIx:false, ixSvgOn:false, ixGridLines:[], ixPolys:[], ixLines:[], ixHits:[], ixSpots:[], ixTexts:[], ixMarks:[],
       ixSliderOn:false, ixMin:0, ixMax:10, ixStep:1, ixVal:0, ixSlide:()=>{}, ixRead:'', ixReadInk:'#495057',
       ixChipsOn:false, ixChips:[], ixSlotsOn:false, ixSlots:[], ixBucketsOn:false, ixBuckets:[], ixStepsOn:false, ixSteps:[],
@@ -3809,6 +3932,7 @@ class Component extends DCLogic {
       qsFieldBorder:'#dee2e6', qsFieldBg:'#fff', qsMicOn:!!st.qsMic,
       qsMicBg: st.qsMic ? '#fa5252' : '#eef6ff', qsMicColor: st.qsMic ? '#fff' : '#1c7ed6',
       qsMatchW:'56px', qsMatchH:'0px', qsMatchBox:'0 0 56 0', qsMatchGap:'6px',
+      qsBodyRows:'minmax(0,1fr)', qsBodyAc:'normal', qsBodyPadT:'0px',
       qsGridCols:'100fr 0fr', qsFigOrd:'0', qsGridGap:'0px', qsFigOp:'0', qsFigDelay:'0s', qsHasFig:false, qsFigPolys:[], qsFigLines:[], qsFigTexts:[],
       qsImgFbOn:false, qsVerdictOn:false, qsFigTf:'translateX(24px)', qsLeftPadL:'0px', qsVerdictText:'', qsVerdictBg:'#ebfbee', qsVerdictFg:'#2b8a3e', qsVerdictIcon:'ti-check', qsWhy:'', ...((window.PracticeBoards && window.PracticeBoards.defaults()) || {bdOn:false, bdPanelOn:false, bdChipRows:[]}) };
     if(!on || !q) return base;
@@ -3817,7 +3941,7 @@ class Component extends DCLogic {
     /* While another try is allowed, a wrong answer only marks the student's own picks; the answer is revealed on a right answer or the last try. */
     const reveal = done && (right || ((st.qsTries||{})[st.qsIdx||0]||1) >= this.QS_MAX_TRIES);
     base.qsReveal = reveal;
-    base.qsQ = q.q; /* the question reads at --gr-fs-heading (24px) in every state; a very long one steps down until it fits (see _vhExt) */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : (n>170 ? '22px' : 'var(--gr-fs-heading)'); }
+    base.qsQ = q.q; /* the question reads at --gr-fs-heading (24px) in every state; a very long one steps down until it fits (see _vhExt) */ { const n=String(q.q||'').length; base.qsQFs = (this._qFsKey===String(q.q) && this._qFs) ? this._qFs : '30px'; }
     base.qsParts = (()=>{ const t=String(q.q||''), re=/(\d+)\/(\d+)/g, out=[], foc=this.state.qsFocus; let last=0, m, n=0;
       while((m=re.exec(t))){ if(m.index>last) out.push({isT:true,isF:false,t:t.slice(last,m.index)}); const key=n===0?'a':n===1?'b':'x'+n, on=foc===key;
         out.push({isF:true,isT:false,n:m[1],d:m[2],key,bg:on?'#fff3bf':'transparent',sh:on?'0 0 0 3px #fcc419':'none'}); last=m.index+m[0].length; n++; }
@@ -3832,10 +3956,13 @@ class Component extends DCLogic {
       base.qsWhy = q.why ? (right ? (q.why.ok||'') : q.why.no) : '';
     }
     const fig = q.fig ? this._qsFigure(q, reveal, this._vhHl()) : (fbOnly ? this._qsFigure({fig:q.fbFig}, true) : null);
+    if(this.state.step===this.IDX.qset && !this.state.qsDone){ base.qsBodyRows='minmax(0,1fr)'; base.qsBodyPadL='16px'; base.qsFigCardOv='hidden'; base.qsBodyAc='stretch'; base.qsBodyPadT='16px'; }   /* row 2: 16 px padding, the answer centred in its area both ways (OYO.1) */
     if(fig){
       base.qsHasFig = true; base.qsFigTf='none'; base.qsLeftPadL='0px'; base.qsGridCols = 'minmax(0,380px) auto'; base.qsGridGap='48px'; base.qsFigOp='1'; base.qsFigDelay= fbOnly ? '.22s' : '0s';
       /* A question's own picture has one home: where its slot in the solution panel is (42 in from the right, level with the panel's centre), so it never moves when help opens. */
-      if(!fbOnly){ base.qsGridCols='auto minmax(0,1fr)'; base.qsGridGap='40px'; base.qsFigMargin='auto auto auto 42px'; base.qsFigOrd='-1'; base.qsColShift=((this.state.step===this.IDX.qset && !this.state.qsDone && !this._qsCompact) ? '129px' : '0px'); }
+      /* On your own (Mock C): the picture and its answers are one group, centred, 64 apart, their centres level; the old slot offsets
+         (42 in, 129 down, for the help panel that used to open beside it) are gone */
+      if(!fbOnly){ base.qsGridCols='minmax(0,480px) minmax(0,736px)'; base.qsGridGap='32px'; base.qsFigMargin='auto'; base.qsFigOrd='-1'; base.qsColShift='0px'; }   /* OYO.2: picture 40% (0-512), answer 60% (512-1280), each with 16 px padding inside */   /* the answers take up to 480, as in Step by step (a long choice on two lines, not four), and no more than they need, so a short answer stands 64 from the picture; the picture takes the rest */
       base.qsFigPolys = fig.polys; base.qsFigLines = fig.lines; base.qsFigTexts = fig.texts;
       if(done){
         base.qsVerdictOn = true;
@@ -3882,9 +4009,10 @@ class Component extends DCLogic {
 
     if(q.imgOpts){
       base.qsIsImgChoice = true;
-      const multi = q.type==='multi', letters=['A','B','C','D'];
+      const multi = q.type==='multi', letters=['A','B','C','D','E','F','G'];
       const chosen=(i)=> multi ? (st.qsPicks||[]).indexOf(i)>=0 : st.qsPick===i;
       const isAns=(i)=> multi ? q.ans.indexOf(i)>=0 : q.ans===i;
+      const anyRight = done && (multi ? q.ans.every(a=>(st.qsPicks||[]).indexOf(a)>=0) && (st.qsPicks||[]).length===q.ans.length : q.ans===st.qsPick);
       base.qsImgOpts = q.opts.map((o,i)=>{
         const pick=chosen(i), ans=isAns(i) && (reveal || pick);
         let borderColor='#dee2e6', bg='#fff', letterBg='#f1f3f5', letterColor='#868e96', letterBorder='transparent',
@@ -3909,10 +4037,15 @@ class Component extends DCLogic {
             const mx=(e[0][0]+e[1][0])/2, my=(e[0][1]+e[1][1])/2, d=dir(e), s=d[0]<0||(d[0]===0&&d[1]<0)?-1:1, ux=d[0]*s, uy=d[1]*s, nx=-uy, ny=ux;
             hlAr.push({key:'a'+k, c, d:'M'+(mx-ux*4+nx*3.5).toFixed(1)+','+(my-uy*4+ny*3.5).toFixed(1)+' L'+(mx+ux*1.5).toFixed(1)+','+(my+uy*1.5).toFixed(1)+' L'+(mx-ux*4-nx*3.5).toFixed(1)+','+(my-uy*4-ny*3.5).toFixed(1)}); });
         }
-        return { key:'qi'+i, pts:o.pts, fill, stroke, hasLine:!!o.line, lx1:L[0], ly1:L[1], lx2:L[2], ly2:L[3], lineColor, hl, hlAr,
-          letter: multi ? '' : letters[i], letterRadius: multi ? '6px' : '50%',
-          borderColor, bg, letterBg, letterColor, letterBorder, mark, markColor, onClick:()=>this._qsPick(i) };
+        /* Content Canvas 15: the picture is served as it is (its rest look), whatever the state; only its card shows the state */
+        const M=this._qsMiss, missOn=!done && M && M.i===(st.qsIdx||0), mp=missOn && (multi ? M.picks.indexOf(i)>=0 : M.pick===i);
+        const state = missOn ? (mp ? (isAns(i)?'correct':'wrong') : 'default') : !done ? (pick?'selected':'default') : pick ? (ans?'correct':'wrong') : (ans ? 'revealed' : (anyRight ? 'muted' : 'default'));
+        return { key:'qi'+i, pts:o.pts, fill:'#f3f0ff', stroke:'#7950f2', hasLine:!!o.line, lx1:L[0], ly1:L[1], lx2:L[2], ly2:L[3], lineColor:'#e8590c', hl, hlAr,
+          letter: letters[i], letterRadius: multi ? '6px' : '50%', state, badge: multi?'square':'letter', pressed: pick?'true':'false', aria:'Option '+letters[i], mark: state==='correct'?'\u2713':state==='wrong'?'\u2715':'',
+          borderColor, bg, letterBg, letterColor, letterBorder, markColor, onClick:()=>this._qsPick(i) };
       });
+      { const O=base.qsImgOpts, n=O.length, top = n<=3 ? n : Math.ceil(n/2); base.qsImgRows = (n<=3 ? [O] : [O.slice(0,top), O.slice(top)]).map((r,k)=>({key:'r'+k, opts:r}));
+        base.qsImgW = (n<=3 ? 280 : 240)+'px'; }   /* 4:3 cards, at least 160 x 120 (Chapter 15); as big as two rows allow in row 2 */
     } else if(q.type==='single'||q.type==='truefalse'||q.type==='multi'){
       base.qsIsChoice = true;
       const multi = q.type==='multi';
@@ -3929,9 +4062,12 @@ class Component extends DCLogic {
         else if(pick){ borderColor='#fa5252'; bg='#fff5f5'; letterBg='#fa5252'; letterColor='#fff'; mark='\u2715'; markColor='#c92a2a'; }
         else if(ans){ borderColor='#40c057'; bg='#fff'; letterBg='#fff'; letterColor='#2b8a3e'; letterBorder='#40c057'; mark='\u2713'; markColor='#2b8a3e'; }
         else { textColor='#868e96'; }
-        return { key:'qo'+i, label, letter: multi ? '' : letters[i],
-          letterRadius: multi ? '6px' : '50%',
-          borderColor, bg, letterBg, letterColor, letterBorder, textColor, mark, markColor,
+        /* the kit's option states (createOption): selected before the answer is checked; then correct, wrong, revealed (the right one not
+           picked) or muted (the rest) */
+        const M=this._qsMiss, missOn=!done && M && M.i===(st.qsIdx||0), mp=missOn && (multi ? M.picks.indexOf(i)>=0 : M.pick===i);
+        const state = missOn ? (mp ? (isAns(i)?'correct':'wrong') : 'default') : !done ? (pick ? 'selected' : 'default') : pick && ans ? 'correct' : pick ? 'wrong' : ans ? 'revealed' : 'muted';
+        return { key:'qo'+i, label, letter: multi ? '' : letters[i], badge: multi ? 'square' : 'letter', state,
+          pressed: String(state==='selected'||state==='correct'||state==='wrong'), mark: state==='wrong' ? '\u2715' : (state==='correct'||state==='revealed') ? '\u2713' : '',
           onClick:()=>this._qsPick(i) };
       });
     } else if(q.type==='blank'||q.type==='numeric'){
@@ -4118,7 +4254,7 @@ class Component extends DCLogic {
         qsMainSubOff:!g.pOn, qsMainSubState:g.pOn?'emphasis':'disabled', qsMainSubSh:g.pOn?'':'none',
         qsSkipDisp:g.sOn?'flex':'none', qsSkipLabel:g.sLabel, qsSkip:g.secondary, qsSkipOff:false, qsSkipTab:0, qsFbOn:false });
       /* A question's picture becomes part of the explanation: the panel takes the full width and the picture sits inside it. */
-      if(a.qsHasFig && !b.vhLineOn){ const sz=this._figSize||{w:362,h:245}; b.vhFigIn=true; b.vhSlotW=sz.w+'px'; b.vhSlotH=sz.h+'px'; b.vhStageDir='row'; b.vhStageGap='28px';  a.qsFigZ='8'; a.qsFigCellOv='visible'; }
+      if(a.qsHasFig && !b.vhLineOn){ const sz=this._figSize||{w:362,h:245}; b.vhFigIn=true; b.vhSlotW=sz.w+'px'; b.vhSlotH=sz.h+'px'; b.vhStageDir='row'; b.vhStageGap='28px';  a.qsFigZ='8'; a.qsFigCellOv='visible'; a.qsFigCardOv='visible'; }
       b.vhBoxTop = (this._vhBoxTopPx||0)+'px';
       b.vhBoxW = '100%'; }
     else if(st.qsGuideAt===(st.qsIdx||0) && st.qsSubmitted){ a.qsShowNext=false; a.qsUnsubmitted=true; a.qsMainSubOff=true; a.qsMainSubState='disabled'; a.qsMainSubSh='none'; a.qsSubmitLabel='Submit again'; a.qsSubIco=true; }
@@ -4135,20 +4271,26 @@ class Component extends DCLogic {
         b.vhCmpMX=(X0+W*5/8).toFixed(1); b.vhCmpMOp=i>=2?'1':'0'; }
       if(par){ b.vhParLegOp=i>=1?'1':'0'; b.vhParHlOp=(i>=1&&done)?'1':'0'; }
       const fig=!!b.vhFigIn, mid=fig || !!b.vhLineShow || cmp || par;
-      Object.assign(b,{ vhMidDisp: mid?'flex':'none', vhPageCols: fig?'minmax(calc('+(b.vhSlotW||'362px')+' + 24px),1fr) minmax(420px,680px)':mid?'minmax(0,1fr) minmax(380px,460px)':'minmax(0,1fr)', vhPageRows:'minmax(0,1fr) auto',
-        vhSideCol: mid?'2':'1', vhSideRow: mid?'1 / span 2':'1', vhCoachRow:'2', vhCoachCol: mid?'1':'1 / -1', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign:'stretch', vhTitleMax:'none' }); }
+      /* Mock C: the answers sit beside the picture, centred on it; a step with nothing to answer beside it (a tap on the picture, a step that only tells) has the picture alone, centred */
+      const side=!b.vhStart0 && !!(b.vhStructOn || (b.vhWorkOn && (b.vhWork||[]).length) || b.vhIsAuto || (b.vhIsSteps && (b.vhInFrac || b.vhInNum || b.vhPadOn || b.vhInChoice)) || (window.GRBoard && GRBoard.hasXp && GRBoard.hasXp(q.id, i))), two=mid && side;
+      /* a picture and its answers are one group, centred, 64 apart, under the step's card; the answers take what they need, up to 480 */
+      const grp=two && fig;
+      Object.assign(b,{ vhMidDisp: mid?'flex':'none', vhPageCols: mid ? 'minmax(0,40fr) minmax(0,60fr)' : 'minmax(0,1fr)', vhPageRows:'92px minmax(0,1fr)',
+        vhPageGap: '16px', vhMidJc: 'center', vhSideAs: 'center', vhSideMinH: '0px',
+        vhMidCol: '1', vhSideCol: mid?'2':'1', vhSideRow:'2', vhSideDisp: side?'flex':'none', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign: 'center', vhTitleMax:'none', vhTitleFs: 'min(24px, '+(a.qsQFs||'30px')+')' }); }
     /* a wrong answer's feedback box offers Step by step */
     { const i=st.qsIdx||0, wrong=(st.qsHintFor===i && !st.qsSubmitted) || (st.qsGuideAt===i && !!st.qsSubmitted);
       a.qsFbStepOn = false; a.qsFbStep=()=>{ clearTimeout(this._vhOT); this._vhOpen(); }; }
     /* See it done: the box grows over the question and the buttons, the bar and the answer area step aside, the picture loses its surface */
-    if(b.vhWide){ const E=this._vhExt||0; b.vhBoxL=(-E)+'px'; b.vhBoxW='calc(100% + '+(2*E)+'px)'; }
+    if(b.vhWide){ const E=(this._seeOn && this._seeOn()) ? (this._seeExtW||this._vhExt||0) : (this._vhExt||0); b.vhBoxL=(-E)+'px'; b.vhBoxW='calc(100% + '+(2*E)+'px)'; }
+    { const sv0=this._seeOn && this._seeOn(); b.grFormName = sv0 ? 'See it done' : 'Step by step'; b.grLabKey = sv0 ? 'lsee' : 'lsteps'; b.grFxKey = sv0 ? 'fsee' : 'fsteps'; b.grFxT = '0px'; b.grLabL='16px'; b.grLabT = '16px'; }   /* the form label: top left of row 2, inside its 16 px padding */
     a.dockOp='1'; a.dockVis='visible';
     { const sv=this._seeVals(a), P=this._SEE_P; a.qsQZ='auto'; a.qsQInk=P.qInk;
       if(sv.seeOn){ const G=this._seeG||{top:-116};
-        Object.assign(b,{ vhPageOn:false, vhBoxT:G.top+'px', vhBoxB:'80px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
-        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit:()=>this._seeTry(), qsSubmitLabel:'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigCellOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk:P.quiet }); }
+        Object.assign(b,{ vhPageOn:false, vhBoxT:'0px', vhBoxB:'0px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
+        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit:()=>this._seeTry(), qsSubmitLabel:'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigMargin:'auto', qsGridCols:'minmax(0,544px) minmax(0,1fr)', qsGridGap:'16px', qsBodyPadL:'88px', qsBodyPadT:'46px', qsColPadB:'48px', qsFigCellOv:'visible', qsFigCardOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk:P.quiet }); }
       Object.assign(b, sv);
-      const c=sv.seeOn ? this._seeCard() : null, hl=(c && c.q) || [];
+      const c=sv.seeOn && !(this.state.see||{}).intro ? this._seeCard() : null, hl=(c && c.q) || [];
       a.qsParts=(a.qsParts||[]).map(p=>{ if(p.isT){ const t=String(p.t==null?'':p.t), g=hl.length ? this._seeSegs(t, hl) : [{t, on:false}];
           return Object.assign({}, p, {segs: g.map(x=>({t:x.t, bg:x.on?P.hlBg:'transparent', sh:x.on?'0 0 0 3px '+P.hlBg:'0 0 0 3px transparent', ink:x.on?P.hlInk:'inherit'}))}); }
         if(p.isF && hl.indexOf(p.n+'/'+p.d)>=0) return Object.assign({}, p, {bg:P.hlBg, sh:'0 0 0 3px '+P.hlBg});
@@ -4357,7 +4499,7 @@ class Component extends DCLogic {
       celConfetti: (this._confetti || (this._confetti = this._buildConfetti())),
       celVyomIdleClass: st.celPhase>=5?'idle':'', celSparkExitClass: st.celebrate?'cel-spark-exit':'', celVyomFadeClass: st.celebrate?'cel-vyom-fade':'',
       navRowDisp: (st.celebrate || (st.step===this.IDX.qset && !st.qsDone)) ? 'none' : 'flex',
-      qsActPos: (st.step===this.IDX.qset && !st.qsDone) ? 'absolute' : 'static', qsActBottom: '0px', qsActH:'76px', qsActDisp: st.qsBreak ? 'none' : 'grid', qsColPadB: (st.step===this.IDX.qset && !st.qsDone) ? '204px' : '0px', stageW: st.step===this.IDX.qset ? '100cqw' : 'min(100cqw, calc(100cqh * 16 / 9))', stageH: st.step===this.IDX.qset ? '100cqh' : 'auto', stageAR: st.step===this.IDX.qset ? 'auto' : '16/9', stageR: st.step===this.IDX.qset ? '0px' : '18px', topNavH: st.step===this.IDX.qset ? '0px' : '48px', topNavMt: st.step===this.IDX.qset ? '0px' : '12px', ftueActive: this._ftueActive(), ftueDone: !this._ftueActive(),
+      qsActPos: (st.step===this.IDX.qset && !st.qsDone) ? 'absolute' : 'static', qsActBottom: 'auto', qsActH:'76px', qsActDisp: st.qsBreak ? 'none' : 'grid', qsColPadB: '16px', stageW: st.step===this.IDX.qset ? '100cqw' : 'min(100cqw, calc(100cqh * 16 / 9))', stageH: st.step===this.IDX.qset ? '100cqh' : 'auto', stageAR: st.step===this.IDX.qset ? 'auto' : '16/9', stageR: st.step===this.IDX.qset ? '0px' : '18px', topNavH: st.step===this.IDX.qset ? '0px' : '48px', topNavMt: st.step===this.IDX.qset ? '0px' : '12px', ftueActive: this._ftueActive(), ftueDone: !this._ftueActive(),
       finishCel:()=>{ this._post('byjus-room-complete'); (function(f){try{var r=document.referrer;if(r){var u=new URL(r);if(u.origin===location.origin&&u.pathname!==location.pathname&&history.length>1){history.back();return;}}}catch(e){}location.href=encodeURI(f);})('Chapter Journey - Beta.dc.html'); },
       ftueGoals:()=>{ this._post('byjus-room-complete'); try{ localStorage.setItem('ftueStage','setup'); }catch(e){} try{ window.location.href=encodeURI('Chapter Journey - Beta.dc.html'); }catch(e){} },
       ftueSkip:()=>{ this._post('byjus-room-complete'); try{ localStorage.setItem('ftueStage','land'); localStorage.setItem('learningFlowSetupStatus','dismissed'); }catch(e){} try{ window.location.href=encodeURI('Chapter Journey - Beta.dc.html'); }catch(e){} },
@@ -4532,6 +4674,7 @@ class Component extends DCLogic {
 <script src="gr-books.js"></script>
 <script src="gr-books-ui.js"></script>
 <script src="gr-books-board.js"></script>
+<script src="gr-morph.js"></script>
 <script src="gr-vyom.js"></script>
 </body>
 </html>

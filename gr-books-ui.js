@@ -14,20 +14,46 @@
     '.bk-fig [data-cc-part="label"],.bk-fig [data-cc-part="score"],.bk-fig [data-cc-part="row-label"],.bk-fig text{pointer-events:none;}' +
         '#qsFigCard.bk-bare{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}' +
     '[data-kb-field].bk-frac-on{background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:none!important;}' +
-    '.bk-frac input.bk-ok{border-color:#40c057!important;background:#ebfbee!important;}.bk-frac input.bk-no{border-color:#fa5252!important;background:#fff5f5!important;}' +
-        '#qsFigBox.bk-big{width:800px!important;transition:width .3s ease;}' +
+    /* the fraction answer is as wide as its two boxes, with the keyboard and mic right beside them (not 150 px off, at the end of a hidden field) */
+    'div:has(> [data-kb-field].bk-frac-on){width:auto!important;}' +
+    '[data-kb-field].bk-frac-on{flex:none!important;}' +
+    '[data-kb-field].bk-frac-on > div:first-child{display:flex!important;align-items:center;gap:16px;}' +
+    '[data-kb-field].bk-frac-on > div:first-child > div:has(> [aria-label="On-screen keyboard"]){display:none!important;}' +   /* Content Canvas 15: fraction boxes take the number pad, not the keyboard bar */
+    '[data-kb-field].bk-frac-on .bk-frac{order:-1;width:auto!important;flex:none!important;}' +
+    /* the board's card is invisible (bare): no padding round it either, so the picture keeps its full width beside the answers */
+    '#qsFigCard.bk-bare{padding:0!important;overflow:visible!important;max-width:none!important;}' +   /* the card is the size of its picture: never held to On your own's column once it moves into Step by step */   /* the box gives back the frame's empty margin (negative margins): nothing drawn is clipped */
+    /* Content Canvas 15 · Fraction boxes: a top box, a bar, a bottom box (58 x 56, 12 px corners); the box being filled takes the attention ring;
+       the empty one waits dashed; then the hint and the Canvas numpad (44 px keys, the neutral face with a 1 px edge border and a 3 px edge,
+       on a white panel with the numpad lift; remove a violet x; the up and down keys share the last row, wider). Judged: each box on its own,
+       right green with a tick, wrong red with a cross (it shakes once); every key flat and grey */
+    '.bk-frac .bk-bx{position:relative;width:58px;height:56px;}' +
+    '.bk-frac input{width:58px!important;height:56px!important;border-radius:var(--cc-r-row,12px)!important;border:1px dashed var(--cc-line2,#ced4da)!important;background:var(--cc-surface,#fff)!important;font-size:var(--cc-body-size,24px)!important;font-weight:800!important;color:var(--cc-ink,#212529)!important;box-shadow:none!important;caret-color:transparent;cursor:pointer;}' +
+    '.bk-frac input.bk-has{border-style:solid!important;}' +
+    '.bk-frac input.bk-sel{border:2px solid var(--cc-base,#5f3dc4)!important;outline:var(--cc-ring,3px) solid var(--cc-attn,#f0c419);outline-offset:4px;}' +
+    '.bk-frac input.bk-ok{border:1px solid var(--cc-correct-mark)!important;background:var(--cc-correct-tint)!important;color:var(--cc-correct-ink)!important;outline:none;}' +
+    '.bk-frac input.bk-no{border:1px solid var(--cc-wrong-mark)!important;background:var(--cc-wrong-tint)!important;color:var(--cc-wrong-ink)!important;outline:none;}' +
+    '.bk-frac .bk-bx.no{animation:cc15Shake .32s ease-in-out 1;}' +
+    '.bk-frac .bk-mk{position:absolute;top:-12px;right:-12px;width:26px;height:26px;border-radius:50%;display:none;place-items:center;font:800 15px/1 Roboto,sans-serif;color:#fff;z-index:2;}' +
+    '.bk-frac .bk-bx.ok .bk-mk{display:grid;background:var(--cc-correct-mark);}.bk-frac .bk-bx.no .bk-mk{display:grid;background:var(--cc-wrong-mark);}' +
+    '.bk-frac .bk-fhint{margin-top:14px;font-size:var(--cc-label,16px);font-weight:600;color:var(--cc-muted,#626975);white-space:nowrap;}' +
+    '.bk-frac .bk-pad{margin-top:14px;display:grid;grid-template-columns:repeat(5,44px);gap:8px;padding:8px;border-radius:20px;background:var(--cc-surface,#fff);box-shadow:0 14px 30px -12px rgba(70,46,146,.34),0 3px 8px -3px rgba(70,46,146,.16);}' +
+    '.bk-frac .bk-pad button{height:44px;border:none;border-radius:var(--cc-r-row,12px);background:var(--cc-neutral-face);box-shadow:inset 0 0 0 1px var(--cc-neutral-edge),0 3px 0 var(--cc-neutral-edge);font:800 var(--cc-body-size,24px)/1 Roboto,sans-serif;color:var(--cc-ink);cursor:pointer;padding:0;}' +
+    '.bk-frac .bk-pad button:active{transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--cc-neutral-edge);}' +
+    '.bk-frac .bk-pad button{display:grid;place-items:center;}.bk-frac .bk-pad button .ti{font-size:24px;}.bk-frac .bk-pad button.nav{grid-column:span 2;}.bk-frac .bk-pad button.del{color:var(--cc-base);}' +
+    '.bk-frac .bk-pad.off{box-shadow:none;background:var(--cc-surface2,#f1f3f5);}.bk-frac .bk-pad.off button{background:var(--cc-surface2);box-shadow:inset 0 0 0 1px var(--cc-line);color:var(--cc-faint);cursor:default;transform:none;}' +
+        '#qsFigBox.bk-big:not(.bk-on){width:800px!important;transition:width .3s ease;}' +
     '.bk-fig *,.bk-tile *{visibility:inherit!important;}' +   /* the copied pictures carry visibility:visible; let our page hide them */
     '.bk-tile svg{width:100%;height:100%;display:block;}' +
     '.bk-part{cursor:pointer;transition:fill .18s ease,fill-opacity .18s ease;}' +
     '.bk-part:hover{filter:brightness(1.06);}' +
     '.bk-part:focus:not(:focus-visible),.bk-part *:focus:not(:focus-visible){outline:none;}' +
-    '.bk-frac{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 0;}' +
+    '.bk-frac{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 0;}' +
     '.bk-frac input{width:76px;height:48px;box-sizing:border-box;border-radius:12px;border:2px solid #d0bfff;background:#fff;text-align:center;font:inherit;font-size:24px;font-weight:700;color:#212529;outline:none;}' +
     '.bk-frac input:focus{border-color:#7048e8;box-shadow:0 0 0 4px rgba(112,72,232,.15);}' +
-    '.bk-frac i{display:block;width:92px;height:3px;border-radius:2px;background:#495057;}' +
+    '.bk-frac > i{display:block;width:58px;height:3px;border-radius:2px;background:var(--cc-ink,#212529);}' +
     '[data-theme=dark] .bk-frac input{background:#1f1b2e;color:#f1f3f5;border-color:#5f3dc4;}' +
     '[data-theme=dark] .bk-frac input.bk-ok{background:rgba(64,192,87,.16)!important;}[data-theme=dark] .bk-frac input.bk-no{background:rgba(250,82,82,.16)!important;}' +
-    '[data-theme=dark] .bk-frac i{background:#ced4da;}' +
+    '[data-theme=dark] .bk-frac > i{background:#ced4da;}' +
     /* the books' first-time cue: a hand that presses, with a ring (content-canvas .cc-hint, 1.6s loop) */
     '.bk-hint{position:fixed;width:56px;height:56px;translate:-37.5% -6.25%;pointer-events:none;z-index:9000;transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1);animation:bkHintIn .3s ease both;}' +
     '.bk-hint svg{width:100%;height:100%;overflow:visible;}' +
@@ -246,6 +272,7 @@
           });
         }
         if (own) own.style.display = 'none';
+        var mk = t.querySelector('.cc-option-mark'); if (mk && mk !== t.lastElementChild) t.appendChild(mk);   /* the badge stays over the picture */
         box.classList.toggle('bk-big', soloPic(T, q));
         var card = document.getElementById('qsFigCard'); if (card) card.classList.add('bk-bare');   /* the books picture stands on the page, no card behind it */
         shade(T, q, h.querySelector('svg'));
@@ -257,7 +284,7 @@
       }
     }
     if (q && q.bk && q.imgOpts && q.optSvg) {
-      var tiles = Array.prototype.slice.call(document.querySelectorAll('div[role=button][tabindex="0"]')).filter(function (d) { return /aspect-ratio:\s*4\s*\/\s*5/.test(d.getAttribute('style') || ''); });
+      var tiles = Array.prototype.slice.call(document.querySelectorAll('#qsDesign .cc15-tile'));   /* Content Canvas 15 image options (4:3 option boxes) */
       tiles.forEach(function (t, i) {
         var own = t.querySelector(':scope > svg'), k = t.querySelector('.bk-tile');
         if (!q.optSvg[i]) return;
@@ -323,19 +350,45 @@
     f.classList.add('bk-frac-on');   /* only the two boxes show: no answer field around them */
     if (!w) {
       w = document.createElement('div'); w.className = 'bk-frac';
-      w.innerHTML = '<input inputmode="numeric" aria-label="Top number" maxlength="3"><i></i><input inputmode="numeric" aria-label="Bottom number" maxlength="3">';
+      w.innerHTML = '<span class="bk-bx"><input inputmode="none" aria-label="Top number" maxlength="3"><b class="bk-mk"></b></span><i></i><span class="bk-bx"><input inputmode="none" aria-label="Bottom number" maxlength="3"><b class="bk-mk"></b></span>' +
+        '<div class="bk-fhint" role="status">Tap a box, then tap the numbers.</div>' +
+        '<div class="bk-pad" role="group" aria-label="Number keys">' + ['1','2','3','4','5','6','7','8','9','0'].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') +
+        '<button type="button" class="nav" data-k="up" aria-label="Top box"><span class="ti ti-arrow-up" aria-hidden="true"></span></button><button type="button" class="nav" data-k="down" aria-label="Bottom box"><span class="ti ti-arrow-down" aria-hidden="true"></span></button><button type="button" class="del" data-k="del" aria-label="Delete"><span class="ti ti-backspace" aria-hidden="true"></span></button></div>';
       row.appendChild(w); if (inp) inp.style.display = 'none'; row.style.height = 'auto';
-      var ins = w.querySelectorAll('input');
-      var put = function () { var a = ins[0].value.replace(/\D/g, ''), b = ins[1].value.replace(/\D/g, ''); ins[0].value = a; ins[1].value = b; T.setState({ qsVal: (a || b) ? a + '/' + b : '' }); };
-      ins[0].addEventListener('input', function () { put(); if (ins[0].value.length >= 1 && ins[0].value.length >= (ins[0].getAttribute('data-n') || 1)) {} });
-      ins[1].addEventListener('input', put);
-      ins[0].addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); ins[1].focus(); } });
-      ins[1].addEventListener('keydown', function (e) { if (e.key === 'ArrowUp') { e.preventDefault(); ins[0].focus(); } if (e.key === 'Enter') { e.preventDefault(); try { T._qsSubmit(); } catch (x) {} } });
+      var ins = w.querySelectorAll('input'); w._cur = 0;
+      var put = function () { var a = ins[0].value.replace(/\D/g, ''), b = ins[1].value.replace(/\D/g, ''); ins[0].value = a; ins[1].value = b; w._last = [a, b]; T.setState({ qsVal: (a || b) ? a + '/' + b : '' }); };
+      /* after a miss (Books, 26 Nov): a tap or a key opens the answer again where it is; the answer stays, the first key in a box replaces what it holds */
+      var fresh = function () { w._miss = false; if (!w._judged) return; w._judged = null; var bad = ins[1].classList.contains('bk-no') && !ins[0].classList.contains('bk-no') ? 1 : 0; w._cur = bad; w._rep = { 0: true, 1: true }; put(); ins.forEach(function (x) { x.classList.remove('bk-ok', 'bk-no'); var bx = x.parentElement; bx.classList.remove('ok', 'no'); bx.querySelector('.bk-mk').textContent = ''; }); };
+      var pick = function (k) { if (T.state.qsSubmitted) return; fresh(); w._cur = k; paint(); };
+      ins.forEach(function (x, k) { x.addEventListener('focus', function () { pick(k); }); x.addEventListener('click', function () { pick(k); }); });
+      ins.forEach(function (x) { x.addEventListener('beforeinput', fresh); });
+      ins[0].addEventListener('input', put); ins[1].addEventListener('input', put);
+      ins[0].addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); pick(1); ins[1].focus(); } });
+      ins[1].addEventListener('keydown', function (e) { if (e.key === 'ArrowUp') { e.preventDefault(); pick(0); ins[0].focus(); } if (e.key === 'Enter') { e.preventDefault(); try { T._qsSubmit(); } catch (x) {} } });
+      w.querySelector('.bk-pad').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b || T.state.qsSubmitted) return; fresh(); var k = b.getAttribute('data-k'), x = ins[w._cur];
+        if (k === 'up') return pick(0); if (k === 'down') return pick(1);
+        if (k === 'del') { x.value = x.value.slice(0, -1); if (w._rep) w._rep[w._cur] = false; } else if (w._rep && w._rep[w._cur]) { x.value = k; w._rep[w._cur] = false; } else if (x.value.length < 3) x.value += k;
+        put(); paint(); });
+      w._paint = paint;
+    }
+    function paint() {
+      var ins3 = w.querySelectorAll('input'), ro = !!T.state.qsSubmitted || !!w._judged || !!w._miss;
+      ins3.forEach(function (x, k) { x.classList.toggle('bk-sel', !ro && w._cur === k); x.classList.toggle('bk-has', !!x.value); });
+      w.querySelector('.bk-pad').classList.toggle('off', ro); w.querySelector('.bk-fhint').style.display = ro ? 'none' : '';
     }
     var val = String(T.state.qsVal || ''), parts = val.split('/'), ins2 = w.querySelectorAll('input');
-    if (w.getAttribute('data-q') !== q.id) { w.setAttribute('data-q', q.id); ins2[0].value = parts[0] || ''; ins2[1].value = parts[1] || ''; }
-    var ro = !!T.state.qsSubmitted, ok = ro && T._qsRight();
-    ins2.forEach(function (x) { x.readOnly = ro; x.classList.toggle('bk-ok', ro && ok); x.classList.toggle('bk-no', ro && !ok); });
+    if (w.getAttribute('data-q') !== q.id) { w.setAttribute('data-q', q.id); ins2[0].value = parts[0] || ''; ins2[1].value = parts[1] || ''; w._cur = 0; w._judged = null; w._miss = false; w._rep = null; w._tries = ((T.state.qsTries || {})[T.state.qsIdx || 0]) || 1; }
+    var tries = ((T.state.qsTries || {})[T.state.qsIdx || 0]) || 1; if (w._tries != null && tries > w._tries) w._miss = true; w._tries = tries;
+    if (T.state.qsSubmitted && !T._qsRight()) w._miss = true;
+    if (!T.state.qsSubmitted && w._miss && !val && w._last && (w._last[0] || w._last[1])) { w._miss = false; w._judged = true; ins2[0].value = w._last[0]; ins2[1].value = w._last[1]; }   /* a miss with a try left: the marks stay until the next key */
+    if (!val && !w._judged && (ins2[0].value || ins2[1].value)) { ins2[0].value = ''; ins2[1].value = ''; w._cur = 0; }   /* a fresh try starts empty */
+    var ro = !!T.state.qsSubmitted || !!w._judged || !!w._miss, ok = !!T.state.qsSubmitted && T._qsRight(); if (w._judged && !w._jv) w._jv = true;
+    /* each box is judged on its own against the answer's first form (Books: a right box keeps its number, green with a tick) */
+    var A0 = q.accept || q.ans || '', acc = String(Array.isArray(A0) ? A0[0] : A0).split('/'), boxOk = [ok || ins2[0].value === acc[0], ok || ins2[1].value === acc[1]];
+    ins2.forEach(function (x, k) { x.readOnly = !!T.state.qsSubmitted; var good = ro && boxOk[k]; x.classList.toggle('bk-ok', good); x.classList.toggle('bk-no', ro && !good);
+      var bx = x.parentElement; bx.classList.toggle('ok', good); bx.classList.toggle('no', ro && !good); bx.querySelector('.bk-mk').textContent = ro ? (good ? '\u2713' : '\u2715') : ''; });
+    paint();
   }
 
   /* First-time cue: the first time each kind of answer comes up, the books' hand shows where to answer */
