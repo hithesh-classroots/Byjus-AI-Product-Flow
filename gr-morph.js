@@ -118,17 +118,20 @@
     var S = { form: form(), sc: scale(), p: {} };
     for (var k in PIECES) { var e = PIECES[k](); if (!e || !seen(e)) continue;
       var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      S.p[k] = { el: e, r: { left: r.left, top: r.top, width: r.width, height: r.height }, text: e.textContent.replace(/\s+/g, ' ').trim(), bg: cs.backgroundColor, clone: k === 'seeCol' ? null : e.cloneNode(true) }; }
+      S.p[k] = { el: e, r: { left: r.left, top: r.top, width: r.width, height: r.height }, text: e.textContent.replace(/\s+/g, ' ').trim(), bg: cs.backgroundColor, clone: k === 'seeCol' ? null : e.cloneNode(true), type: TYPE.reduce(function (o, n) { o[n] = cs.getPropertyValue(n); return o; }, {}) }; }
     var v = window.__TR && window.__TR._vh ? window.__TR._vh() : {}; S.draw = drawing(); S.step = v.step; S.start0 = !!v.start0; var sv = (window.__TR && window.__TR.state.see) || {}; S.seeI = sv.intro ? -1 : (sv.i || 0); S.sub = !!(window.__TR && window.__TR.state.qsSubmitted);
     S.rows = rows().map(function (b) { var r = b.getBoundingClientRect(), d = b.querySelector('span'); return { r: { left: r.left, top: r.top, width: r.width, height: r.height }, cur: isCur(b), dot: d ? getComputedStyle(d).backgroundColor : '' }; });
     return S;
   }
+  /* what a piece takes from the card around it: a ghost hangs on <body>, so it is given these as they were, else it lays its words out afresh (left-aligned, broken into other lines) */
+  var TYPE = ['text-align', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'word-spacing', 'color', 'text-wrap', 'white-space', 'text-transform', 'hyphens', 'overflow-wrap', 'word-break', 'direction'];
   /* a copy of a piece that has gone, where it stood, scaled as the page is */
   function ghost(P, sc) {
     var w = document.createElement('div'), r = P.r;
     w.setAttribute('aria-hidden', 'true');
     w.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + (r.width / sc) + 'px;height:' + (r.height / sc) + 'px;transform-origin:0 0;transform:scale(' + sc + ');pointer-events:none;z-index:60;';
     var c = P.clone; c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    if (P.type) for (var n in P.type) if (P.type[n]) c.style.setProperty(n, P.type[n]);
     c.style.position = 'absolute'; c.style.inset = '0'; c.style.margin = '0'; c.style.width = '100%'; c.style.height = '100%'; c.style.animation = 'none';
     [].forEach.call(c.querySelectorAll('*'), function (x) { x.style.animation = 'none'; });
     w.appendChild(c); document.body.appendChild(w); return w;
