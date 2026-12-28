@@ -354,7 +354,27 @@
 #qsDesign .cc15-box.has{border-style:solid;border-color:var(--cc-fill2,#d0bfff);}
 #qsDesign .cc15-box.sel{border:2px solid var(--cc-base,#5f3dc4);outline:var(--cc-ring,3px) solid var(--cc-attn,#f0c419);outline-offset:4px;}
 #qsDesign .cc15-box.given{border:2px solid var(--cc-line,#dee2e6);background:var(--cc-surface2,#f1f3f5);color:var(--cc-muted,#626975);cursor:default;}
-#qsDesign .cc15-field{min-width:160px;max-width:460px;height:56px;padding:0 16px;box-sizing:border-box;border-radius:var(--cc-r-shape,14px);border:2px solid var(--cc-fill2,#d0bfff);background:var(--cc-surface,#fff);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--cc-ink,#212529);}
+/* a number answer, as Chapter 15 draws it (AT-T02 numeric): the number centred at 24 / 800, the unit, the keyboard and voice buttons in the field; ring while it is filled, the verdict badge on the corner */
+#qsDesign .cc15-field{position:relative;display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;max-width:460px;height:56px;padding:0 9px 0 18px;border:2px solid var(--cc-fill2,#d0bfff);border-radius:var(--cc-r-shape,14px);background:var(--cc-surface,#fff);transition:border-color .15s,background-color .15s;}
+#qsDesign .cc15-field .cc15-v{flex:1;min-width:0;white-space:nowrap;padding-left:96px;text-align:center;font:800 var(--cc-body-size,24px)/1 Roboto,sans-serif;color:var(--cc-ink,#212529);}
+#qsDesign .cc15-field.empty .cc15-v::before{content:'Enter a number';font-weight:500;color:var(--cc-faint,#adb5bd);}
+#qsDesign .cc15-field .cc15-u{font:700 var(--cc-body-size,24px)/1 Roboto,sans-serif;color:var(--cc-body,#495057);}
+#qsDesign .cc15-ib{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--cc-r-chip,8px);background:var(--cc-fill,#e5dbff);color:var(--cc-edge,#5f3dc4);}
+#qsDesign .cc15-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#qsDesign .cc15-field.foc{border-color:var(--cc-base,#5f3dc4);outline:var(--cc-ring,3px) solid var(--cc-attn,#f0c419);outline-offset:4px;}
+#qsDesign .cc15-field.ok{border-color:var(--cc-correct-mark,#2f9e44);background:var(--cc-correct-tint,#ebfbee);}
+#qsDesign .cc15-field.ok .cc15-v{color:var(--cc-correct-ink,#2b8a3e);}
+#qsDesign .cc15-field.bad{border-color:var(--cc-wrong-mark,#e03131);background:var(--cc-wrong-tint,#fff5f5);}
+#qsDesign .cc15-field.bad .cc15-v{color:var(--cc-wrong-ink,#c92a2a);}
+#qsDesign .cc15-mk{position:absolute;top:-12px;right:-12px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 Roboto,sans-serif;color:#fff;background:var(--cc-correct-mark,#2f9e44);}
+#qsDesign .cc15-field.bad .cc15-mk{background:var(--cc-wrong-mark,#e03131);}
+/* its keypad is the Canvas numpad: two rows of six, 1-6 and 7 8 9 0, remove (a violet x) and put in (the primary key, a white tick) */
+#qsDesign .cc15-pad.num{grid-template-columns:repeat(6,44px);padding-bottom:11px;}
+#qsDesign .cc15-pad.num button{font-size:26px;}
+#qsDesign .cc15-pad.num button.ok{background:var(--cc-base,#5f3dc4);color:var(--cc-on-base,#fff);box-shadow:0 3px 0 var(--cc-edge,#4527a0);}
+#qsDesign .cc15-pad.num button.ok:active{box-shadow:none;}
+#qsDesign .cc15-pad.num button.ok .ti{font-size:28px;}
+#qsDesign .cc15-pad.off button.ok{background:var(--cc-surface2,#f1f3f5);box-shadow:inset 0 0 0 1px var(--cc-line,#dee2e6);color:var(--cc-faint,#adb5bd);}
 @keyframes cc15Shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   @media (prefers-reduced-motion:reduce){#qsDesign .cc-option-box{animation:none!important}}
 </style>
@@ -1376,7 +1396,7 @@
                       </sc-if>
                       <sc-if value="{{ vhFigIn }}" hint-placeholder-val="{{ false }}"><div id="vhFigSlot" style="flex:none;width:{{ vhSlotW }};height:{{ vhSlotH }};"></div></sc-if>
                     </div>
-                    <div class="gr-in2" style="grid-column:{{ vhSideCol }};grid-row:{{ vhSideRow }};align-self:{{ vhSideAs }};min-width:0;min-height:{{ vhSideMinH }};display:{{ vhSideDisp }};flex-direction:{{ vhSideDir }};flex-wrap:{{ vhSideWrap }};align-items:{{ vhSideAlign }};justify-content:safe center;gap:14px 32px;overflow:hidden;">
+                    <div class="gr-in2" style="grid-column:{{ vhSideCol }};grid-row:{{ vhSideRow }};align-self:{{ vhSideAs }};min-width:0;min-height:{{ vhSideMinH }};display:{{ vhSideDisp }};flex-direction:{{ vhSideDir }};flex-wrap:{{ vhSideWrap }};align-items:{{ vhSideAlign }};justify-content:safe center;gap:14px 32px;overflow:hidden;margin:-16px;padding:16px;">
                       <div id="bkXpCtl" style="flex:none;width:100%;max-width:{{ vhTitleMax }};"></div>
                       <sc-if value="{{ vhStructOn }}" hint-placeholder-val="{{ false }}">
                         <div style="align-self:stretch;flex:{{ vhWorkFlex }};min-width:0;display:flex;flex-direction:column;justify-content:center;">
@@ -1414,7 +1434,8 @@
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInNum }}" hint-placeholder-val="{{ false }}">
-                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;align-items:center;gap:8px;"><div data-vhbox="num" class="cc15-field {{ vhNumFieldCls }}">{{ vhNum }}</div><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--gr-fs-lead);font-weight:600;color:#495057;">{{ vhUnit }}</span></sc-if></div>
+                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;justify-content:center;width:460px;max-width:100%;"><div data-vhbox="num" class="cc15-field {{ vhFieldCls }} {{ vhFieldEmpty }}"><sc-if value="{{ vhFieldHasMk }}" hint-placeholder-val="{{ false }}"><span class="cc15-mk">{{ vhFieldMk }}</span></sc-if><span class="cc15-v">{{ vhNum }}</span><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span class="cc15-u">{{ vhUnit }}</span></sc-if><span class="cc15-ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7 14h10"/></svg></span><span class="cc15-ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span></div></div>
+                          </sc-if></div>
                           </sc-if>
                           <sc-if value="{{ vhPadOn }}" hint-placeholder-val="{{ false }}">
                             <div class="cc15-pad {{ vhPadCls }}" role="group" aria-label="Number keys">
@@ -2988,7 +3009,7 @@ class Component extends DCLogic {
       this._vhSet({coach:S.ok||'That\u2019s it.', tone:'ok', locked:true});
       this._vhT=setTimeout(()=>this._vhSet({maxStep:Math.max(v.maxStep||0,v.step+1), step:v.step+1, num:'', den:nx.den?String(nx.den):'', box:'num', pick:null, wrong:0, coach:'', tone:'info', vis:nx.vis, locked:false}), 1400); return; }
     const w=v.wrong+1;
-    this._vhSet({wrong:w, coach:(w>=2?'Not quite, twice. ':'')+(S.hint||'Look at the hint again.'), tone:'warn', shake:v.shake+1, pick:null}); }
+    this._vhSet({wrong:w, coach:(w>=2?'Not quite, twice. ':'')+(S.hint||'Look at the hint again.'), tone:'warn', shake:v.shake+1, pick:null, badNum:v.num}); }
   _vhHl(){ { const sc=this._seeCard(); if(sc) return sc.final ? null : (sc.hl||null); }   /* T.6: on the last card the whole question comes back to full strength */ const v=this._vh(); if(!v.open || !v.wide || v.mode==='offer' || v.mode==='done') return null; const H=this._vhH(), S=H && H.steps[v.step||0]; if(!S) return null;
     if(S.work && S.work.given){ const g=S.work.given, i=(v.gsel==null)?-1:v.gsel; if(i<0) return null; return i<g.length ? (g[i][2]||null) : (S.work.findHl||null); }
     if(S.hl) return S.hl;
@@ -3011,7 +3032,7 @@ class Component extends DCLogic {
     if(S.input==='work'){ const bl=this._vhBlanks(S), bi=this._vhWorkIdx(v), cur=bl[bi], n=parseFloat(v.num); if(!cur) return;
       if(isNaN(n)){ this._vhSet({coach:'Type your answer first.', tone:'warn'}); return; }
       if(Math.abs(n-cur.ans)<1e-9){ if(bi>=bl.length-1){ this._vhSet({wvStep:v.step, bi:bi+1}); this._vhGo(v,H,true); return; } this._vhSet({wvStep:v.step, bi:bi+1, num:'', box:'num', coach:'', tone:'info', wrong:0}); return; }
-      const w=v.wrong+1; this._vhSet({wrong:w, coach:(w>=2?'Not quite, twice. ':'')+(cur.h||S.hint||'Look at the formula again.'), tone:'warn', shake:v.shake+1}); return; }
+      const w=v.wrong+1; this._vhSet({wrong:w, coach:(w>=2?'Not quite, twice. ':'')+(cur.h||S.hint||'Look at the formula again.'), tone:'warn', shake:v.shake+1, badNum:v.num}); return; }
     if(S.input==='choice'){ if(v.pick==null){ this._vhSet({coach:'Pick one first.', tone:'warn'}); return; } this._vhGo(v,H,v.pick===S.ans); return; }
     if(S.input==='num'){ const n=parseFloat(v.num); if(isNaN(n)){ this._vhSet({coach:'Type your answer first.', tone:'warn'}); return; } this._vhGo(v,H,Math.abs(n-S.ans)<1e-9); return; }
     const n=parseInt(v.num,10), d=S.den || parseInt(v.den,10);
@@ -3349,12 +3370,17 @@ class Component extends DCLogic {
       vhNumBg: (S.den||v.box==='num') ? '#f3f0ff' : '#ffffff', vhNumBd: (S.den||v.box==='num') ? '2.5px solid #7048e8' : '2px dashed #ced4da', vhNumInk:'#212529',
       vhDenBg: S.den ? '#f1f3f5' : v.box==='den' ? '#f3f0ff' : '#ffffff', vhDenBd: S.den ? '2px solid #f1f3f5' : v.box==='den' ? '2.5px solid #7048e8' : '2px dashed #adb5bd', vhDenInk: S.den ? '#868e96' : '#212529',
       vhPickNum:()=>this._vhSet({box:'num'}), vhPickDen:()=>{ if(!S.den) this._vhSet({box:'den'}); },
-      vhKeys:(()=>{ const fr=S.input!=='num' && S.input!=='work' && !S.den, ks=['1','2','3','4','5','6','7','8','9','0'].concat(fr ? ['up','down','del'] : ['del']);
-        return ks.map(k=>({ k, label: /\d/.test(k)?k:'', isIcon: !/\d/.test(k), icon: k==='del' ? 'ti-backspace' : k==='up' ? 'ti-arrow-up' : 'ti-arrow-down',
-          cls: k==='del' ? 'del' : (k==='up'||k==='down') ? 'nav' : '', col: k==='up' ? '1 / span 2' : k==='down' ? '3 / span 2' : (k==='del' ? '5' : 'auto'),
-          aria: k==='del' ? 'Delete' : k==='up' ? 'Top box' : k==='down' ? 'Bottom box' : k,
-          go:()=> (k==='up' ? this._vhSet({box:'num'}) : k==='down' ? (S.den ? null : this._vhSet({box:'den'})) : this._vhKeyPress(k)) })); })(),
-      vhPadCls: v.locked ? 'off' : '',
+      vhKeys:(()=>{ const np=S.input==='num' || S.input==='work', fr=!np && !S.den, ks=['1','2','3','4','5','6','7','8','9','0'].concat(np ? ['del','ok'] : fr ? ['up','down','del'] : ['del']);
+        /* a number answer takes the Canvas numpad (remove is a violet x, put in checks the step); the fraction pad keeps its arrows and backspace */
+        return ks.map(k=>({ k, label: /\d/.test(k) ? k : (np && k==='del') ? '\u00d7' : '', isIcon: !/\d/.test(k) && !(np && k==='del'), icon: k==='del' ? 'ti-backspace' : k==='ok' ? 'ti-check' : k==='up' ? 'ti-arrow-up' : 'ti-arrow-down',
+          cls: k==='del' ? 'del' : k==='ok' ? 'ok' : (k==='up'||k==='down') ? 'nav' : '', col: k==='up' ? '1 / span 2' : k==='down' ? '3 / span 2' : (k==='del' && !np ? '5' : 'auto'),
+          aria: k==='del' ? (np ? 'Remove the last digit' : 'Delete') : k==='ok' ? 'Check this step' : k==='up' ? 'Top box' : k==='down' ? 'Bottom box' : k,
+          go:()=> (k==='ok' ? this._vhCheck() : k==='up' ? this._vhSet({box:'num'}) : k==='down' ? (S.den ? null : this._vhSet({box:'den'})) : this._vhKeyPress(k)) })); })(),
+      vhPadCls: (v.locked ? 'off' : '') + ((S.input==='num' || S.input==='work') ? ' num' : ''),
+      vhFieldCls: (v.locked && v.tone==='ok') ? 'ok' : (v.badNum!=null && v.badNum===v.num && v.num!=='') ? 'bad' : v.locked ? '' : 'foc',
+      vhFieldMk: (v.locked && v.tone==='ok') ? '\u2713' : (v.badNum!=null && v.badNum===v.num && v.num!=='') ? '\u2715' : '',
+      vhFieldEmpty: v.num ? '' : 'empty',
+      vhFieldHasMk: (v.locked && v.tone==='ok') || (v.badNum!=null && v.badNum===v.num && v.num!==''),
       vhCheck:()=>this._vhCheck(), vhCheckBg: (v.num && (S.den||v.den) && !v.locked) ? '#7048e8' : '#e9ecef', vhCheckInk:(v.num && (S.den||v.den) && !v.locked) ? '#ffffff' : '#adb5bd', vhCheckSh:(v.num && (S.den||v.den) && !v.locked) ? '0 10px 20px -10px rgba(112,72,232,.8)' : 'none',
       vhPadPE: v.locked ? 'none' : 'auto', vhPadOp: (v.locked && !v.demo) ? '.55' : '1',
       vhPlayIcon: v.ended ? 'ti-rotate-clockwise' : v.playing ? 'ti-player-pause-filled' : 'ti-player-play-filled',
