@@ -368,6 +368,10 @@
 #qsDesign .cc15-field.bad .cc15-v{color:var(--cc-wrong-ink,#c92a2a);}
 #qsDesign .cc15-mk{position:absolute;top:-12px;right:-12px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 Roboto,sans-serif;color:#fff;background:var(--cc-correct-mark,#2f9e44);}
 #qsDesign .cc15-field.bad .cc15-mk{background:var(--cc-wrong-mark,#e03131);}
+/* Step by step (28 Dec): the kit's row of shapes fills the model slot, planned tall for the shape in hand, so each tap box stood three times as
+   tall as wide. Here each cell is the shape square with its name under it (3 : 4), centred in the slot; the shape in hand (data-cc-spot) is the kit's */
+#qsFigBox.bk-steps .cc08-row:not([data-cc-spot]){align-items:center;}
+#qsFigBox.bk-steps .cc08-row:not([data-cc-spot])>.cc08-row-cell{height:auto;aspect-ratio:3/4;max-height:100%;}
 /* its keypad is the Canvas numpad: two rows of six, 1-6 and 7 8 9 0, remove (a violet x) and put in (the primary key, a white tick) */
 #qsDesign .cc15-pad.num{grid-template-columns:repeat(6,44px);padding-bottom:11px;}
 #qsDesign .cc15-pad.num button{font-size:26px;}
@@ -1444,7 +1448,7 @@
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInChoice }}" hint-placeholder-val="{{ false }}">
-                            <div key="{{ vhShakeKey }}" class="cc-tokens {{ vhShakeCls }}" data-theme="light" style="display:flex;flex-direction:column;align-items:stretch;gap:14px;width:380px;max-width:100%;">
+                            <div key="{{ vhShakeKey }}" class="cc-tokens {{ vhShakeCls }}" data-theme="light" style="display:flex;flex-direction:{{ vhChoiceDir }};align-items:stretch;gap:14px;width:{{ vhChoiceW }};max-width:100%;">
                               <sc-for list="{{ vhChoices }}" as="c" hint-placeholder-count="2">
                                 <button type="button" data-vhopt="{{ c.idx }}" onClick="{{ c.go }}" class="cc-option-box" data-cc-part="option" data-badge="letter" data-state="{{ c.state }}" aria-pressed="{{ c.pressed }}" style="width:100%;"><div class="cc-option-letter pq-let" data-cc-part="letter">{{ c.n }}</div><div class="cc-option-label" data-cc-part="label">{{ c.t }}</div><div class="cc-option-mark" data-cc-part="mark">{{ c.mark }}</div></button>
                               </sc-for>
@@ -3516,18 +3520,21 @@ class Component extends DCLogic {
     { const bx=document.getElementById('vhBox'), qt=document.getElementById('qsQText'); if(bx && qt && bx.offsetParent){ const dz=document.getElementById('qsDesign'), sc=dz&&dz.offsetWidth?((dz.getBoundingClientRect().width/dz.offsetWidth)||1):1; const t=Math.max(0, Math.round((qt.getBoundingClientRect().bottom - bx.offsetParent.getBoundingClientRect().top)/sc + 16)); if(Math.abs(t-(this._vhBoxTopPx||0))>1){ this._vhBoxTopPx=t; this.forceUpdate(); } } }
     /* The question's own picture slides into the solution panel at its original size, stays glued to its slot there, and slides back out when the panel closes. */
     { const card=document.getElementById('qsFigCard'), slot=document.getElementById('vhFigSlot'), dz=document.getElementById('qsDesign'), sc=dz ? (dz.getBoundingClientRect().width/dz.offsetWidth)||1 : 1;
-      if(card && !slot && !this._figLive && !this._figPend){ const r=card.getBoundingClientRect(); if(r.width/sc>150 && r.height/sc>100) this._figSize={w:Math.round(r.width/sc), h:Math.round(r.height/sc)}; }
-      if(card && slot && !this._figLive && !this._figPend){ /* the books' board: the card is placed in its slot at once (the board glides there, the one move); our own drawing slides */ const bkNow=!!document.querySelector('#qsFigBox.bk-on'); const go=()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
+      if(card && !slot && !this._figLive && !this._figPend){ const r=card.getBoundingClientRect(); if(r.width/sc>150 && r.height/sc>100){ this._figSize={w:Math.round(r.width/sc), h:Math.round(r.height/sc)}; this._figFrom={left:r.left, top:r.top}; } }
+      if(card && slot && !this._figLive && !this._figPend){ /* the books' board: the card is placed in its slot at once (the board glides there, the one move); our own drawing slides */ const bkNow=!!document.querySelector('#qsFigBox.bk-on'), bkQ=!!((((this._qsAll||[])[this.state.qsIdx||0]||{}).fig||{}).bk), from=bkQ ? this._figFrom : null; this._figFrom=null; const go=()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
           this._figUnclip=[]; { const stop=document.getElementById('qsBody'); for(let p=c.parentElement; p && p!==stop; p=p.parentElement){ if(getComputedStyle(p).overflow!=='visible'){ this._figUnclip.push([p,p.style.overflow]); p.style.overflow='visible'; } } }
-          c.style.transform='none'; this._figT={x:0,y:0}; const t0=performance.now(), D=bkNow?0:760; this._figLive=true;
+          c.style.transform='none'; this._figT={x:0,y:0}; const t0=performance.now(), D=from?600:bkNow?0:760; this._figLive=true; let off=null;
+          /* a books board (28 Dec, "the five shapes slide clumsily"): one glide, from where the card stood in On your own straight to its slot; the layout's own jump is never seen, and the guard (gr-morph) stands aside while it runs */
+          if(from) this._figGlide=t0+D+150;
           /* Every frame: find where the card would be without our own offset, then close the gap to the slot. The canvas itself slides when the chat opens or closes, so nothing may be measured once and reused. */
           const tick=(now)=>{ const sl=document.getElementById('vhFigSlot'), cc=document.getElementById('qsFigCard'); if(!sl||!cc){ this._figLive=false; return; }
             const cr=cc.getBoundingClientRect(); { const w=cr.width/sc, h=cr.height/sc; if(w>150 && h>100 && (Math.abs(w-(parseFloat(sl.style.width)||0))>0.5 || Math.abs(h-(parseFloat(sl.style.height)||0))>0.5)){ sl.style.width=w+'px'; sl.style.height=h+'px'; this._figSize={w:Math.round(w), h:Math.round(h)}; } }
-            const sr=sl.getBoundingClientRect(), T=this._figT||{x:0,y:0}, nl=cr.left-T.x*sc, nt=cr.top-T.y*sc, p=D?Math.min(1,(now-t0)/D):1, e=1-Math.pow(1-p,4);
-            const tx=(sr.left-nl)/sc*e, ty=(sr.top-nt)/sc*e; this._figT={x:tx,y:ty}; cc.style.transform=(Math.abs(tx)<0.05 && Math.abs(ty)<0.05) ? 'none' : 'translate('+tx+'px,'+ty+'px)';
+            const sr=sl.getBoundingClientRect(), T=this._figT||{x:0,y:0}, nl=cr.left-T.x*sc, nt=cr.top-T.y*sc, p=D?Math.min(1,(now-t0)/D):1, e=from ? 1-Math.pow(1-p,3) : 1-Math.pow(1-p,4);
+            if(from && !off) off={x:from.left-sr.left, y:from.top-sr.top};
+            const tx= off ? (sr.left+off.x*(1-e)-nl)/sc : (sr.left-nl)/sc*e, ty= off ? (sr.top+off.y*(1-e)-nt)/sc : (sr.top-nt)/sc*e; this._figT={x:tx,y:ty}; cc.style.transform=(Math.abs(tx)<0.05 && Math.abs(ty)<0.05) ? 'none' : 'translate('+tx+'px,'+ty+'px)';
             if(p>=1 && !this._figChecked){ this._figChecked=true; const r2=cc.getBoundingClientRect(), st=sl.parentElement.getBoundingClientRect(); if(r2.left<st.left-1||r2.right>st.right+1||r2.top<st.top-1||r2.bottom>st.bottom+1) console.warn('[practice] the question picture does not fit inside the solution panel; see docs/practice-solution-panel.md rule 2'); }
             this._figRaf=requestAnimationFrame(tick); };
-          if(bkNow) tick(performance.now()); else this._figRaf=requestAnimationFrame(tick); }; if(bkNow){ this._figPend=-1; go(); } else this._figPend=setTimeout(go, 380); }
+          if(bkNow) tick(performance.now()); else this._figRaf=requestAnimationFrame(tick); }; if(bkNow || from){ this._figPend=-1; go(); } else this._figPend=setTimeout(go, 380); }
       if(!slot && (this._figLive || this._figPend)){ this._figChecked=false; clearTimeout(this._figPend); this._figPend=null; cancelAnimationFrame(this._figRaf); this._figLive=false; { const un=this._figUnclip||[]; this._figUnclip=null; setTimeout(()=>un.forEach(([p,o])=>{ p.style.overflow=o; }), 460); }
         if(card){ const t=getComputedStyle(card).transform; card.style.transform=''; if(t && t!=='none' && !document.querySelector('#qsFigBox.bk-on')){ try{ card.animate([{transform:t},{transform:'none'}],{duration:this._figBackMs||420, easing:this._figBackMs?'cubic-bezier(.65,0,.35,1)':'cubic-bezier(.22,1,.36,1)'}); }catch(e){} } } } }
     { const b=this.state.vh, a=ps&&ps.vh; if(b && b.wide && !this._vhFlipped && this._vhFrom){ this._vhFlipped=true; (()=>{ const c=document.getElementById('vhCard'), dz=document.getElementById('qsDesign'); if(!c||!dz) return;
@@ -4318,9 +4325,12 @@ class Component extends DCLogic {
       const side=!b.vhStart0 && !!(b.vhStructOn || (b.vhWorkOn && (b.vhWork||[]).length) || b.vhIsAuto || (b.vhIsSteps && (b.vhInFrac || b.vhInNum || b.vhPadOn || b.vhInChoice)) || (window.GRBoard && GRBoard.hasXp && GRBoard.hasXp(q.id, i))), two=mid && side;
       /* a picture and its answers are one group, centred, 64 apart, under the step's card; the answers take what they need, up to 480 */
       const grp=two && fig;
+      /* SBS.2w (28 Dec): a wide drawing takes the full width; its answers stand in one row in a 72 px band under it, kept on every step so the picture never moves */
+      const wide=fig && !!(window.GRBoard && GRBoard.wide && GRBoard.wide(q.id));
       Object.assign(b,{ vhMidDisp: mid?'flex':'none', vhPageCols: two ? 'minmax(0,40fr) minmax(0,60fr)' : 'minmax(0,1fr)', vhPageRows:'92px minmax(0,1fr)',
         vhPageGap: '16px', vhMidJc: 'center', vhSideAs: 'center', vhSideMinH: '0px',
-        vhMidCol: '1', vhSideCol: two?'2':'1', vhSideRow:'2', vhSideDisp: side?'flex':'none', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign: 'center', vhTitleMax:'none', vhTitleFs: 'min(24px, '+(a.qsQFs||'30px')+')' }); }
+        vhMidCol: '1', vhSideCol: two?'2':'1', vhSideRow:'2', vhSideDisp: side?'flex':'none', vhSideDir:'column', vhSideWrap:'nowrap', vhSideAlign: 'center', vhTitleMax:'none', vhTitleFs: 'min(24px, '+(a.qsQFs||'30px')+')', vhChoiceDir:'column', vhChoiceW:'380px' });
+      if(wide) Object.assign(b,{ vhPageCols:'minmax(0,1fr)', vhPageRows:'92px minmax(0,1fr) 72px', vhSideCol:'1', vhSideRow:'3', vhSideDir:'row', vhChoiceDir:'row', vhChoiceW: Math.min(880, (b.vhChoices||[]).length*220 + Math.max(0,(b.vhChoices||[]).length-1)*14)+'px' }); }
     /* a wrong answer's feedback box offers Step by step */
     { const i=st.qsIdx||0, wrong=(st.qsHintFor===i && !st.qsSubmitted) || (st.qsGuideAt===i && !!st.qsSubmitted);
       a.qsFbStepOn = false; a.qsFbStep=()=>{ clearTimeout(this._vhOT); this._vhOpen(); }; }

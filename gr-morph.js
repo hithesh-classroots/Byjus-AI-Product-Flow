@@ -222,6 +222,7 @@
     /* checked when the page changes (before that change is painted) and each frame */
     var check = function () {
       if (id !== GUARD) return; var fig = document.getElementById('qsFigCard'), box = document.getElementById('qsFigBox'), d = drawing();
+      { var TR = window.__TR; if (TR && TR._figGlide && performance.now() < TR._figGlide) { prev = d || prev; return; } }   /* the page glides the card itself (a books board into Step by step): one move, not two */
       /* a new board that glides in on its own (it leaves a ghost where the old one stood, or is moving already) is left to do so */
       var own = d && prev && d.el !== prev.el && (document.querySelector('body > .bk-ghost') || gliding(fig, d.el));
       if (fig && box && d && prev && !own) {

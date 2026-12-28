@@ -49,6 +49,16 @@
   function itemOf(q) { return q && ITEMS && ITEMS[q.id] ? ITEMS[q.id].item : null; }
   /* the page asks whether a step shows the books' Explore buttons beside the picture (Mock C keeps a column for them) */
   window.GRBoard.dbg = function () { var P = BR && PLANS[BR.q]; var d = null; try { d = WXCCPic.drawn(BR.b.P.board); } catch (e) {} return { q: BR && BR.q, form: BR && BR.form, fr: P && P.fr, drawn: d }; };   /* for checks */
+  /* a wide drawing (Q2's row of five shapes, 28 Dec): more than 1.6 times as wide as tall, and every step answered on the picture or by a choice.
+     Step by step gives it the work area's full width and puts the answers in one row under it, in a band kept on every step (SBS.2w) */
+  var WIDE_AR = 1.6, BAND = 72;
+  function wideQ(qid) {
+    var T = window.__TR, q = T && (T.QSET || []).find(function (x) { return x.id === qid; }), H = q && T._vhH ? T._vhH(q) : null; if (!H) return false;
+    if (H.steps.some(function (S) { return S.input && ['tap', 'ack', 'choice'].indexOf(S.input) < 0; })) return false;
+    var P = PLANS[qid], ink = (BR && BR.q === qid && BR.form === 'steps' && BR.ink) || HUG[qid + '|steps'] || (P && P.fr.steps);
+    return !!(ink && ink[2] > 0 && ink[3] > 0 && ink[2] / ink[3] > WIDE_AR);
+  }
+  window.GRBoard.wide = function (qid) { return wideQ(qid); };
   window.GRBoard.hasXp = function (qid, k) { var it = ITEMS && ITEMS[qid] ? ITEMS[qid].item : null, s = it && (it.steps || [])[k]; return !!(s && s.explore); };
   function built(it) { return it && it.cc && it.cc.built; }
   function ownParts(it) { var b = built(it); return (b && b.boards && b.boards.own && b.boards.own.steps) || []; }
@@ -298,7 +308,7 @@
     delete SZ[key]; var q = T._qsQ && T._qsQ(), box = document.getElementById('qsFigBox');
     if (q && box && q.id === BR.q) { sizeBox(box, P, BR.form, q, BR.it); fitSlot(T); }
   }
-  function room(f, ans) {
+  function room(f, ans, q) {
     if (f === 'own') {
       var qb = document.getElementById('qsBody'); if (!qb || !qb.clientHeight) return null;
       /* layout rules (OYO.1, OYO.2): row 2 less its 16 px padding; beside an answer the picture takes the left 40% (480 of 1280), alone it takes
@@ -310,7 +320,9 @@
     var bx = document.getElementById('vhBox'); if (!bx || !bx.offsetHeight) return null;
     /* layout rules (SBS.2): the step list takes 20%, the step column 80% with 16 px padding; under the 92 tall card and a 16 px gap the work area
        splits 40 / 60, 16 apart: the picture takes the 40 */
-    var col = bx.offsetWidth * 0.8 - 32; return [Math.round((col - 16) * 0.4), bx.offsetHeight - 32 - 92 - 16];
+    var col = bx.offsetWidth * 0.8 - 32, h = bx.offsetHeight - 32 - 92 - 16;
+    if (q && wideQ(q.id)) return [Math.round(col), h - BAND - 16];   /* SBS.2w: the full width, less the answers' band under it */
+    return [Math.round((col - 16) * 0.4), h];
   }
   /* "Grow when it's needed" (review, 23 Dec): the kit's frame holds every step played to its end, the drawings a right answer adds
      (a fold, "1/2" beside a part, a count badge) included, so a round drawing sat in a frame twice its width and the answers stood
@@ -401,7 +413,7 @@
     var set = function () {
       var fr = P.fr[fk]; if (!fr || !(fr[2] > 0 && fr[3] > 0)) return false;
       var S = (f !== 'own' && SZ[key]) || null;
-      if (!S) { var R = room(f, ans); if (!R) return false;
+      if (!S) { var R = room(f, ans, q); if (!R) return false;
         var ink = (BR && BR.q === q.id && BR.form === f && BR.ink) || HUG[key], p = frPad(fr, key, ink), iw = fr[2] - p.l - p.r, ih = fr[3] - p.b, s = Math.min(R[0] / iw, R[1] / ih);
         /* Step by step and See it done (review, 25 Dec: the paratha drawn a third of the room): the kit's frame holds everything every step
            may ever draw, words parked off the board included, so the ring took a third of it. The scale comes from what is drawn when the
@@ -409,16 +421,17 @@
         /* See it done (SID.1): the picture has a fixed half of the card; its later cards grow inside it, so it keeps a quarter round what card 1 draws */
         /* On your own (OYO.2): the box is cut to what is drawn, 10 round it (hugM): what is drawn, so cut, never stands wider or taller than its column */
         if (f === 'own' && ink && ink[2] > 0 && ink[3] > 0) s = Math.min(s, R[0] / Math.min(fr[2], ink[2] + 20), R[1] / Math.min(fr[3], ink[3] + 20));
-        if (f !== 'own' && ink && ink[2] > 0 && ink[3] > 0) { var mg = Math.max(ink[2], ink[3]) / 6; s = Math.max(s, Math.min(R[0] / (ink[2] + 2 * mg), R[1] / (ink[3] + 2 * mg))); }
+        var wd = f === 'steps' && wideQ(q.id);
+        if (f !== 'own' && ink && ink[2] > 0 && ink[3] > 0) { var mg = Math.max(ink[2], ink[3]) / 6, mx = wd ? ink[2] / 12 : mg, my = wd ? ink[3] / 6 : mg; s = wd ? Math.min(R[0] / (ink[2] + 2 * mx), R[1] / (ink[3] + 2 * my)) : Math.max(s, Math.min(R[0] / (ink[2] + 2 * mg), R[1] / (ink[3] + 2 * mg))); }
         /* the top keeps the frame's margin: a label at the top (A) never slides under the question or the step's card */
-        S = { pad: (f !== 'own' && ink && ink[2] > 0) ? Math.max(ink[2], ink[3]) / 6 : 10, W: Math.round(fr[2] * s), H: Math.round(fr[3] * s), s: s, s0: Math.min(R[0] / iw, R[1] / ih), mb: -Math.floor(p.b * s) + 'px', m: [0, p.r * s, p.b * s, p.l * s].map(function (v) { return -Math.floor(v) + 'px'; }).join(' ') };
+        S = { pad: (f !== 'own' && ink && ink[2] > 0) ? (wd ? Math.min(ink[2] / 12, ink[3] / 6) : Math.max(ink[2], ink[3]) / 6) : 10, W: Math.round(fr[2] * s), H: Math.round(fr[3] * s), s: s, s0: Math.min(R[0] / iw, R[1] / ih), mb: -Math.floor(p.b * s) + 'px', m: [0, p.r * s, p.b * s, p.l * s].map(function (v) { return -Math.floor(v) + 'px'; }).join(' ') };
         if (fk !== 'own') SZ[key] = S; }
       LASTS[key] = S;
       var u = BR && BR.q === q.id && BR.form === f && BR.ink;
       box.style.setProperty('--bk-w', S.W + 'px'); box.style.setProperty('--bk-ar', String(S.W / S.H)); box.style.margin = u ? hugM(S, fr, u) : (HUG[key] ? hugM(S, fr, HUG[key]) : S.m); clipHost();
       if (fk === 'steps') STEPW = S.W;
       return true; };
-    box.style.margin = '';
+    box.style.margin = ''; box.classList.toggle('bk-steps', f === 'steps');   /* the page's own rules for Step by step's board (its row of shapes) */
     if (!set()) P.wait[fk].then(function () { if (box.isConnected && BR && BR.form === f) { set(); fitSlot(window.__TR); } });
   }
   /* On your own: one area, 800 x 450, whether the answers stand beside it or are made on the picture */
