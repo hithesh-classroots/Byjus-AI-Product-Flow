@@ -849,7 +849,7 @@
         <!-- QUESTION SET · 7 questions, every answer format, no hint panel -->
         <sc-if value="{{ isQset }}" hint-placeholder-val="{{ false }}">
           <div class="cc-theme" style="position:absolute;inset:0;overflow:hidden;container-type:size;background:transparent;">
-          <div id="qsDesign" style="position:absolute;top:0;left:0;width:1280px;height:720px;transition:transform .42s cubic-bezier(.4,0,.2,1),left .42s cubic-bezier(.4,0,.2,1);transform-origin:top left;transform:scale(min(calc(100cqw / 1280px), calc(100cqh / 720px)));display:flex;flex-direction:column;padding:0;box-sizing:border-box;">
+          <div id="qsDesign" style="position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:top left;transform:scale(min(calc(100cqw / 1280px), calc(100cqh / 720px)));display:flex;flex-direction:column;padding:0;box-sizing:border-box;">
             <sc-if value="{{ vyBrOn }}" hint-placeholder-val="{{ false }}">
   <div class="popin" style="position:absolute;inset:0;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 72px 96px;">
     <div style="position:relative;width:150px;height:150px;flex:none;">
@@ -3494,6 +3494,7 @@ class Component extends DCLogic {
       put('vhHlA',h==='a'); put('vhHlAn',h==='an'); put('vhHlAd',h==='dens'); put('vhHlB',h==='b'); put('vhHlBn',h==='bn'); put('vhHlBd',h==='dens'); put('vhHlS',h==='sum'); put('vhHlSn',false); put('vhHlSd',false); }
     R.vhEq=T.map((t,i)=>({ isFrac:!!t.f, isOp:!!t.o, isMixed:!!t.m, n:t.n, d:t.d, w:t.w, o:t.o, op: i<fr ? '1' : '0', ty: i<fr ? '0px' : '8px', hl: i===fr-1 && fr>3 ? '#7048e8' : '#212529' }));
     return R; }
+  /* the 16:9 frame is re-fitted on every frame while its box slides with the chat: it has no transition of its own (28 Dec: an eased left lagged behind the box, overshot ~160 px and drifted back) */
   _fitStage(){ const dz=document.getElementById('qsDesign'); if(!dz) return; const box=dz.parentElement; const BW=box.clientWidth, H=box.clientHeight; if(!BW||!H) return;
     /* The question area keeps its design (laid out up to 1280 wide, as on a 1920 x 1080 screen) and is scaled evenly to the screen, up or down:
        a smaller screen shows the same composition, smaller, never a squeezed one. The scale comes from the whole row (1876 x 978 on 1920 x 1080),
