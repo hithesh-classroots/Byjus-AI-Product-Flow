@@ -360,7 +360,7 @@
 #qsDesign .cc15-field.empty .cc15-v::before{content:'Enter a number';font-weight:500;color:var(--cc-faint,#adb5bd);}
 #qsDesign .cc15-field .cc15-u{font:700 var(--cc-body-size,24px)/1 Roboto,sans-serif;color:var(--cc-body,#495057);}
 #qsDesign .cc15-ib{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--cc-r-chip,8px);background:var(--cc-fill,#e5dbff);color:var(--cc-edge,#5f3dc4);}
-#qsDesign .cc15-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#qsDesign .cc15-ib .ti{font-size:20px;line-height:1;}
 #qsDesign .cc15-field.foc{border-color:var(--cc-base,#5f3dc4);outline:var(--cc-ring,3px) solid var(--cc-attn,#f0c419);outline-offset:4px;}
 #qsDesign .cc15-field.ok{border-color:var(--cc-correct-mark,#2f9e44);background:var(--cc-correct-tint,#ebfbee);}
 #qsDesign .cc15-field.ok .cc15-v{color:var(--cc-correct-ink,#2b8a3e);}
@@ -1434,8 +1434,7 @@
                             </div>
                           </sc-if>
                           <sc-if value="{{ vhInNum }}" hint-placeholder-val="{{ false }}">
-                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;justify-content:center;width:460px;max-width:100%;"><div data-vhbox="num" class="cc15-field {{ vhFieldCls }} {{ vhFieldEmpty }}"><sc-if value="{{ vhFieldHasMk }}" hint-placeholder-val="{{ false }}"><span class="cc15-mk">{{ vhFieldMk }}</span></sc-if><span class="cc15-v">{{ vhNum }}</span><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span class="cc15-u">{{ vhUnit }}</span></sc-if><span class="cc15-ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7 14h10"/></svg></span><span class="cc15-ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span></div></div>
-                          </sc-if></div>
+                            <div key="{{ vhShakeKey }}" class="{{ vhShakeCls }}" style="display:flex;justify-content:center;width:460px;max-width:100%;"><div data-vhbox="num" class="cc15-field {{ vhFieldCls }} {{ vhFieldEmpty }}"><sc-if value="{{ vhFieldHasMk }}" hint-placeholder-val="{{ false }}"><span class="cc15-mk">{{ vhFieldMk }}</span></sc-if><span class="cc15-v">{{ vhNum }}</span><sc-if value="{{ vhHasUnit }}" hint-placeholder-val="{{ false }}"><span class="cc15-u">{{ vhUnit }}</span></sc-if><span class="cc15-ib" aria-hidden="true"><i class="ti ti-keyboard"></i></span><span class="cc15-ib" aria-hidden="true"><i class="ti ti-microphone"></i></span></div></div>
                           </sc-if>
                           <sc-if value="{{ vhPadOn }}" hint-placeholder-val="{{ false }}">
                             <div class="cc15-pad {{ vhPadCls }}" role="group" aria-label="Number keys">
