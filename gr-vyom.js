@@ -75,10 +75,16 @@
     }
 
     function show(vb) {
-      T.setState({ qsBreak: true, vyBr: vb, vyCount: 0, calcOpen: false, qsKb: false, qsRevisit: false, qsQueue: [] }, function () {
-        pill(false);
-        setTimeout(function () { try { T._vyomToSlot(); } catch (e) {} }, 560);
-      });
+      /* 30 Dec: the last question fades where it stands (it was cut in one frame), then the screen comes in */
+      var D = document.getElementById('qsDesign'), kids = D ? [].slice.call(D.children) : [], fades = [];
+      kids.forEach(function (k) { try { fades.push(k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' })); } catch (e) {} });
+      setTimeout(function () {
+        T.setState({ qsBreak: true, vyBr: vb, vyCount: 0, calcOpen: false, qsKb: false, qsRevisit: false, qsQueue: [] }, function () {
+          fades.forEach(function (f) { try { f.cancel(); } catch (e) {} });
+          pill(false);
+          setTimeout(function () { try { T._vyomToSlot(); } catch (e) {} }, 320);
+        });
+      }, kids.length ? 300 : 0);
       if (vb.say) T._beat('max', function () { T._speak(vb.say, 'max'); }, 700);
     }
     function hide(then) {
@@ -133,17 +139,35 @@
       var L = T._lesson; if (!L) return; T._lesson = null;
       var n = L.set - 1;
       T._qsResumeMs = L.ms;
-      T.go(T.IDX.qset);
-      T.setState(Object.assign({}, L.snap, { qsBreak: true, pops: [] }), function () {
-        var vb = { mode: 'after', n: n, chips: [] };
-        vb.title = 'Good job learning that!';
-        vb.sub = 'Now let’s see how it helps. Try the set ' + (n + 1) + ' questions again?';
-        vb.main = { label: 'Try set ' + (n + 1) + ' again', ic: 'ti-refresh', go: function () { redo(n); } };
-        vb.alt = { label: 'Take me to set ' + (n + 2) + ' instead', go: function () { hide(function () { T._qsStartSet(n + 1); }); } };
-        vb.say = vb.title + ' ' + vb.sub;
-        setTimeout(function () { show(vb); }, 500);
+      var vb = { mode: 'after', n: n, chips: [] };
+      vb.title = 'Good job learning that!';
+      vb.sub = 'Now let’s see how it helps. Try the set ' + (n + 1) + ' questions again?';
+      vb.main = { label: 'Try set ' + (n + 1) + ' again', ic: 'ti-refresh', go: function () { redo(n); } };
+      vb.alt = { label: 'Take me to set ' + (n + 2) + ' instead', go: function () { hide(function () { T._qsStartSet(n + 1); }); } };
+      vb.say = vb.title + ' ' + vb.sub;
+      /* 30 Dec: the way back from the lesson happens behind one soft veil. Before, practice opened on set 1's first question, then the
+         saved answers came back, then the old break screen showed empty for half a second, and only then this screen. Now the room is
+         switched and this screen set in the same moment, under the veil, and the veil lifts onto it */
+      veil(true, function () {
+        T.go(T.IDX.qset);
+        T.setState(Object.assign({}, L.snap, { qsBreak: true, pops: [], vyBr: vb, vyCount: 0, calcOpen: false, qsKb: false, qsRevisit: false, qsQueue: [] }), function () {
+          pill(false);
+          setTimeout(function () { veil(false); setTimeout(function () { try { T._vyomToSlot(); } catch (e) {} }, 160); }, 360);
+          T._beat('max', function () { T._speak(vb.say, 'max'); }, 900);
+          startCount(function () { if (T.state.vyBr === vb) vb.main.go(); });   /* 5 s with no answer: the set comes again by itself */
+        });
       });
     };
+    /* a veil in the page's own colour over the whole room, faded in and out */
+    function veil(on, then) {
+      var v = document.getElementById('grVeil');
+      if (!v) { v = document.createElement('div'); v.id = 'grVeil';
+        v.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .22s ease;background:' + (dark ? '#14121c' : 'linear-gradient(180deg,#f1edfd,#faf8f4)') + ';';
+        document.body.appendChild(v); }
+      v.style.pointerEvents = on ? 'auto' : 'none'; void v.offsetWidth;
+      v.style.transition = on ? 'opacity .22s ease' : 'opacity .34s ease'; v.style.opacity = on ? '1' : '0';
+      if (then) setTimeout(then, on ? 240 : 360);
+    }
     function redo(n) {
       var r = rangeOf(n), t = tally(n), mk = (T.state.qsMarks || []).slice(), sv = Object.assign({}, T.state.qsSaved || {});
       T._vyRedo[n] = t.k;
@@ -159,6 +183,7 @@
       o.vyBrOn = on;
       if (!on) return o;
       o.qsShowBreak = false;
+      o.vyBrCel = vb.mode === 'set';   /* the end of a set: the sparks too */
       o.vyBrTitle = vb.title; o.vyBrSub = vb.sub; o.vyBrChips = vb.chips || [];
       o.vyBrMainLabel = vb.main.label; o.vyBrMainIc = vb.main.ic; o.vyBrMain = function () { stopCount(); vb.main.go(); };
       o.vyBrHasAlt = !!vb.alt; o.vyBrAltLabel = vb.alt ? vb.alt.label : ''; o.vyBrAlt = function () { stopCount(); if (vb.alt) vb.alt.go(); };

@@ -40,7 +40,17 @@
     /* the step list draws its new current row a frame or two after the step changes: wait for it */
     if (oldI >= 0 && newI === oldI && (tries || 0) < 8) { requestAnimationFrame(function () { stepMove(S, sc, (tries || 0) + 1); }); return; }
     var nb = newI >= 0 ? R1[newI] : null;
-    if (nb && oldI >= 0 && oldI !== newI && S.rows[oldI]) {
+    var crossing = nb && oldI >= 0 && oldI !== newI && S.rows[oldI] && S.rows[oldI].par && S.rows[oldI].par !== nb.parentElement;
+    if (crossing) {
+      /* 30 Dec: the step moves out of (or into) a part's box as the box folds or opens: the rows below are moving, so no tile
+         flies (it landed where the row had been, then jumped). The new step's card rises into place as the fold settles */
+      var cs0 = getComputedStyle(nb), bg0 = nb.style.background || cs0.backgroundColor, bc0 = nb.style.borderColor || cs0.borderTopColor;
+      nb.animate([{ backgroundColor: 'rgba(255,255,255,0)', borderColor: 'transparent', transform: 'translateY(6px)' }, { backgroundColor: bg0, borderColor: bc0, transform: 'none' }], { delay: 220, duration: 380, easing: OUT, fill: 'backwards' });
+      /* the step left lets its card go in place (it dropped in one frame) */
+      var ob0 = R1[oldI]; if (ob0 && S.rows[oldI].bg) { var c1 = getComputedStyle(ob0); ob0.animate([{ backgroundColor: S.rows[oldI].bg, borderColor: S.rows[oldI].bc }, { backgroundColor: c1.backgroundColor, borderColor: c1.borderTopColor }], { duration: 260, easing: 'ease-out' }); }
+      var ic0 = R1[oldI] && R1[oldI].querySelector('.ti-check');
+      if (ic0) ic0.animate([{ transform: 'scale(.2) rotate(-40deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: 120, duration: 320, easing: OUT, fill: 'backwards' });
+    } else if (nb && oldI >= 0 && oldI !== newI && S.rows[oldI]) {
       /* T.3: the white tile glides down to the next row on its own, with nothing on it (600 ms) */
       var o = S.rows[oldI].r, r = nb.getBoundingClientRect(), cs = getComputedStyle(nb), rail = nb.parentElement, L = rail.getBoundingClientRect();
       /* the tile goes behind the rows (inside the list, under every row's words and dot), in the list's own px */
@@ -50,8 +60,13 @@
       t.style.cssText = 'position:absolute;left:' + u(o.left - L.left) + 'px;top:' + u(o.top - L.top) + 'px;width:' + u(o.width) + 'px;height:' + u(o.height) + 'px;border-radius:12px;box-sizing:border-box;background:' + (nb.style.background || cs.backgroundColor) + ';border:' + (nb.style.border || 'none') + ';box-shadow:' + cs.boxShadow + ';pointer-events:none;z-index:0;';
       rail.insertBefore(t, rail.firstChild);
       [].forEach.call(R1, function (b) { if (getComputedStyle(b).zIndex === 'auto') b.style.zIndex = '1'; });
-      var g = t.animate([{ transform: 'translate(0px,0px)', width: u(o.width) + 'px', height: u(o.height) + 'px' }, { transform: 'translate(' + u(r.left - o.left) + 'px,' + u(r.top - o.top) + 'px)', width: u(r.width) + 'px', height: u(r.height) + 'px' }], { duration: 600, easing: EASE, fill: 'forwards' });
-      g.onfinish = g.oncancel = function () { t.remove(); }; setTimeout(function () { t.remove(); }, 1200);
+      /* the tile follows the row as it lands (30 Dec): a row that moves while the tile flies (a part's box opening above it) is met where it is */
+      var x0 = u(o.left - L.left), y0 = u(o.top - L.top), t0 = performance.now(), ez = function (k) { return 1 - Math.pow(1 - k, 3); };
+      (function fly() { if (!t.isConnected) return; var k = Math.min(1, (performance.now() - t0) / 600), e = ez(k), L2 = rail.getBoundingClientRect(), r2 = nb.getBoundingClientRect();
+        var x1 = u(r2.left - L2.left), y1 = u(r2.top - L2.top);
+        t.style.left = (x0 + (x1 - x0) * e) + 'px'; t.style.top = (y0 + (y1 - y0) * e) + 'px'; t.style.width = (u(o.width) + (u(r2.width) - u(o.width)) * e) + 'px'; t.style.height = (u(o.height) + (u(r2.height) - u(o.height)) * e) + 'px';
+        if (k < 1) requestAnimationFrame(fly); else t.remove(); })();
+      setTimeout(function () { t.remove(); }, 1200);
       nb.animate([{ backgroundColor: 'rgba(255,255,255,0)', borderColor: 'transparent', boxShadow: 'none' }, { backgroundColor: 'rgba(255,255,255,0)', borderColor: 'transparent', boxShadow: 'none', offset: .99 }, { backgroundColor: nb.style.background || cs.backgroundColor, borderColor: nb.style.borderColor || cs.borderTopColor }], { duration: 600 });
       /* once it lands, the step's number turns purple */
       var d1 = nb.querySelector('span'); if (d1 && S.rows[newI] && S.rows[newI].dot) d1.animate([{ backgroundColor: S.rows[newI].dot, color: '#868e96' }, { backgroundColor: getComputedStyle(d1).backgroundColor, color: getComputedStyle(d1).color }], { delay: 600, duration: 260, easing: 'ease-out', fill: 'backwards' });
@@ -118,14 +133,21 @@
     var S = { form: form(), sc: scale(), p: {} };
     for (var k in PIECES) { var e = PIECES[k](); if (!e || !seen(e)) continue;
       var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      S.p[k] = { el: e, r: { left: r.left, top: r.top, width: r.width, height: r.height }, text: e.textContent.replace(/\s+/g, ' ').trim(), bg: cs.backgroundColor, clone: k === 'seeCol' ? null : e.cloneNode(true), type: TYPE.reduce(function (o, n) { o[n] = cs.getPropertyValue(n); return o; }, {}) }; }
+      S.p[k] = { el: e, r: { left: r.left, top: r.top, width: r.width, height: r.height }, text: e.textContent.replace(/\s+/g, ' ').trim(), bg: cs.backgroundColor, clone: k === 'seeCol' ? null : cloneSeen(e), type: TYPE.reduce(function (o, n) { o[n] = cs.getPropertyValue(n); return o; }, {}) }; }
     var v = window.__TR && window.__TR._vh ? window.__TR._vh() : {}; S.draw = drawing(); S.step = v.step; S.start0 = !!v.start0; var sv = (window.__TR && window.__TR.state.see) || {}; S.seeI = sv.intro ? -1 : (sv.i || 0); S.sub = !!(window.__TR && window.__TR.state.qsSubmitted);
-    S.rows = rows().map(function (b) { var r = b.getBoundingClientRect(), d = b.querySelector('span'); return { r: { left: r.left, top: r.top, width: r.width, height: r.height }, cur: isCur(b), dot: d ? getComputedStyle(d).backgroundColor : '' }; });
+    S.rows = rows().map(function (b) { var r = b.getBoundingClientRect(), d = b.querySelector('span'); return { r: { left: r.left, top: r.top, width: r.width, height: r.height }, cur: isCur(b), par: b.parentElement, bg: getComputedStyle(b).backgroundColor, bc: getComputedStyle(b).borderTopColor, dot: d ? getComputedStyle(d).backgroundColor : '' }; });
     return S;
   }
   /* what a piece takes from the card around it: a ghost hangs on <body>, so it is given these as they were, else it lays its words out afresh (left-aligned, broken into other lines) */
   var TYPE = ['text-align', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'word-spacing', 'color', 'text-wrap', 'white-space', 'text-transform', 'hyphens', 'overflow-wrap', 'word-break', 'direction'];
   /* a copy of a piece that has gone, where it stood, scaled as the page is */
+  /* a copy as it is seen: a part already faded by an animation (Try it now fades the panel's pieces before it closes) stays faded in the
+     copy (30 Dec: the copy showed them whole again, so the panel came back for a moment, then faded a second time) */
+  function cloneSeen(e) { var c = e.cloneNode(true), a = [e].concat([].slice.call(e.querySelectorAll('*'))), b = [c].concat([].slice.call(c.querySelectorAll('*')));
+    for (var i = 0; i < a.length && i < b.length; i++) { var o = +getComputedStyle(a[i]).opacity; if (o < 0.99) b[i].style.opacity = String(o); }
+    var k = 1; for (var p = e.parentElement; p && p !== document.body; p = p.parentElement) k *= +getComputedStyle(p).opacity;   /* a fade on a parent counts too */
+    if (k < 0.99) c.style.opacity = String(k * (+b[0].style.opacity || 1));
+    return c; }
   function ghost(P, sc) {
     var w = document.createElement('div'), r = P.r;
     w.setAttribute('aria-hidden', 'true');
@@ -223,13 +245,17 @@
     return chain.some(function (el) { return el.getAnimations().some(function (a) { if (a.playState !== 'running') return false;
       try { var k = a.effect.getKeyframes()[0] || {}; return 'transform' in k || 'translate' in k || 'scale' in k; } catch (e) { return false; } }); }); }
   var GUARD = 0, MO = null;
-  function guard(ms, start, sf) {
-    var until = performance.now() + (ms || 1000), prev = start || drawing(), id = ++GUARD, cardAt = function () { var c = document.getElementById('qsFigCard'); if (!c) return null; var r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, pc = cardAt();
+  function guard(ms, start, sf, card0) {
+    var until = performance.now() + (ms || 1000), prev = start || drawing(), id = ++GUARD, cardAt = function () { var c = document.getElementById('qsFigCard'); if (!c) return null; var r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
+      /* the card as it stood before the change (30 Dec): measured here, it had already moved, so a step that moves the picture aside (the
+         paratha: alone in step 1, beside its answers in step 2) was taken for one that stayed, and the picture cut across */
+      pc = card0 ? [card0.left, card0.top, card0.width, card0.height] : cardAt();
     /* checked when the page changes (before that change is painted) and each frame */
     var check = function () {
       if (id !== GUARD) return; var fig = document.getElementById('qsFigCard'), box = document.getElementById('qsFigBox'), d = drawing();
       /* a new board that glides in on its own (it leaves a ghost where the old one stood, or is moving already) is left to do so */
       var own = d && prev && d.el !== prev.el && (document.querySelector('body > .bk-ghost') || gliding(fig, d.el));
+      if (window.__TR && window.__TR.__bkGliding && window.__TR.__bkGliding()) own = true;   /* the board glides in on its own (30 Dec: two moves at once) */
       /* the picture's card stayed where it was (a step change inside a form): the board redrew its own drawing, which is not a jump (28 Dec: three zooms on one step change) */
       var cn = cardAt(), still = pc && cn && Math.abs(pc[0] - cn[0]) < 2 && Math.abs(pc[1] - cn[1]) < 2 && Math.abs(pc[2] - cn[2]) < 2 && Math.abs(pc[3] - cn[3]) < 2; pc = cn || pc;
       if (still && sf && form() === sf) own = true;   /* only inside one form: a change of form is a move the guard makes (29 Dec: Q16's bar stayed big over the step list) */
@@ -265,7 +291,7 @@
           var check = function () {
             var f = form(), v = T._vh ? T._vh() : {}, sv = T.state.see || {}, changed = f !== S.form || (f === 'steps' && (v.step !== S.step || !!v.start0 !== S.start0)) || (f === 'see' && (sv.intro ? -1 : (sv.i || 0)) !== S.seeI) || !!T.state.qsSubmitted !== S.sub;
             if (f === 'see' && !sv.on) changed = false;   /* See it done is closing: wait for the page to leave it */
-            if (changed) { pend = null; try { play(S); } catch (e) { if (window.console) console.warn('gr-morph', e); } guard(1100, S.draw, S.form); return; }
+            if (changed) { pend = null; try { play(S); } catch (e) { if (window.console) console.warn('gr-morph', e); } guard(1100, S.draw, S.form, S.p.pic && S.p.pic.r); return; }
             if (++tries < (f === 'see' && !sv.on ? 20 : 3)) requestAnimationFrame(check); else pend = null; };
           requestAnimationFrame(check); } }
       return set.call(this, p, cb);

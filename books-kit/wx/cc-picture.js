@@ -673,6 +673,57 @@ function board(host, built, form, o) {
     if (HOLD) { e.stopImmediatePropagation(); e.preventDefault(); if (k === 'click' && HELD.indexOf(t) < 0) HELD.push(t); return; }
     if (k === 'click' && HOLDNEXT) { var hm = HOLDNEXT; HOLDNEXT = false; setTimeout(function () { startHold(hm); }, 0); }
   }, true); });
+  /* taps kept until the child submits (30 Dec 2026, Hithesh: "Let me click on random stuff. Once I click Submit, then reveal"). While KEEP
+     is on, a tap on the picture is not heard by the board: the part only takes the picked look (two dots, a line drawn between them in the
+     picked colour), and a tap on a picked part lets it go. keep(false) lets them all go; giveKept() hands them to the board, in the order
+     tapped, which then judges them and plays its own right or wrong, sound and all. onKeep(n) tells the page how many are kept */
+  var KEEP = false, KEPT = [], onKeep = null, PRE = null, KSEL = '[data-cc-tap],[data-cc-part],[data-cc-option],[data-cc-choosable],[data-cc-target]';
+  var keptOf = function (t) { if (!t || !t.closest) return null; var h = t.closest('.wxcc-hit'); if (h && h.__part) t = h.__part; var x = t.closest(KSEL); return x && stageEl.contains(x) ? x : null; };
+  var lookOf = function (x) { return x.closest('[data-cc-target]') || x.querySelector('[data-cc-target]') || x; };
+  var small = function (x) { if (/^dot\b/i.test(lookOf(x).getAttribute('aria-label') || '')) return true; var r = x.getBoundingClientRect(); return r.width < 44 && r.height < 44; };   /* a dot (its hit ring is wider than it looks) */
+  var looks = function () {
+    if (PRE && PRE.parentNode) PRE.parentNode.removeChild(PRE); PRE = null;
+    [].forEach.call(stageEl.querySelectorAll('[data-wx-kept]'), function (e) { e.removeAttribute('data-wx-kept'); var w = e.getAttribute('data-wx-was'); e.removeAttribute('data-wx-was');
+      try { root.ContentCanvas.targetState(e, w || 'default'); } catch (x) { e.setAttribute('data-state', w || 'default'); } });
+    KEPT.forEach(function (x) { var e = lookOf(x); e.setAttribute('data-wx-was', e.getAttribute('data-state') || 'default'); e.setAttribute('data-wx-kept', '');
+      try { root.ContentCanvas.targetState(e, 'selected'); } catch (y) { e.setAttribute('data-state', 'selected'); } });
+    if (KEPT.length === 2 && KEPT.every(small)) { var A = lookOf(KEPT[0]), B = lookOf(KEPT[1]), svg = A.ownerSVGElement;
+      if (svg && svg === B.ownerSVGElement) try {
+        var mid = function (e) { var bb = e.getBBox(); return new DOMPoint(bb.x + bb.width / 2, bb.y + bb.height / 2).matrixTransform(e.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse()); };
+        var p = mid(A), q = mid(B), top = A; while (top.parentNode && top.parentNode !== svg) top = top.parentNode;
+        PRE = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        PRE.setAttribute('x1', p.x); PRE.setAttribute('y1', p.y); PRE.setAttribute('x2', q.x); PRE.setAttribute('y2', q.y);
+        PRE.setAttribute('class', 'wxcc-kept-line'); PRE.setAttribute('pointer-events', 'none');
+        PRE.style.cssText = 'stroke:oklch(0.55 0.2 295);stroke-width:4;stroke-linecap:round;';
+        svg.insertBefore(PRE, top.parentNode === svg ? top : null);
+      } catch (z) { PRE = null; try { console.warn("kept line", z && z.message); } catch (w) {} } }
+    if (KEPT.length) stageEl.setAttribute('data-wx-keeping', ''); else stageEl.removeAttribute('data-wx-keeping');   /* a new try: the last try's wrong marks step back (the page's CSS) */
+    if (onKeep) try { onKeep(KEPT.length); } catch (e) { /* the page's */ } };
+  var onKeepTap = function (e) {
+    if (!KEEP || GIVING || e[KEEP_OWN]) return; var x = keptOf(e.target); if (!x) return;
+    e.stopImmediatePropagation(); e.preventDefault(); if (e.type !== 'click') return;
+    if (!KEPT.length) unwrong();   /* a new try: the last one's wrong marks go */
+    var at = KEPT.indexOf(x); if (at >= 0) KEPT.splice(at, 1); else { if (KEPT.length >= 2 && small(x) && KEPT.every(small)) KEPT = []; KEPT.push(x); }
+    looks(); };
+  var KEEP_OWN = '__wxGiven';
+  TAPS.forEach(function (k) { stageEl.addEventListener(k, onKeepTap, true); });
+  var keep = function (on, cb) { KEEP = !!on; if (cb !== undefined) onKeep = cb; if (!KEEP) { KEPT = []; looks(); } };
+  /* a kept part is found again as it is given: the board redraws its parts as it takes a tap (the second dot kept was no longer on the page) */
+  var sigOf = function (x) { return [x.tagName, x.getAttribute('aria-label'), x.getAttribute('data-cc-target'), x.getAttribute('data-i'), x.getAttribute('data-r'), x.getAttribute('data-cc-part')].join('|'); };
+  var again = function (el, sig) { if (el.isConnected) return el; return [].filter.call(stageEl.querySelectorAll(KSEL), function (x) { return sigOf(x) === sig; })[0] || null; };
+  /* 30 Dec: Submit hands the kept taps over. While the board takes them (it redraws after each), a still copy of the picks stays on top,
+     so the child's line and dots never vanish before the answer shows; each tap goes as soon as the board waits again (it was 420 ms) */
+  var giveKept = function () { var list = KEPT.map(function (x) { return [x, sigOf(x)]; }), cover = null;
+    try { var op = stageEl.offsetParent; if (op && list.length) { cover = stageEl.cloneNode(true); cover.setAttribute('aria-hidden', 'true'); cover.removeAttribute('id');
+      [].forEach.call(cover.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+      cover.style.cssText += ';position:absolute;margin:0;left:' + stageEl.offsetLeft + 'px;top:' + stageEl.offsetTop + 'px;width:' + stageEl.offsetWidth + 'px;height:' + stageEl.offsetHeight + 'px;pointer-events:none;z-index:50;transform:none;animation:none;';
+      op.appendChild(cover); } } catch (e) { cover = null; }
+    KEPT = []; looks(); KEEP = false;
+    var ready = function () { return new Promise(function (r) { var t0 = Date.now(); (function w() { if (READY || Date.now() - t0 > 600) r(); else setTimeout(w, 20); })(); }); };
+    var lift = function () { if (!cover) return; var c = cover; cover = null; requestAnimationFrame(function () { try { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' }).finished.then(function () { c.remove(); }, function () { c.remove(); }); } catch (e) { c.remove(); } setTimeout(function () { c.remove(); }, 600); }); };
+    setTimeout(lift, 2000);
+    return list.reduce(function (pr, it, i) { return pr.then(function () { return (i ? ready() : Promise.resolve()).then(function () { give(again(it[0], it[1])); }); }); }, Promise.resolve())
+      .then(function () { lift(); return list.length; }); };
   var WAITERS = [];   // the page's own lookups as the board waits on the child (pictures: a row drawn by the step's opening moves)
   /* the stage holds still while a step waits on a tap (AI proposed, KIT.128, 6 Dec 2026; CBSE-Q-1104393 step 2): the picture is fitted
      once, as the step first waits, and stays so through its wrong tries. A wrong try's wait again took the fit off and fitted it anew
@@ -1558,7 +1609,7 @@ function board(host, built, form, o) {
     return Promise.race([Promise.resolve(card(k, true)), new Promise(function (r) { setTimeout(r, 3000); })]).then(done, done);
   };
   var destroy = function () { alive = false; seeIt(); watch.disconnect(); if (markRaf) clearTimeout(markRaf); unfollow(); unfit(); try { P.destroy(); } catch (e) { /* gone */ } };
-  return { ok: true, P: P, spec: spec, gaps: built.gaps, steps: (spec.steps || []).length, layer: layer, stage: stageEl, step: step, card: card, land: land, destroy: destroy, unmark: unmark,
+  return { ok: true, P: P, spec: spec, gaps: built.gaps, steps: (spec.steps || []).length, layer: layer, stage: stageEl, step: step, card: card, land: land, destroy: destroy, unmark: unmark, keep: keep, giveKept: giveKept, kept: function () { return KEPT.length; },
     frame: function (fr) { if (fr && !shown) setFrame(fr); else grow(); return FR ? FR.slice() : null; }   /* no frame: measured again, as it shows (a board drawn while hidden measures nothing) */,
     /* the child sees the board from here: it keeps the frame it has (or none) for as long as it stands; a frame planned later is the
        next board's (practice-bank-player2.js ccGate) */

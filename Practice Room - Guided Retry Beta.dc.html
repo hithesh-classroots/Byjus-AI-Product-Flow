@@ -228,6 +228,18 @@
   @keyframes fbUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
   .popin{animation:popIn .34s cubic-bezier(.2,.85,.3,1) both;}
+  .bh-gone{visibility:hidden!important;}   /* the options left behind as another form opens: their copy fades in place */
+  /* 30 Dec: the set screen's entrance. Vyom flies to the centre (gr-vyom.js); his glow fades up; as he lands a soft ring pulses out
+     twice and, at the end of a set, a small burst of sparks; the words, chips and buttons rise in from below, one after another */
+  @keyframes vyRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes vyGlow{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+  @keyframes vyRing{0%{opacity:0;transform:scale(.55)}12%{opacity:.85}100%{opacity:0;transform:scale(2.3)}}
+  @keyframes vySpark{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.9) rotate(140deg)}}
+  .vy-r{animation:vyRise .62s cubic-bezier(.2,.8,.2,1) both;}
+  .vy-glow{animation:vyGlow .9s cubic-bezier(.2,.8,.2,1) .1s both;}
+  .vy-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(121,80,242,.5);pointer-events:none;opacity:0;animation:vyRing 1.3s cubic-bezier(.2,.7,.3,1) both;}
+  .vy-spark{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;opacity:0;animation:vySpark 1.15s cubic-bezier(.15,.7,.3,1) 1.18s both;}
+  @media (prefers-reduced-motion:reduce){.vy-r,.vy-glow{animation:none;}.vy-ring,.vy-spark{display:none;}}
   .pm-item{transform-origin:left bottom;transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .42s ease;will-change:transform,opacity;width:100%;}
   .pm-item.pm-reduced{zoom:.6;opacity:.5;}
   .pm-item.pm-leaving{zoom:.6;transform:translateY(-20px);opacity:0;}
@@ -379,7 +391,8 @@
    tall as wide. Here each cell is the shape square with its name under it (3 : 4), centred in the slot; the shape in hand (data-cc-spot) is the kit's */
 /* On your own, a picture answer waits for Submit (30 Dec): until then the board's right and wrong looks are shown as picked (purple) */
 #qsFigBox.bk-await :is([data-state=correct],[data-state=wrong]){--cc-h:295;--cc-h-fill:295;--cc-h-fill2:295;--cc-h-base:295;--cc-h-edge:295;--cc-h-text:295;}
-#qsFigBox.bk-await .cc-target-x{display:none;}   /* the board's wrong cross waits for Submit too */
+#qsFigBox.bk-await .cc-target-x{display:none;}
+#qsFigBox [data-wx-keeping] :is([data-state=wrong],.cc-target-x){opacity:0;transition:opacity .2s ease;}   /* a new try's picks: the last try's wrong line and cross fade away */   /* the board's wrong cross waits for Submit too */
 #qsFigBox.bk-steps .cc08-row:not([data-cc-spot]){align-items:center;}
 #qsFigBox.bk-steps .cc08-row:not([data-cc-spot])>.cc08-row-cell{height:auto;aspect-ratio:3/4;max-height:100%;}
 .gr-note{margin:0;box-sizing:border-box;max-width:100%;font-family:Roboto,sans-serif;font-size:var(--gr-fs-note);font-weight:var(--gr-fw-note);line-height:var(--gr-lh-note);color:var(--gr-ink-note);text-align:center;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;}
@@ -862,21 +875,23 @@
           <div class="cc-theme" style="position:absolute;inset:0;overflow:hidden;container-type:size;background:transparent;">
           <div id="qsDesign" style="position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:top left;transform:scale(min(calc(100cqw / 1280px), calc(100cqh / 720px)));display:flex;flex-direction:column;padding:0;box-sizing:border-box;">
             <sc-if value="{{ vyBrOn }}" hint-placeholder-val="{{ false }}">
-  <div class="popin" style="position:absolute;inset:0;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 72px 96px;">
+  <div style="position:absolute;inset:0;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 72px 96px;">
     <div style="position:relative;width:150px;height:150px;flex:none;">
-      <div style="position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(112,72,232,.45) 0%,rgba(112,72,232,0) 68%);pointer-events:none;"></div>
+      <div class="vy-glow" style="position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,#efe9ff 0%,#efe9ff 30%,rgba(151,117,250,.34) 46%,rgba(112,72,232,0) 70%);pointer-events:none;"></div>
+      <i class="vy-ring" aria-hidden="true" style="animation-delay:1.12s;"></i><i class="vy-ring" aria-hidden="true" style="animation-delay:1.38s;"></i>
+      <sc-if value="{{ vyBrCel }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true"><span class="vy-spark" style="--dx:-198px;--dy:53px;background:#7950f2;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:3px;"></span><span class="vy-spark" style="--dx:-250px;--dy:4px;background:#f59f00;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;"></span><span class="vy-spark" style="--dx:-175px;--dy:-40px;background:#40c057;width:14px;height:14px;margin:-7px 0 0 -7px;"></span><span class="vy-spark" style="--dx:-207px;--dy:-105px;background:#15aabf;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:3px;"></span><span class="vy-spark" style="--dx:-155px;--dy:-134px;background:#f06595;width:12px;height:12px;margin:-6px 0 0 -6px;"></span><span class="vy-spark" style="--dx:-143px;--dy:-205px;background:#fab005;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;"></span><span class="vy-spark" style="--dx:-65px;--dy:-168px;background:#7950f2;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:3px;"></span><span class="vy-spark" style="--dx:-28px;--dy:-230px;background:#f59f00;width:8px;height:8px;margin:-4px 0 0 -4px;"></span><span class="vy-spark" style="--dx:25px;--dy:-203px;background:#40c057;width:12px;height:12px;margin:-6px 0 0 -6px;"></span><span class="vy-spark" style="--dx:90px;--dy:-233px;background:#15aabf;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:3px;"></span><span class="vy-spark" style="--dx:103px;--dy:-147px;background:#f06595;width:14px;height:14px;margin:-7px 0 0 -7px;"></span><span class="vy-spark" style="--dx:175px;--dy:-152px;background:#fab005;width:8px;height:8px;margin:-4px 0 0 -4px;"></span><span class="vy-spark" style="--dx:183px;--dy:-93px;background:#7950f2;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:3px;"></span><span class="vy-spark" style="--dx:244px;--dy:-56px;background:#f59f00;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;"></span><span class="vy-spark" style="--dx:180px;--dy:3px;background:#40c057;width:14px;height:14px;margin:-7px 0 0 -7px;"></span><span class="vy-spark" style="--dx:224px;--dy:60px;background:#15aabf;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:3px;"></span></span></sc-if>   <!-- 30 Dec: a light base under Vyom's see-through body, so the glow sits behind him, not over him -->
       <div id="brVyomSlot" style="position:absolute;inset:0;"></div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:640px;">
-      <span style="font-size:38px;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:#212529;">{{ vyBrTitle }}</span>
-      <span style="font-size:20px;line-height:1.45;color:#6b6790;text-wrap:pretty;">{{ vyBrSub }}</span>
+      <span class="vy-r" style="animation-delay:.3s;font-size:38px;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:#212529;">{{ vyBrTitle }}</span>
+      <span class="vy-r" style="animation-delay:.42s;font-size:20px;line-height:1.45;color:#6b6790;text-wrap:pretty;">{{ vyBrSub }}</span>
     </div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:720px;">
+    <div class="vy-r" style="animation-delay:.54s;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:720px;">
       <sc-for list="{{ vyBrChips }}" as="c" hint-placeholder-count="2">
         <span style="display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;background:{{ c.bg }};color:{{ c.ink }};font-size:16px;font-weight:600;white-space:nowrap;"><i class="ti {{ c.ic }}" style="font-size:20px;"></i>{{ c.t }}</span>
       </sc-for>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+    <div class="vy-r" style="animation-delay:.66s;display:flex;flex-direction:column;align-items:center;gap:14px;">
       <button onClick="{{ vyBrMain }}" class="cc-button pq-btn" data-cc-kind="control" data-state="emphasis" style="position:relative;min-width:220px;height:56px;font-size:18px;font-weight:700;white-space:nowrap;gap:10px;"><i class="ti {{ vyBrMainIc }}" style="font-size:22px;"></i>{{ vyBrMainLabel }}
         <sc-if value="{{ vyBrCountOn }}" hint-placeholder-val="{{ false }}">
           <span key="{{ vyBrCount }}" class="vy-count" style="position:absolute;right:-14px;top:-14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff;color:#7048e8;font-size:18px;font-weight:800;box-shadow:0 0 0 3px #7048e8;">{{ vyBrCount }}</span>
@@ -1015,7 +1030,7 @@
             <div id="qsBody" style="position:relative;box-sizing:border-box;padding-left:{{ qsBodyPadL }};padding-right:16px;padding-bottom:{{ qsColPadB }};transition:{{ qsBodyTr }};flex:1;min-height:0;display:grid;grid-template-columns:{{ qsGridCols }};column-gap:{{ qsGridGap }};row-gap:24px;grid-template-rows:{{ qsBodyRows }};align-content:{{ qsBodyAc }};padding-top:{{ qsBodyPadT }};align-items:center;justify-content:center;visibility:{{ qsBodyVis }};">
             <div style="min-width:0;min-height:0;box-sizing:border-box;padding-left:{{ qsLeftPadL }};padding-top:{{ qsColShift }};display:flex;flex-direction:column;justify-content:center;">
               <div style="width:100%;flex:none;display:flex;flex-direction:column;align-items:stretch;gap:36px;">
-                <div style="display:flex;flex-direction:column;align-items:stretch;gap:36px;opacity:{{ qsBehindOp }};pointer-events:{{ qsBehindPE }};transition:opacity .2s ease;">
+                <div data-behind="1" style="display:flex;flex-direction:column;align-items:stretch;gap:36px;opacity:{{ qsBehindOp }};pointer-events:{{ qsBehindPE }};transition:opacity .2s ease;">
 
 
                 <!-- SINGLE + MULTIPLE CHOICE + TRUE/FALSE -->
@@ -1383,16 +1398,16 @@
                       </button>
                       </sc-if>
                       <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}">
-                        <div key="{{ r.gKey }}" class="vh-grp" style="flex:none;box-sizing:border-box;border:{{ r.gBd }};border-radius:14px;background:{{ r.gBg }};padding-bottom:{{ r.padB }};transition:padding-bottom .32s cubic-bezier(.2,.8,.2,1);">
+                        <div key="{{ r.gKey }}" class="vh-grp" style="flex:none;box-sizing:border-box;border:{{ r.gBd }};border-radius:14px;background:{{ r.gBg }};padding-bottom:{{ r.padB }};transition:padding-bottom .44s cubic-bezier(.4,0,.2,1);">
                           <button data-row="1" onClick="{{ r.head.go }}" data-cur="" aria-expanded="{{ r.head.chevOn }}" aria-label="{{ r.head.aria }}" style="position:relative;display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:2px 12px 2px 8px;box-sizing:border-box;border:none;border-radius:12px;background:transparent;color:{{ r.head.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.head.lw }};text-align:left;cursor:{{ r.head.cur }};">
                             <sc-if value="{{ r.head.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:20.5px;top:-11.5px;width:3px;height:calc(50% - 2.5px);border-radius:2px;background:{{ r.head.line }};pointer-events:none;"></i></sc-if>
                             <span style="position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;background:{{ r.head.dot }};color:{{ r.head.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.head.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.head.n }}</span>
                             <span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.head.label }}</span>
-                            <sc-if value="{{ r.head.chevOn }}" hint-placeholder-val="{{ false }}"><i class="ti ti-chevron-down" aria-hidden="true" style="flex:none;margin-left:auto;font-size:18px;color:#495057;transform:rotate({{ r.head.chevRot }});transition:transform .32s cubic-bezier(.2,.8,.2,1);"></i></sc-if>
+                            <sc-if value="{{ r.head.chevOn }}" hint-placeholder-val="{{ false }}"><i class="ti ti-chevron-down" aria-hidden="true" style="flex:none;margin-left:auto;font-size:18px;color:#495057;transform:rotate({{ r.head.chevRot }});transition:transform .44s cubic-bezier(.4,0,.2,1);"></i></sc-if>
                           </button>
-                          <div style="display:grid;grid-template-rows:{{ r.subRows }};transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1);">
+                          <div style="display:grid;grid-template-rows:{{ r.subRows }};transition:grid-template-rows .44s cubic-bezier(.4,0,.2,1);">
                             <div style="min-height:0;overflow:hidden;">
-                              <div style="display:flex;flex-direction:column;gap:6px;padding:2px 6px 0 26px;opacity:{{ r.subOp }};transition:opacity .24s ease;">
+                              <div style="display:flex;flex-direction:column;gap:6px;padding:2px 6px 0 26px;opacity:{{ r.subOp }};transition:opacity .26s ease;">
                                 <sc-for list="{{ r.subs }}" as="u" hint-placeholder-count="2">
                                   <button data-row="1" onClick="{{ u.go }}" data-cur="{{ u.isCur }}" aria-disabled="{{ u.masked }}" style="position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:2px 10px 2px 7px;box-sizing:border-box;border:{{ u.bd }};border-radius:10px;background:{{ u.bg }};color:{{ u.ink }};font:inherit;font-size:var(--gr-fs-small);line-height:1.25;font-weight:600;text-align:left;cursor:{{ u.cur }};transition:background .2s ease, border-color .2s ease;">
                                     <sc-if value="{{ u.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:17.5px;top:-9px;width:3px;height:calc(50% - 3px);border-radius:2px;background:{{ u.line }};pointer-events:none;"></i></sc-if>
@@ -3426,14 +3441,17 @@ class Component extends DCLogic {
     this._vhSet({mode:'auto', frame:i, vis:f.vis, coach:f.cap, playing:false, ended: i>=H.frames.length-1}, ()=>{ if(this._vh().ended) this._vhSendDone(); }); }
   /* both helps seen (30 Dec, Hithesh): once the child has finished Step by step and reached See it done's last card for a question, no retry is asked for: the primary button is Next question */
   _helpMark(k){ const q=this._qsQ(); if(!q) return; const H=(this._helpSeen=this._helpSeen||{}), m=H[q.id]||(H[q.id]={}); m[k]=true; }
-  _helpBoth(){ const q=this._qsQ(), m=q && (this._helpSeen||{})[q.id]; return !!(m && m.steps && m.see); }
+  /* 30 Dec (the user): finishing Step by step is enough: from then on the main button is Next question (in Step by step and in See it done) */
+  _helpBoth(){ const q=this._qsQ(), m=q && (this._helpSeen||{})[q.id]; return !!(m && m.steps); }
   _vhFinish(k){ this._vhClose(true); this.setState({vh:{open:false}, qsHintFor:-1, qsGuideAt:-1});
     if(k==='retry'){ this._qsRetry(); this.setState({qsVal:''}); }
     else if(k==='next') this._qsNext(); }
   /* Try it now from Step by step (T.7): the panel's pieces fade where they are, then On your own comes back with the answer open (gr-morph.js moves the picture) */
   _vhTry(){ if(this._vhTrying) return; this._vhTrying=true; const bx=document.getElementById('vhBox');
     const done=()=>{ this._vhTrying=false; const sub=!!this.state.qsSubmitted; this._vhClose(true); this.setState({vh:{open:false}, qsHintFor:-1, qsGuideAt:-1, qsVal:''}); if(sub) this._qsRetry(); setTimeout(()=>{ try{ this._seeFocusAnswer(); }catch(e){} }, 360); };
-    if(bx && !this._reduced()){ try{ [...bx.children].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'})); }catch(e){} setTimeout(done, 200); } else done(); }
+    /* 30 Dec: back to a form with no picture (the roti's On your own): the picture fades where it stands with the panel (it was cut) */
+    const fc=this._figHad===-1 ? document.getElementById('qsFigCard') : null;
+    if(bx && !this._reduced()){ try{ [...bx.children].concat(fc?[fc]:[]).forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'})); }catch(e){} setTimeout(done, 200); } else done(); }
   _vhVals(){
     const st=this.state, v=this._vh(), H=this._vhH(), onQ=st.step===this.IDX.qset && !st.qsDone && !st.qsBreak;
     const live = !!(H && onQ && v.qIdx===(st.qsIdx||0));
@@ -3469,7 +3487,7 @@ class Component extends DCLogic {
       vhPickNum:()=>this._vhSet({box:'num'}), vhPickDen:()=>{ if(!S.den) this._vhSet({box:'den'}); },
       vhKeys:(()=>{ const np=S.input==='num' || S.input==='work', fr=!np && !S.den, ks=['1','2','3','4','5','6','7','8','9','0'].concat(np ? ['del','ok'] : fr ? ['up','down','del'] : ['del']);
         /* a number answer takes the Canvas numpad (remove is a violet x, put in checks the step); the fraction pad keeps its arrows and backspace */
-        return ks.map(k=>({ k, label: /\d/.test(k) ? k : (np && k==='del') ? '\u00d7' : '', isIcon: !/\d/.test(k) && !(np && k==='del'), icon: k==='del' ? 'ti-backspace' : k==='ok' ? 'ti-check' : k==='up' ? 'ti-arrow-up' : 'ti-arrow-down',
+        return ks.map(k=>({ k, label: /\d/.test(k) ? k : '', isIcon: !/\d/.test(k),   /* 30 Dec: remove shows the backspace icon, as on the fraction pad (was a violet \u00d7) */ icon: k==='del' ? 'ti-backspace' : k==='ok' ? 'ti-check' : k==='up' ? 'ti-arrow-up' : 'ti-arrow-down',
           cls: k==='del' ? 'del' : k==='ok' ? 'ok' : (k==='up'||k==='down') ? 'nav' : '', col: k==='up' ? '1 / span 2' : k==='down' ? '3 / span 2' : (k==='del' && !np ? '5' : 'auto'),
           aria: k==='del' ? (np ? 'Remove the last digit' : 'Delete') : k==='ok' ? 'Check this step' : k==='up' ? 'Top box' : k==='down' ? 'Bottom box' : k,
           go:()=> (k==='ok' ? this._vhCheck() : k==='up' ? this._vhSet({box:'num'}) : k==='down' ? (S.den ? null : this._vhSet({box:'den'})) : this._vhKeyPress(k)) })); })(),
@@ -3615,22 +3633,49 @@ class Component extends DCLogic {
     if(this._vhMorph && window.GRMorph){ this._vhMorph=null; }
     if(this._vhMorph){ const bx=document.getElementById('vhBox'); if(bx){ const F=this._vhMorph; this._vhMorph=null; bx.style.opacity='0'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ bx.style.opacity=''; this._vhMorphRun(bx,F); })); } }
     { const bx=document.getElementById('vhBox'), qt=document.getElementById('qsQText'); if(bx && qt && bx.offsetParent){ const dz=document.getElementById('qsDesign'), sc=dz&&dz.offsetWidth?((dz.getBoundingClientRect().width/dz.offsetWidth)||1):1; const t=Math.max(0, Math.round((qt.getBoundingClientRect().bottom - bx.offsetParent.getBoundingClientRect().top)/sc + 16)); if(Math.abs(t-(this._vhBoxTopPx||0))>1){ this._vhBoxTopPx=t; this.forceUpdate(); } } }
+    /* 30 Dec: a question with no picture of its own in On your own (G4 Q17, the roti: its options only). As Step by step or See it done
+       opens, the options' column collapses at once, so their fade played squeezed at the right edge and then moved. The live options are
+       hidden at once and a copy of them fades where they stood (260 ms); the new form's picture fades in at its own place (below) */
+    { const bh=document.querySelector('#qsDesign [data-behind]'), dz=document.getElementById('qsDesign');
+      if(bh && dz){ const on=bh.style.opacity!=='0';
+        if(on){ bh.classList.remove('bh-gone'); const r=bh.getBoundingClientRect(); if(r.width>40) this._bhR=r; }
+        else if(this._bhOn && this._bhR && this._figHad===-1){ const D=dz.getBoundingClientRect(), sc=(D.width/dz.offsetWidth)||1, R=this._bhR, g=bh.cloneNode(true);
+          g.removeAttribute('data-behind'); g.setAttribute('aria-hidden','true');
+          g.style.cssText+=';position:absolute;margin:0;left:'+((R.left-D.left)/sc)+'px;top:'+((R.top-D.top)/sc)+'px;width:'+(R.width/sc)+'px;height:'+(R.height/sc)+'px;opacity:1;transition:none;pointer-events:none;z-index:5;';
+          dz.appendChild(g); bh.classList.add('bh-gone');
+          try{ g.animate([{opacity:1},{opacity:0}],{duration:260, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}).finished.then(()=>g.remove(),()=>g.remove()); }catch(e){ g.remove(); } setTimeout(()=>g.remove(), 900); }
+        this._bhOn=on; } }
     /* The question's own picture slides into the solution panel at its original size, stays glued to its slot there, and slides back out when the panel closes. */
     { const card=document.getElementById('qsFigCard'), slot=document.getElementById('vhFigSlot'), dz=document.getElementById('qsDesign'), sc=dz ? (dz.getBoundingClientRect().width/dz.offsetWidth)||1 : 1;
       if(card && !slot && !this._figLive && !this._figPend){ this._figHad=this.state.qsIdx||0; const r=card.getBoundingClientRect(); if(r.width/sc>150 && r.height/sc>100) this._figSize={w:Math.round(r.width/sc), h:Math.round(r.height/sc)}; }
       if(!card && !slot) this._figHad=-1;   /* no picture in this form (G4 Q2: its shapes are the answers): Step by step's picture has nothing to come from */
-      if(card && slot && !this._figLive && !this._figPend){ /* the books' board: the card is placed in its slot at once (the board glides there, the one move); our own drawing slides */ const bkNow=!!document.querySelector('#qsFigBox.bk-on'), had=this._figHad===(this.state.qsIdx||0), now0=bkNow || !had; const go=()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
+      if(card && slot && !this._figLive && !this._figPend){ /* the books' board: the card is placed in its slot at once (the board glides there, the one move); our own drawing slides */ const bkNow=!!document.querySelector('#qsFigBox.bk-on'), had=this._figHad===(this.state.qsIdx||0), now0=bkNow || !had;
+          /* 30 Dec: no picture in the form before (G4 Q17, the roti: On your own is its options only): the new picture is kept unseen until
+             its board has its size, then fades in where it stays. Before, the board showed half drawn (a dot, a few marks at its edge) and
+             the roti then appeared at once */
+          if(!had && !this._figFadeOn){ this._figFadeOn=true; card.style.opacity='0'; const t1=performance.now(), T=this;
+            const up=()=>{ const cc=document.getElementById('qsFigCard'); if(!cc){ T._figFadeOn=false; return; }
+              const ok=!document.querySelector('#qsFigBox.bk-on') || (T.__bkSeen && T.__bkSeen());
+              if(!ok && performance.now()-t1<2500) return requestAnimationFrame(up);
+              setTimeout(()=>{ cc.style.opacity=''; try{ cc.animate([{opacity:0},{opacity:1}],{duration:420, easing:'cubic-bezier(.2,.8,.2,1)'}); }catch(e){} T._figFadeOn=false; }, 60); };
+            requestAnimationFrame(()=>requestAnimationFrame(up)); }
+          const go=()=>{ this._figPend=null; const c=document.getElementById('qsFigCard'); if(!c || !document.getElementById('vhFigSlot') || this._figLive) return;
           this._figUnclip=[]; { const stop=document.getElementById('qsBody'); for(let p=c.parentElement; p && p!==stop; p=p.parentElement){ if(getComputedStyle(p).overflow!=='visible'){ this._figUnclip.push([p,p.style.overflow]); p.style.overflow='visible'; } } }
           c.style.transform='none'; this._figT={x:0,y:0}; const t0=performance.now(), D=now0?0:760; this._figLive=true;   /* layout rules, No shared picture: a picture new to this form is placed at once and fades in; it never slides from nowhere */
           /* Every frame: find where the card would be without our own offset, then close the gap to the slot. The canvas itself slides when the chat opens or closes, so nothing may be measured once and reused. */
-          const tick=(now)=>{ const sl=document.getElementById('vhFigSlot'), cc=document.getElementById('qsFigCard'); if(!sl||!cc){ this._figLive=false; return; }
+          const place=(now)=>{ const sl=document.getElementById('vhFigSlot'), cc=document.getElementById('qsFigCard'); if(!sl||!cc){ this._figLive=false; if(this._figRO){ this._figRO.disconnect(); this._figRO=null; } return false; }
             const cr=cc.getBoundingClientRect(); { const w=cr.width/sc, h=cr.height/sc; if(w>150 && h>100 && (Math.abs(w-(parseFloat(sl.style.width)||0))>0.5 || Math.abs(h-(parseFloat(sl.style.height)||0))>0.5)){ sl.style.width=w+'px'; sl.style.height=h+'px'; this._figSize={w:Math.round(w), h:Math.round(h)}; } }
             const sr=sl.getBoundingClientRect(), T=this._figT||{x:0,y:0}, nl=cr.left-T.x*sc, nt=cr.top-T.y*sc, p=D?Math.min(1,(now-t0)/D):1, e=1-Math.pow(1-p,4);
             const tx=(sr.left-nl)/sc*e, ty=(sr.top-nt)/sc*e; this._figT={x:tx,y:ty}; cc.style.transform=(Math.abs(tx)<0.05 && Math.abs(ty)<0.05) ? 'none' : 'translate('+tx+'px,'+ty+'px)';
             if(p>=1 && !this._figChecked){ this._figChecked=true; const r2=cc.getBoundingClientRect(), st=sl.parentElement.getBoundingClientRect(); if(r2.left<st.left-1||r2.right>st.right+1||r2.top<st.top-1||r2.bottom>st.bottom+1) console.warn('[practice] the question picture does not fit inside the solution panel; see docs/practice-solution-panel.md rule 2'); }
-            this._figRaf=requestAnimationFrame(tick); };
+            return true; };
+          const tick=(now)=>{ if(place(now)) this._figRaf=requestAnimationFrame(tick); };
+          /* 30 Dec: a layout change (the panel's columns settling) is met before it is painted, not a frame later: the card stood a frame
+             off its slot (the paratha's circle flicked aside going into Step by step) */
+          if(window.ResizeObserver){ if(this._figRO) this._figRO.disconnect(); const ro=this._figRO=new ResizeObserver(()=>{ if(this._figLive && this._figRO===ro) place(performance.now()); });
+            for(let p=c.parentElement, k=0; p && k<4; p=p.parentElement, k++) ro.observe(p); const sl0=document.getElementById('vhFigSlot'); if(sl0) ro.observe(sl0); }
           if(now0) tick(performance.now()); else this._figRaf=requestAnimationFrame(tick); }; if(now0){ this._figPend=-1; go(); } else this._figPend=setTimeout(go, 380); }
-      if(!slot && (this._figLive || this._figPend)){ this._figChecked=false; clearTimeout(this._figPend); this._figPend=null; cancelAnimationFrame(this._figRaf); this._figLive=false; { const un=this._figUnclip||[]; this._figUnclip=null; setTimeout(()=>un.forEach(([p,o])=>{ p.style.overflow=o; }), 460); }
+      if(!slot && (this._figLive || this._figPend)){ this._figChecked=false; clearTimeout(this._figPend); this._figPend=null; cancelAnimationFrame(this._figRaf); this._figLive=false; if(this._figRO){ this._figRO.disconnect(); this._figRO=null; } { const un=this._figUnclip||[]; this._figUnclip=null; setTimeout(()=>un.forEach(([p,o])=>{ p.style.overflow=o; }), 460); }
         if(card){ const t=getComputedStyle(card).transform; card.style.transform=''; if(t && t!=='none' && !document.querySelector('#qsFigBox.bk-on')){ try{ card.animate([{transform:t},{transform:'none'}],{duration:this._figBackMs||420, easing:this._figBackMs?'cubic-bezier(.65,0,.35,1)':'cubic-bezier(.22,1,.36,1)'}); }catch(e){} } } } }
     { const b=this.state.vh, a=ps&&ps.vh; if(b && b.wide && !this._vhFlipped && this._vhFrom){ this._vhFlipped=true; (()=>{ const c=document.getElementById('vhCard'), dz=document.getElementById('qsDesign'); if(!c||!dz) return;
         const dr=dz.getBoundingClientRect(), sc=(dr.height/720)||1, r=c.getBoundingClientRect(), F=this._vhFrom;

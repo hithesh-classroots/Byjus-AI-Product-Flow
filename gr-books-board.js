@@ -147,7 +147,9 @@
     }
     var host = mine.host; host.style.opacity = '0';   /* a new board is never seen at rest before it glides */
     mine.gliding = (mine.gliding || 0) + 1; clipHost();
-    var unhide = function () { if (host) host.style.opacity = ''; if (mine.ghost) { mine.ghost.remove(); mine.ghost = null; } };
+    /* it takes over from the old picture at full strength, in one frame (30 Dec: its opacity transition faded it up from nothing, so the
+       circle dipped as the old copy went) */
+    var unhide = function () { if (host) { host.style.transition = 'none'; host.style.opacity = ''; void host.offsetWidth; requestAnimationFrame(function () { host.style.transition = ''; }); } if (mine.ghost) { mine.ghost.remove(); mine.ghost = null; } };
     var unglide = function () { unhide(); if (mine.gliding) { mine.gliding--; if (BR === mine) clipHost(); } };
     /* Step by step and See it done share one frame (the books' ccFr): the board glides as a whole, from the old one's place to its own.
        Between forms framed apart, what is drawn glides (the books' glideRect) */
@@ -247,7 +249,11 @@
     var ghost = null;
     if (pre && BR && BR.q === q.id && BR.host && BR.host.isConnected) { ghost = BR.host.cloneNode(true); ghost.classList.add('bk-ghost'); ghost.setAttribute('aria-hidden', 'true'); }
     drop();
-    var host = document.createElement('div'); host.className = 'bk-board' + (pre || ghost ? '' : ' bk-settle'); followTheme(host); box.appendChild(host);
+    var host = document.createElement('div'); host.className = 'bk-board' + (pre || ghost ? '' : ' bk-settle'); followTheme(host);
+    /* 30 Dec: a board that will glide in starts unseen. It was hidden only after it was added, so its opacity transition showed it, small at
+       its new place, for a frame beside the old one (the paratha's circle flashed small going into Step by step) */
+    if (pre || ghost) host.style.opacity = '0';
+    box.appendChild(host);
     if (!pre && !ghost) setTimeout(function () { host.classList.remove('bk-settle'); }, 450);   /* the first sight measures and sizes it (hug, quiet): it shows once it has its size */
     if (ghost) {   /* pinned where the old one stood on screen, whatever our box and card do meanwhile (they take their new places at once) */
       var B = box.getBoundingClientRect(), ks = box.offsetWidth ? B.width / box.offsetWidth : 1;
@@ -494,8 +500,12 @@
         clear: function () {}, note: function () {}, info: function () {}
       });
       parkW(T, w);
+      /* the child's taps are kept until Submit (30 Dec): the board hears them, judges and plays its right or wrong only then */
+      keepOwn(T, mine);
     }
   }
+  function keepOwn(T, mine) { var b = mine && mine.b; if (!b || !b.keep) return; T._bkKept = 0;
+    b.keep(true, function (n) { if (BR !== mine) return; T._bkKept = n; T.setState({ qsPicks: n ? [0] : [] }); }); }
   /* until Submit, the board's verdict colours are held at the picked look (the page's #qsFigBox.bk-await rule) */
   function await_(on) { var b = document.getElementById('qsFigBox'); if (b) b.classList.toggle('bk-await', !!on); }
   function ownVerdict(T, ok, m) {
@@ -503,7 +513,7 @@
     (T._bkVs = T._bkVs || {})[q.id] = { ok: ok, m: m };
     T._bkSlip = !ok && m ? { q: q.id, t: m } : null;
     /* the answer made on the board waits for Submit (30 Dec, Hithesh: the child submits, never the board) */
-    T.setState({ qsPicks: [0] }); await_(true);
+    T.setState({ qsPicks: [0] });
   }
   /* a right answer made in our panels is handed to the board, part after part, and the board plays what follows */
   function handOwn() {
@@ -870,10 +880,25 @@
     var q0 = function () { try { return T._qsQ(); } catch (e) { return null; } };
     var answered = T._qsAnswered.bind(T), right = T._qsRight.bind(T), submit = T._qsSubmit.bind(T);
     var V = function (q) { return q && (T._bkVs || {})[q.id]; };
-    T._qsAnswered = function () { var q = q0(); if (q && q.type === 'bktap' && itemOf(q)) return !!V(q); return answered(); };
+    T._qsAnswered = function () { var q = q0(); if (q && q.type === 'bktap' && itemOf(q)) return !!V(q) || T._bkKept > 0; return answered(); };
     T._qsRight = function () { var q = q0(); if (q && q.type === 'bktap' && itemOf(q)) return !!(V(q) && V(q).ok); return right(); };
     T._qsSubmit = function () {
-      var q = q0(), slip = T._bkSlip; await_(false); var r = submit();
+      var q = q0();
+      /* Submit gives the kept taps to the board, waits for its verdict (its right or wrong plays now, sound and all), then submits */
+      if (q && q.type === 'bktap' && itemOf(q) && BR && BR.form === 'own' && BR.b && BR.b.giveKept && T._bkKept > 0 && !V(q)) {
+        if (T._bkGiving) return; T._bkGiving = true; var mine = BR, t0 = Date.now();
+        BR.b.giveKept().then(function () { (function wait() {
+          if (BR !== mine) { T._bkGiving = false; return; }
+          if (!V(q) && Date.now() - t0 < 4000) return setTimeout(wait, 60);
+          if (!V(q)) (T._bkVs = T._bkVs || {})[q.id] = { ok: false, m: '' };   /* the board said nothing: not the whole answer yet */
+          T._bkGiving = false; T._bkKept = 0; T._qsSubmit();
+          setTimeout(function () { if (BR === mine && !T.state.qsSubmitted) keepOwn(T, mine); }, 80);   /* a miss: the next try's taps are kept again */
+          /* the page clears a missed answer's picks after 1.25 s (its discard); taps kept by then still count, so Submit stays on */
+          setTimeout(function () { if (BR === mine && !T.state.qsSubmitted && T._bkKept > 0 && !(T.state.qsPicks || []).length) T.setState({ qsPicks: [0] }); }, 1350);
+        })(); });
+        return;
+      }
+      var slip = T._bkSlip; await_(false); var r = submit();
       if (q && q.type === 'bktap' && itemOf(q)) { T._bkSlip = slip;   /* the board's own words for the miss stay on our hint line */
         /* a first miss is only a try: our page shows its hint and waits for a new answer, made again on the board, then Submit again */
         T.setState({}, function () { var v = V(q); if (v && !v.ok && !T.state.qsSubmitted && T._bkVs) delete T._bkVs[q.id]; }); }
@@ -888,6 +913,8 @@
 
     /* Step by step: a tap step is the board's; any other step's right answer plays the board's moves before we move on */
     var go = T._vhGo.bind(T); T.__bkGo = go;
+    T.__bkGliding = function () { return !!(BR && BR.gliding > 0); };   /* the board's own glide runs: the page's guard leaves it alone */
+    T.__bkSeen = function () { return !!(BR && BR.b && BR.b.seen && BR.hugged && BR.host && !BR.host.classList.contains('bk-settle') && getComputedStyle(BR.host).opacity === '1'); };   /* the board shows at its size (the page's fade-in waits on it) */
     T.__bkReady = function (k) { return !!(BR && BR.form === 'steps' && BR.ready[k]); };   /* for checks: Next step is up */
     T._vhGo = function (v, H, ok) {
       var k = v.step || 0, S0 = H.steps[k];
