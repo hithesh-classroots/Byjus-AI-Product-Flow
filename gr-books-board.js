@@ -49,16 +49,6 @@
   function itemOf(q) { return q && ITEMS && ITEMS[q.id] ? ITEMS[q.id].item : null; }
   /* the page asks whether a step shows the books' Explore buttons beside the picture (Mock C keeps a column for them) */
   window.GRBoard.dbg = function () { var P = BR && PLANS[BR.q]; var d = null; try { d = WXCCPic.drawn(BR.b.P.board); } catch (e) {} return { q: BR && BR.q, form: BR && BR.form, fr: P && P.fr, drawn: d }; };   /* for checks */
-  /* a wide drawing (Q2's row of five shapes, 28 Dec): more than 1.6 times as wide as tall, and every step answered on the picture or by a choice.
-     Step by step gives it the work area's full width and puts the answers in one row under it, in a band kept on every step (SBS.2w) */
-  var WIDE_AR = 1.6, BAND = 72;
-  function wideQ(qid) {
-    var T = window.__TR, q = T && (T.QSET || []).find(function (x) { return x.id === qid; }), H = q && T._vhH ? T._vhH(q) : null; if (!H) return false;
-    if (H.steps.some(function (S) { return S.input && ['tap', 'ack', 'choice'].indexOf(S.input) < 0; })) return false;
-    var P = PLANS[qid], ink = (BR && BR.q === qid && BR.form === 'steps' && BR.ink) || HUG[qid + '|steps'] || (P && P.fr.steps);
-    return !!(ink && ink[2] > 0 && ink[3] > 0 && ink[2] / ink[3] > WIDE_AR);
-  }
-  window.GRBoard.wide = function (qid) { return wideQ(qid); };
   window.GRBoard.hasXp = function (qid, k) { var it = ITEMS && ITEMS[qid] ? ITEMS[qid].item : null, s = it && (it.steps || [])[k]; return !!(s && s.explore); };
   function built(it) { return it && it.cc && it.cc.built; }
   function ownParts(it) { var b = built(it); return (b && b.boards && b.boards.own && b.boards.own.steps) || []; }
@@ -162,12 +152,41 @@
     /* Step by step and See it done share one frame (the books' ccFr): the board glides as a whole, from the old one's place to its own.
        Between forms framed apart, what is drawn glides (the books' glideRect) */
     var whole = pre.fk === mine.form;
-    C.glideFrom(whole ? pre.s : pre.r, function () {   /* asked each frame: a new board glides once it is seen (its frame is ready) */
-      if (BR !== mine) { unhide(); return null; }
-      if (!mine.b.seen || !mine.hugged || !st.isConnected || getComputedStyle(st).opacity === '0') return null;
-      var s = figOf(st); if (!s || !s.getBoundingClientRect().width) return null;
-      unhide(); return { el: st, box: whole ? st.getBoundingClientRect() : rectOf(st), unclip: [box, card, host].filter(Boolean) };
-    }).then(unglide, unglide);
+    var ready = function () { return BR === mine && mine.b.seen && mine.hugged && st.isConnected && getComputedStyle(st).opacity !== '0' && (function () { var s = figOf(st); return !!(s && s.getBoundingClientRect().width); })(); };
+    var glide = function () {
+      C.glideFrom(whole ? pre.s : pre.r, function () {   /* asked each frame: a new board glides once it is seen (its frame is ready) */
+        if (BR !== mine) { unhide(); return null; }
+        if (!ready()) return null;
+        unhide(); return { el: st, box: whole ? st.getBoundingClientRect() : rectOf(st), unclip: [box, card, host].filter(Boolean) };
+      }).then(unglide, unglide);
+    };
+    if (whole) return glide();
+    /* Between forms, only a picture both forms share glides (layout rules, "No shared picture", Hithesh 28 Dec): when the new form draws
+       something else (G4 Q2: a row of five shapes in On your own, a leaf in Step by step), moving one into the other has nothing to follow.
+       The old picture fades where it stood and the new one fades in at its own place: nothing moves. */
+    var t0 = performance.now();
+    var wait = function () {
+      if (BR !== mine) { unhide(); return unglide(); }
+      if (!ready()) { if (performance.now() - t0 < 4000) return requestAnimationFrame(wait); log('unready', mine.key); return unglide(); }
+      var rr = rectOf(st), why = (pre.r.width / pre.r.height).toFixed(2) + '>' + (rr.width / (rr.height || 1)).toFixed(2);
+      if (same(pre, st)) { log('glide', mine.key + ' ' + why); return glide(); }
+      log('dissolve', mine.key + ' ' + why); dissolve(mine, host);
+      setTimeout(function () { if (mine.gliding) { mine.gliding--; if (BR === mine) clipHost(); } }, 520);
+    };
+    requestAnimationFrame(wait);
+  }
+  /* the same picture in both forms: a drawing of about the same shape (its width to height within a third). How many figures a board
+     draws is no guide: the paratha's own board draws its dots as figures of their own */
+  function same(pre, st) {
+    var r = rectOf(st); if (!r || !r.width || !r.height || !pre.r.width || !pre.r.height) return true;
+    var q = (r.width / r.height) / (pre.r.width / pre.r.height); return q < 1.33 && q > 0.75;
+  }
+  /* the dissolve: the old picture fades out where it stood (260 ms), the new one fades in where it stays (360 ms, from 120 ms) */
+  function dissolve(mine, host) {
+    var g = mine.ghost; mine.ghost = null;
+    if (g) { try { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.then(function () { g.remove(); }, function () { g.remove(); }); } catch (e) { g.remove(); } }
+    host.style.opacity = '';
+    try { host.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 120, duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); } catch (e) {}
   }
 
   /* the same move as ContentCanvas.glideFrom, made at once (no frame at rest between): a glide still running is taken over from where it is */
@@ -308,7 +327,7 @@
     delete SZ[key]; var q = T._qsQ && T._qsQ(), box = document.getElementById('qsFigBox');
     if (q && box && q.id === BR.q) { sizeBox(box, P, BR.form, q, BR.it); fitSlot(T); }
   }
-  function room(f, ans, q) {
+  function room(f, ans) {
     if (f === 'own') {
       var qb = document.getElementById('qsBody'); if (!qb || !qb.clientHeight) return null;
       /* layout rules (OYO.1, OYO.2): row 2 less its 16 px padding; beside an answer the picture takes the left 40% (480 of 1280), alone it takes
@@ -320,9 +339,7 @@
     var bx = document.getElementById('vhBox'); if (!bx || !bx.offsetHeight) return null;
     /* layout rules (SBS.2): the step list takes 20%, the step column 80% with 16 px padding; under the 92 tall card and a 16 px gap the work area
        splits 40 / 60, 16 apart: the picture takes the 40 */
-    var col = bx.offsetWidth * 0.8 - 32, h = bx.offsetHeight - 32 - 92 - 16;
-    if (q && wideQ(q.id)) return [Math.round(col), h - BAND - 16];   /* SBS.2w: the full width, less the answers' band under it */
-    return [Math.round((col - 16) * 0.4), h];
+    var col = bx.offsetWidth * 0.8 - 32; return [Math.round((col - 16) * 0.4), bx.offsetHeight - 32 - 92 - 16];
   }
   /* "Grow when it's needed" (review, 23 Dec): the kit's frame holds every step played to its end, the drawings a right answer adds
      (a fold, "1/2" beside a part, a count badge) included, so a round drawing sat in a frame twice its width and the answers stood
@@ -413,7 +430,7 @@
     var set = function () {
       var fr = P.fr[fk]; if (!fr || !(fr[2] > 0 && fr[3] > 0)) return false;
       var S = (f !== 'own' && SZ[key]) || null;
-      if (!S) { var R = room(f, ans, q); if (!R) return false;
+      if (!S) { var R = room(f, ans); if (!R) return false;
         var ink = (BR && BR.q === q.id && BR.form === f && BR.ink) || HUG[key], p = frPad(fr, key, ink), iw = fr[2] - p.l - p.r, ih = fr[3] - p.b, s = Math.min(R[0] / iw, R[1] / ih);
         /* Step by step and See it done (review, 25 Dec: the paratha drawn a third of the room): the kit's frame holds everything every step
            may ever draw, words parked off the board included, so the ring took a third of it. The scale comes from what is drawn when the
@@ -421,10 +438,9 @@
         /* See it done (SID.1): the picture has a fixed half of the card; its later cards grow inside it, so it keeps a quarter round what card 1 draws */
         /* On your own (OYO.2): the box is cut to what is drawn, 10 round it (hugM): what is drawn, so cut, never stands wider or taller than its column */
         if (f === 'own' && ink && ink[2] > 0 && ink[3] > 0) s = Math.min(s, R[0] / Math.min(fr[2], ink[2] + 20), R[1] / Math.min(fr[3], ink[3] + 20));
-        var wd = f === 'steps' && wideQ(q.id);
-        if (f !== 'own' && ink && ink[2] > 0 && ink[3] > 0) { var mg = Math.max(ink[2], ink[3]) / 6, mx = wd ? ink[2] / 12 : mg, my = wd ? ink[3] / 6 : mg; s = wd ? Math.min(R[0] / (ink[2] + 2 * mx), R[1] / (ink[3] + 2 * my)) : Math.max(s, Math.min(R[0] / (ink[2] + 2 * mg), R[1] / (ink[3] + 2 * mg))); }
+        if (f !== 'own' && ink && ink[2] > 0 && ink[3] > 0) { var mg = Math.max(ink[2], ink[3]) / 6; s = Math.max(s, Math.min(R[0] / (ink[2] + 2 * mg), R[1] / (ink[3] + 2 * mg))); }
         /* the top keeps the frame's margin: a label at the top (A) never slides under the question or the step's card */
-        S = { pad: (f !== 'own' && ink && ink[2] > 0) ? (wd ? Math.min(ink[2] / 12, ink[3] / 6) : Math.max(ink[2], ink[3]) / 6) : 10, W: Math.round(fr[2] * s), H: Math.round(fr[3] * s), s: s, s0: Math.min(R[0] / iw, R[1] / ih), mb: -Math.floor(p.b * s) + 'px', m: [0, p.r * s, p.b * s, p.l * s].map(function (v) { return -Math.floor(v) + 'px'; }).join(' ') };
+        S = { pad: (f !== 'own' && ink && ink[2] > 0) ? Math.max(ink[2], ink[3]) / 6 : 10, W: Math.round(fr[2] * s), H: Math.round(fr[3] * s), s: s, s0: Math.min(R[0] / iw, R[1] / ih), mb: -Math.floor(p.b * s) + 'px', m: [0, p.r * s, p.b * s, p.l * s].map(function (v) { return -Math.floor(v) + 'px'; }).join(' ') };
         if (fk !== 'own') SZ[key] = S; }
       LASTS[key] = S;
       var u = BR && BR.q === q.id && BR.form === f && BR.ink;
@@ -480,15 +496,14 @@
       parkW(T, w);
     }
   }
+  /* until Submit, the board's verdict colours are held at the picked look (the page's #qsFigBox.bk-await rule) */
+  function await_(on) { var b = document.getElementById('qsFigBox'); if (b) b.classList.toggle('bk-await', !!on); }
   function ownVerdict(T, ok, m) {
     var q = T._qsQ();
     (T._bkVs = T._bkVs || {})[q.id] = { ok: ok, m: m };
     T._bkSlip = !ok && m ? { q: q.id, t: m } : null;
-    T.setState({ qsPicks: [0] }, function () {
-      try { T._qsSubmit(); } catch (e) {}
-      /* a first miss is only a try: our page shows its hint and waits for a new answer, made again on the board */
-      if (!ok && !T.state.qsSubmitted && T._bkVs) delete T._bkVs[q.id];
-    });
+    /* the answer made on the board waits for Submit (30 Dec, Hithesh: the child submits, never the board) */
+    T.setState({ qsPicks: [0] }); await_(true);
   }
   /* a right answer made in our panels is handed to the board, part after part, and the board plays what follows */
   function handOwn() {
@@ -858,14 +873,16 @@
     T._qsAnswered = function () { var q = q0(); if (q && q.type === 'bktap' && itemOf(q)) return !!V(q); return answered(); };
     T._qsRight = function () { var q = q0(); if (q && q.type === 'bktap' && itemOf(q)) return !!(V(q) && V(q).ok); return right(); };
     T._qsSubmit = function () {
-      var q = q0(), slip = T._bkSlip, r = submit();
-      if (q && q.type === 'bktap' && itemOf(q)) T._bkSlip = slip;   /* the board's own words for the miss stay on our hint line */
+      var q = q0(), slip = T._bkSlip; await_(false); var r = submit();
+      if (q && q.type === 'bktap' && itemOf(q)) { T._bkSlip = slip;   /* the board's own words for the miss stay on our hint line */
+        /* a first miss is only a try: our page shows its hint and waits for a new answer, made again on the board, then Submit again */
+        T.setState({}, function () { var v = V(q); if (v && !v.ok && !T.state.qsSubmitted && T._bkVs) delete T._bkVs[q.id]; }); }
       if (q && itemOf(q) && q.type !== 'bktap' && T.state.qsSubmitted && T._qsRight()) handOwn();
       return r;
     };
     /* another try, another question: a fresh board */
     ['_qsRetry', '_qsGoNow'].forEach(function (n) { if (!T[n]) return; var f = T[n].bind(T); T[n] = function () {
-      GEN++; T._bkSlip = null; T._bkTook = false;
+      GEN++; T._bkSlip = null; T._bkTook = false; await_(false);
       if (n === '_qsRetry') { var q = q0(); if (q && T._bkVs) delete T._bkVs[q.id]; }   /* another try starts clean; another question keeps its answer */
       return f.apply(null, arguments); }; });
 

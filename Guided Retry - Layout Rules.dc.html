@@ -329,7 +329,7 @@
    "font": "Roboto",
    "set": "16 / 600",
    "screen": "13.7",
-   "rule": "Current step in brand purple; the rest grey.",
+   "rule": "Current step and the part in hand in brand purple; steps not reached are masked (a grey bar, no name).",
    "s": "lock"
   },
   {
@@ -347,6 +347,14 @@
    "screen": "17.2",
    "rule": "Look and states come from Content Canvas Chapter 15.",
    "s": "lock"
+  },
+  {
+   "k": "Answer note (optional)",
+   "font": "Roboto",
+   "set": "16 / 500, line 24",
+   "screen": "13.7",
+   "rule": "Only on a step that carries a note; most steps have none. One step quieter than the options (20 / 500). Ink #495057. Page tokens --gr-fs-note, --gr-fw-note, --gr-lh-note, --gr-ink-note.",
+   "s": "todo"
   }
  ],
  "typeIssues": [
@@ -944,7 +952,7 @@
    "id": "SBS.2",
    "name": "Step with an answer beside the picture",
    "when": "A step that needs the picture to look at, answered off it (choice rows, fraction boxes, keypad).",
-   "rule": "As SBS.1, with the work area split 40 / 60: the picture on the left, the answer type on the right at its Chapter 15 sizes, centred in its part. 16 px gap between them. SBS.2w, a wide picture (more than 1.6 times as wide as tall, every step answered on it or by a choice): the picture takes the work area's full width and the choices stand in one row, 220 px each, in a 72 px band under it, kept on every step so the picture never moves. A row of shapes to tap is cut to 3 : 4 cells, the shape square with its name under it (Hithesh, 28 Dec).",
+   "rule": "As SBS.1, with the work area split 40 / 60: the picture on the left, the answer type on the right at its Chapter 15 sizes, centred in its part. 16 px gap between them. A row of shapes to tap is cut to 3 : 4 cells, the shape square with its name under it (Hithesh, 28 Dec).",
    "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%. Row 2: step list column 0 to 20% of the width, step column 20% to 100%. Padding inside every row and column: 16 px. In the step column: the instruction card (12.78% of the height), 16 px gap, then the work area (the rest). Work area: picture 40%, 16 px gap, answer 60%.",
    "boxes": [
     [
@@ -1099,7 +1107,7 @@
   },
   {
    "k": "Step list",
-   "rule": "The label \"Step by step\" (14 / 700) on top, 16 px gap, then one row per step, 8 px apart. A row is 56 tall (two lines of 16 / 600 at 20, plus 8 above and below); the current step is the white card. Up to 10 steps: rows tighten to fit.",
+   "rule": "The label \"Step by step\" (14 / 700) on top, 16 px gap, then one row per step, 8 px apart, up to 52 tall (two lines of 16 / 600). A step not reached yet is masked: a grey row with its number and a grey bar for its name; it opens once reached (before step 1, only step 1 shows). A done step is a white card with a 1.5 px grey stroke and a green tick; the current step is tinted in the step accent with a 1.5 px accent stroke. Steps that share a part are sub-steps a, b, c inside one enclosure with the part's own row (number and name in the accent): the enclosure is a white card with a grey stroke, the sub-steps are smaller rows inside it, and the line between steps runs enclosure to enclosure, so it never breaks; inside, a line joins the sub-step dots, green where reached, grey ahead. The enclosure opens and folds by its height (0.32 s, ease-out), the sub-steps fading with it. Once the child moves past a part, its sub-steps fold into the part's done row, which carries a chevron (down); a tap on the row opens its sub-steps under it (chevron up) and a second tap folds them again. Up to 10 rows: rows tighten to fit (Hithesh, 30 Dec).",
    "s": "todo"
   },
   {
@@ -1116,6 +1124,11 @@
    "k": "Buttons",
    "rule": "Check step and See it done sit in the room's Vyom row, not in the canvas.",
    "s": "lock"
+  },
+  {
+   "k": "Answer note (optional)",
+   "rule": "Only when a step carries a note (its note field); a step without one keeps its layout exactly. Placed in the answer column, 16 under the answer, as wide as it, centred, up to three lines: under the choices, or between a number or fraction field and its keypad; the answer and its note centre together in the work area. Fill-in-the-blank rows keep their own footer.",
+   "s": "todo"
   }
  ],
  "sid": [
@@ -3591,6 +3604,11 @@
    "s": "lock"
   },
   {
+   "k": "No shared picture, dissolve",
+   "rule": "The picture glides only when both forms show the same picture. When the next form draws something else (Q2: five shapes in On your own, a leaf in Step by step), nothing moves: the old picture fades out where it stood (260 ms) and the new one fades in at its own place (360 ms, from 120 ms). Forward and back alike (Hithesh, 28 Dec). The page treats two pictures as the same when their drawings are about the same shape (width to height within a third).",
+   "s": "lock"
+  },
+  {
    "k": "What comes, comes from outside",
    "rule": "A new piece arrives once, already at its final size, from outside its place: the step list slides up, content beside the picture comes in from the right (64 px), the navigators from beyond the edges (48 px), answers and labels rise (16 px). 600 ms, cubic-bezier(.2,.8,.2,1), starting 120–400 ms into the morph. Inside a form (step to step) nothing comes from the side: the old words fade where they stand and, halfway through, the new words rise 10 px as they fade in, both over the same 360 ms; the answers rise in after them (Hithesh, 28 Dec).",
    "s": "lock"
@@ -3789,7 +3807,19 @@
   },
   {
    "d": "28 Dec 2026",
-   "t": "SBS.2w: a wide picture takes the full width of Step by step's work area with its choices in a row under it; a row of shapes to tap has 3 : 4 cells; a books picture glides once, from its place in On your own, into Step by step (Hithesh)."
+   "t": "A row of shapes to tap has 3 : 4 cells (Hithesh)."
+  },
+  {
+   "d": "28 Dec 2026",
+   "t": "SBS.2w (a wide picture across the full width, its choices in a row under it) taken out: Step by step uses SBS.1–SBS.3 only. Answer note: optional words under a step's answer, 16 / 500, only on a step that carries a note; steps without one are unchanged (Hithesh)."
+  },
+  {
+   "d": "28 Dec 2026",
+   "t": "No shared picture, dissolve: between forms the picture glides only when both forms show the same picture; otherwise the old fades where it stood and the new fades in at its own place (Hithesh)."
+  },
+  {
+   "d": "30 Dec 2026",
+   "t": "Step list: steps not reached are masked until reached; a step can have sub-steps (a, b, c) under a part, joined by a line; a finished part folds into one done row with a dropdown that shows its sub-steps. Done and current rows now carry a stroke, as in the new step-list design (Hithesh)."
   }
  ]
 }</script>

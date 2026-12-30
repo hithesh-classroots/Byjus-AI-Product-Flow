@@ -162,7 +162,9 @@
     var T = window.__TR;
     if (!T || !T.state || !window.GR_BOOKS) return setTimeout(boot, 150);
     if (T.__bk) return; T.__bk = true; css();
-    T._qsAll = prep(window.GR_BOOKS); T._qsBd = !!window.PracticeBoards; T._vhCache = new Map();
+    /* a page may name the questions it uses, in its order (window.GR_PICK, ids); the rest stay out */
+    var pk = window.GR_PICK, src = pk ? pk.map(function (id) { return window.GR_BOOKS.find(function (q) { return q.id === id; }); }).filter(Boolean) : window.GR_BOOKS;
+    T._qsAll = prep(src); T._qsBd = !!window.PracticeBoards; T._vhCache = new Map();
     T._bkStep = [];   /* the parts tapped in the current Step by step step */
     wrap(T);
     try { T.forceUpdate(); } catch (e) {}

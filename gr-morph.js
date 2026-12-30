@@ -25,8 +25,8 @@
     seeCol: function () { var c = document.getElementById('seeCard'); return c ? c.querySelector('.see-chips, .see-say') && c : null; }
   };
   /* the step list's rows; the current one is the row with the white tile */
-  function rows() { return [].slice.call(document.querySelectorAll('#vhBox .vh-fade > button')); }
-  function isCur(b) { var c = (b.style.background || b.style.backgroundColor || '').replace(/\s/g, '').toLowerCase(); return c === '#ffffff' || c === '#fff' || c === 'rgb(255,255,255)' || c === 'white'; }
+  function rows() { return [].slice.call(document.querySelectorAll('#vhBox .vh-fade button[data-row]')); }   /* sub-steps sit inside their part's enclosure (30 Dec) */
+  function isCur(b) { if (b.hasAttribute('data-cur')) return b.getAttribute('data-cur') === '1'; var c = (b.style.background || b.style.backgroundColor || '').replace(/\s/g, '').toLowerCase(); return c === '#ffffff' || c === '#fff' || c === 'rgb(255,255,255)' || c === 'white'; }
   /* T.2 / T.3 (layout rules): inside Step by step only what changes moves */
   function stepMove(S, sc, tries) {
     var P = S.p, R1 = rows(), oldI = -1, newI = -1;
@@ -47,12 +47,12 @@
       var u = function (x) { return x / sc; };
       if (getComputedStyle(rail).position === 'static') rail.style.position = 'relative';
       var t = document.createElement('div'); t.setAttribute('aria-hidden', 'true'); t.className = 'gr-tile';
-      t.style.cssText = 'position:absolute;left:' + u(o.left - L.left) + 'px;top:' + u(o.top - L.top) + 'px;width:' + u(o.width) + 'px;height:' + u(o.height) + 'px;border-radius:12px;background:#fff;box-shadow:' + cs.boxShadow + ';pointer-events:none;z-index:0;';
+      t.style.cssText = 'position:absolute;left:' + u(o.left - L.left) + 'px;top:' + u(o.top - L.top) + 'px;width:' + u(o.width) + 'px;height:' + u(o.height) + 'px;border-radius:12px;box-sizing:border-box;background:' + (nb.style.background || cs.backgroundColor) + ';border:' + (nb.style.border || 'none') + ';box-shadow:' + cs.boxShadow + ';pointer-events:none;z-index:0;';
       rail.insertBefore(t, rail.firstChild);
       [].forEach.call(R1, function (b) { if (getComputedStyle(b).zIndex === 'auto') b.style.zIndex = '1'; });
       var g = t.animate([{ transform: 'translate(0px,0px)', width: u(o.width) + 'px', height: u(o.height) + 'px' }, { transform: 'translate(' + u(r.left - o.left) + 'px,' + u(r.top - o.top) + 'px)', width: u(r.width) + 'px', height: u(r.height) + 'px' }], { duration: 600, easing: EASE, fill: 'forwards' });
       g.onfinish = g.oncancel = function () { t.remove(); }; setTimeout(function () { t.remove(); }, 1200);
-      nb.animate([{ backgroundColor: 'rgba(255,255,255,0)', boxShadow: 'none' }, { backgroundColor: 'rgba(255,255,255,0)', boxShadow: 'none', offset: .99 }, { backgroundColor: 'rgb(255,255,255)' }], { duration: 600 });
+      nb.animate([{ backgroundColor: 'rgba(255,255,255,0)', borderColor: 'transparent', boxShadow: 'none' }, { backgroundColor: 'rgba(255,255,255,0)', borderColor: 'transparent', boxShadow: 'none', offset: .99 }, { backgroundColor: nb.style.background || cs.backgroundColor, borderColor: nb.style.borderColor || cs.borderTopColor }], { duration: 600 });
       /* once it lands, the step's number turns purple */
       var d1 = nb.querySelector('span'); if (d1 && S.rows[newI] && S.rows[newI].dot) d1.animate([{ backgroundColor: S.rows[newI].dot, color: '#868e96' }, { backgroundColor: getComputedStyle(d1).backgroundColor, color: getComputedStyle(d1).color }], { delay: 600, duration: 260, easing: 'ease-out', fill: 'backwards' });
       /* the finished step's number gives way to a tick, drawn on its dot */
@@ -134,7 +134,13 @@
     if (P.type) for (var n in P.type) if (P.type[n]) c.style.setProperty(n, P.type[n]);
     c.style.position = 'absolute'; c.style.inset = '0'; c.style.margin = '0'; c.style.width = '100%'; c.style.height = '100%'; c.style.animation = 'none';
     [].forEach.call(c.querySelectorAll('*'), function (x) { x.style.animation = 'none'; });
-    w.appendChild(c); document.body.appendChild(w); return w;
+    /* the page's styles are all written inside #qsDesign (#qsDesign .cc15-pad …): the copy keeps that scope, else a leaving keypad
+       loses its key sizes and squashes into a strip of grey squares (29 Dec). The real #qsDesign comes first, so getElementById still finds it */
+    var D = document.getElementById('qsDesign'); if (D) { var sk = document.createElement('div'); sk.id = 'qsDesign'; sk.className = D.className;
+      sk.style.cssText = 'position:absolute;inset:0;'; var th = D.closest('[data-theme]'); if (th) sk.setAttribute('data-theme', th.getAttribute('data-theme'));
+      var cs = getComputedStyle(D); for (var i = 0; i < cs.length; i++) { var n = cs[i]; if (n.indexOf('--') === 0) sk.style.setProperty(n, cs.getPropertyValue(n)); }
+      sk.appendChild(c); w.appendChild(sk); } else w.appendChild(c);
+    document.body.appendChild(w); return w;
   }
   function leave(P, sc, dx, dur) {
     if (!P || !P.clone) return; var g = ghost(P, sc);
@@ -217,14 +223,16 @@
     return chain.some(function (el) { return el.getAnimations().some(function (a) { if (a.playState !== 'running') return false;
       try { var k = a.effect.getKeyframes()[0] || {}; return 'transform' in k || 'translate' in k || 'scale' in k; } catch (e) { return false; } }); }); }
   var GUARD = 0, MO = null;
-  function guard(ms, start) {
-    var until = performance.now() + (ms || 1000), prev = start || drawing(), id = ++GUARD;
+  function guard(ms, start, sf) {
+    var until = performance.now() + (ms || 1000), prev = start || drawing(), id = ++GUARD, cardAt = function () { var c = document.getElementById('qsFigCard'); if (!c) return null; var r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, pc = cardAt();
     /* checked when the page changes (before that change is painted) and each frame */
     var check = function () {
       if (id !== GUARD) return; var fig = document.getElementById('qsFigCard'), box = document.getElementById('qsFigBox'), d = drawing();
-      { var TR = window.__TR; if (TR && TR._figGlide && performance.now() < TR._figGlide) { prev = d || prev; return; } }   /* the page glides the card itself (a books board into Step by step): one move, not two */
       /* a new board that glides in on its own (it leaves a ghost where the old one stood, or is moving already) is left to do so */
       var own = d && prev && d.el !== prev.el && (document.querySelector('body > .bk-ghost') || gliding(fig, d.el));
+      /* the picture's card stayed where it was (a step change inside a form): the board redrew its own drawing, which is not a jump (28 Dec: three zooms on one step change) */
+      var cn = cardAt(), still = pc && cn && Math.abs(pc[0] - cn[0]) < 2 && Math.abs(pc[1] - cn[1]) < 2 && Math.abs(pc[2] - cn[2]) < 2 && Math.abs(pc[3] - cn[3]) < 2; pc = cn || pc;
+      if (still && sf && form() === sf) own = true;   /* only inside one form: a change of form is a move the guard makes (29 Dec: Q16's bar stayed big over the step list) */
       if (fig && box && d && prev && !own) {
         var sc = scale(), a = prev.r, b = d.r, dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2), k = b.width ? a.width / b.width : 1;
         if (Math.abs(dx) / sc > 100 || Math.abs(dy) / sc > 100 || Math.abs(k - 1) > 0.25) {
@@ -257,7 +265,7 @@
           var check = function () {
             var f = form(), v = T._vh ? T._vh() : {}, sv = T.state.see || {}, changed = f !== S.form || (f === 'steps' && (v.step !== S.step || !!v.start0 !== S.start0)) || (f === 'see' && (sv.intro ? -1 : (sv.i || 0)) !== S.seeI) || !!T.state.qsSubmitted !== S.sub;
             if (f === 'see' && !sv.on) changed = false;   /* See it done is closing: wait for the page to leave it */
-            if (changed) { pend = null; try { play(S); } catch (e) { if (window.console) console.warn('gr-morph', e); } guard(1100, S.draw); return; }
+            if (changed) { pend = null; try { play(S); } catch (e) { if (window.console) console.warn('gr-morph', e); } guard(1100, S.draw, S.form); return; }
             if (++tries < (f === 'see' && !sv.on ? 20 : 3)) requestAnimationFrame(check); else pend = null; };
           requestAnimationFrame(check); } }
       return set.call(this, p, cb);
