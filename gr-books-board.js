@@ -139,7 +139,7 @@
     var r = rectOf(st), h = BR.host.getBoundingClientRect(), sr = st.getBoundingClientRect(); if (r && r.width > 0) PRE = { q: BR.q, key: BR.key, fk: BR.form, s: { left: sr.left, top: sr.top, width: sr.width, height: sr.height }, r: { left: r.left, top: r.top, width: r.width, height: r.height }, h: { left: h.left, top: h.top, width: h.width, height: h.height } };
   }
   function glideIn(pre) {
-    var C = window.ContentCanvas; if (!pre || !BR || BR.q !== pre.q || !C || !C.glideFrom) return;
+    var C = window.ContentCanvas; if (!pre || !BR || BR.q !== pre.q || !C || !C.glideFrom) { if (BR && BR.host && BR.host.style.opacity === '0' && !BR.gliding) BR.host.style.opacity = ''; return; }
     var mine = BR, st = BR.b.stage, card = document.getElementById('qsFigCard'), box = document.getElementById('qsFigBox');
     if (pre.key === BR.key) {   /* the same board: it glides only when our box takes a new size (its moves are our page's own, already smooth) */
       var bs = box.offsetWidth + 'x' + box.offsetHeight; if (bs === BR.bs) return; BR.bs = bs;
@@ -192,8 +192,11 @@
   }
 
   /* the same move as ContentCanvas.glideFrom, made at once (no frame at rest between): a glide still running is taken over from where it is */
-  function glideNow(el, from, unclip) {
-    var C = window.ContentCanvas, K = C && C._kit; if (!K || (C.reduced && C.reduced()) || !from || !from.width || !el.animate) return;
+  function glideNow(el, from, unclip, own) {
+    /* own (the refit): the board says it is still while it plays its answer, but the fit is our page's move: only the child's own
+       reduced-motion setting stops it */
+    var C = window.ContentCanvas, K = C && C._kit, red = own ? !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) : (C && C.reduced && C.reduced());
+    if (!K || red || !from || !from.width || !el.animate) return;
     if (el.getAnimations) el.getAnimations().forEach(function (a) { try { if (/transform/.test(JSON.stringify(a.effect.getKeyframes()))) a.cancel(); } catch (e) {} });
     var bx = rectOf(el); if (!bx || !bx.width) return;
     var E = el.getBoundingClientRect(), ks = el.offsetWidth ? E.width / el.offsetWidth : 1, k = from.width / bx.width,
@@ -207,6 +210,36 @@
     a.finished.then(end, end);
   }
 
+  /* 30 Dec: inside one step (or one See it done card) the board fits itself again when what it draws grows (the paratha's 1/2 put under
+     it): it shrank or moved in one frame. Such a fit now glides from where the picture was (the board's own glide). A change of step,
+     card or form is left to the moves made for those; a card that moved (Finish) is the page's guard's */
+  function refit(mine) {
+    var prev = null, pc = null, pk = null, since = 0;   /* since: when this step (or card) began; its own first fits belong to its change */
+    var keyOf = function () { var T = window.__TR, v = T && T._vh ? T._vh() : {}, sv = (T && T.state && T.state.see) || {}; return [v.mode, v.step, !!v.start0, sv.on ? 1 : 0, sv.intro ? -1 : (sv.i || 0)].join('|'); };
+    var check = function () {
+      if (BR !== mine || !mine.host.isConnected || mine.form === 'own') return;
+      var st = mine.b && mine.b.stage; if (!st || !st.isConnected) return;
+      var anim = st.getAnimations && st.getAnimations().some(function (a) { return a.playState === 'running'; });
+      /* a move of the box or the card around it (the page's guard, a step's glide) is someone else's: nothing is measured meanwhile */
+      if (!anim) for (var e = mine.host; e && e.id !== 'qsDesign'; e = e.parentElement) { if (e.getAnimations && e.getAnimations().some(function (a) { return a.playState === 'running'; })) { anim = true; break; } }
+      if (anim) { prev = null; }
+      var card = document.getElementById('qsFigCard'), box = document.getElementById('qsFigBox'), c = card && card.getBoundingClientRect(), r = rectOf(st), k = keyOf();
+      if (k !== pk) since = performance.now();
+      if (anim || mine.gliding || !r || !r.width) { pc = c; pk = k; return; }
+      if (prev && pc && c && k === pk && mine.b.seen && performance.now() - since > 700) {
+        var still = Math.abs(c.left - pc.left) < 2 && Math.abs(c.top - pc.top) < 2;
+        var moved = Math.abs(r.left - prev.left) > 1.5 || Math.abs(r.top - prev.top) > 1.5 || Math.abs(r.width - prev.width) > 1.5 || Math.abs(r.height - prev.height) > 1.5;
+        if (still && moved) { var from = prev; prev = null; pc = c; pk = k; log('refit', mine.key); glideNow(st, from, [box, card, mine.host], true); return; }
+      }
+      prev = { left: r.left, top: r.top, width: r.width, height: r.height }; pc = c; pk = k;
+    };
+    var tick = function () { if (BR !== mine) return; try { check(); } catch (e) {} requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    /* a fit is met before it is painted: the drawing's own size changes are seen after layout */
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { try { check(); } catch (e) {} }), mo = null;
+      var watch = function () { if (BR !== mine) { ro.disconnect(); if (mo) mo.disconnect(); return; } [].forEach.call(mine.host.querySelectorAll('svg.cc-figure'), function (s) { ro.observe(s); }); ro.observe(mine.host); };
+      watch(); if (window.MutationObserver) { mo = new MutationObserver(watch); mo.observe(mine.host, { childList: true, subtree: true }); } }
+  }
   function drop() {
     untry();
     if (!BR) return;
@@ -252,7 +285,7 @@
     var host = document.createElement('div'); host.className = 'bk-board' + (pre || ghost ? '' : ' bk-settle'); followTheme(host);
     /* 30 Dec: a board that will glide in starts unseen. It was hidden only after it was added, so its opacity transition showed it, small at
        its new place, for a frame beside the old one (the paratha's circle flashed small going into Step by step) */
-    if (pre || ghost) host.style.opacity = '0';
+    if (ghost) host.style.opacity = '0';   /* only a board of the same question glides in (it has a ghost); a new question's board shows as before */
     box.appendChild(host);
     if (!pre && !ghost) setTimeout(function () { host.classList.remove('bk-settle'); }, 450);   /* the first sight measures and sizes it (hug, quiet): it shows once it has its size */
     if (ghost) {   /* pinned where the old one stood on screen, whatever our box and card do meanwhile (they take their new places at once) */
@@ -274,6 +307,7 @@
     follow(T);
     [900, 2000, 4000].forEach(function (ms) { setTimeout(function () { if (BR && BR.key === key) try { checkBare(T); } catch (e) {} }, ms); });
     BR.hugT = setInterval(function () { try { hug(T); } catch (e) {} }, 350);
+    refit(BR);
   }
   /* our panel's picture slot is as big as the picture card (the page sizes it from the card as it was, and corrects it a beat later):
      the card takes a new size with the form here, so the slot takes it in the same frame, or the panel and the card jump */

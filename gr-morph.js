@@ -134,7 +134,7 @@
     for (var k in PIECES) { var e = PIECES[k](); if (!e || !seen(e)) continue;
       var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
       S.p[k] = { el: e, r: { left: r.left, top: r.top, width: r.width, height: r.height }, text: e.textContent.replace(/\s+/g, ' ').trim(), bg: cs.backgroundColor, clone: k === 'seeCol' ? null : cloneSeen(e), type: TYPE.reduce(function (o, n) { o[n] = cs.getPropertyValue(n); return o; }, {}) }; }
-    var v = window.__TR && window.__TR._vh ? window.__TR._vh() : {}; S.draw = drawing(); S.step = v.step; S.start0 = !!v.start0; var sv = (window.__TR && window.__TR.state.see) || {}; S.seeI = sv.intro ? -1 : (sv.i || 0); S.sub = !!(window.__TR && window.__TR.state.qsSubmitted);
+    var v = window.__TR && window.__TR._vh ? window.__TR._vh() : {}; S.draw = drawing(); S.step = v.step; S.mode = v.mode; S.start0 = !!v.start0; var sv = (window.__TR && window.__TR.state.see) || {}; S.seeI = sv.intro ? -1 : (sv.i || 0); S.sub = !!(window.__TR && window.__TR.state.qsSubmitted);
     S.rows = rows().map(function (b) { var r = b.getBoundingClientRect(), d = b.querySelector('span'); return { r: { left: r.left, top: r.top, width: r.width, height: r.height }, cur: isCur(b), par: b.parentElement, bg: getComputedStyle(b).backgroundColor, bc: getComputedStyle(b).borderTopColor, dot: d ? getComputedStyle(d).backgroundColor : '' }; });
     return S;
   }
@@ -291,6 +291,9 @@
           var check = function () {
             var f = form(), v = T._vh ? T._vh() : {}, sv = T.state.see || {}, changed = f !== S.form || (f === 'steps' && (v.step !== S.step || !!v.start0 !== S.start0)) || (f === 'see' && (sv.intro ? -1 : (sv.i || 0)) !== S.seeI) || !!T.state.qsSubmitted !== S.sub;
             if (f === 'see' && !sv.on) changed = false;   /* See it done is closing: wait for the page to leave it */
+            /* 30 Dec: Step by step finishing (Finish): the panel changes, not the step, and the picture moves to the middle. Only the guard
+               runs (it glides the picture there); nothing else of the step's change is played */
+            if (!changed && f === 'steps' && S.form === 'steps' && v.mode !== S.mode && v.mode === 'done') { pend = null; guard(1100, S.draw, S.form, S.p.pic && S.p.pic.r); return; }
             if (changed) { pend = null; try { play(S); } catch (e) { if (window.console) console.warn('gr-morph', e); } guard(1100, S.draw, S.form, S.p.pic && S.p.pic.r); return; }
             if (++tries < (f === 'see' && !sv.on ? 20 : 3)) requestAnimationFrame(check); else pend = null; };
           requestAnimationFrame(check); } }
