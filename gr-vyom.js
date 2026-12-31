@@ -32,17 +32,28 @@
       return c;
     }
 
+    /* ---- the reward cards (gr-rewards.js, only on the Beta page): what each round earned ---- */
+    var RW = function () { return window.GRRewards && document.getElementById('grRwTop') ? window.GRRewards : null; };
+    T._rwLog = [];   /* one entry per round: { t: label, s: stars, o: orbs, m: medal } */
+    function earn(label, s, o, m) { T._rwLog.push({ t: label, s: s, o: o, m: m }); return { s: s, o: o }; }
+    function cardsFor(s, o, m, orbSay) {
+      var a = { k: 'star', b: '+' + s, s: 'stars' }, c = { k: 'orb', b: '+' + o, s: orbSay || (o === 1 ? 'orb' : 'orbs') };
+      return m ? [a, { k: m[0], b: m[1], s: 'new medal' }, c] : [a, c];
+    }
+    var PERFECT = ['gold', 'Perfect set'], COMEBACK = ['mint', 'Comeback'], BRAVE = ['violet', 'Never gave up'];
+
     /* ---- the countdown: from 5 s a 3-2-1 shows, at 10 s the main button goes by itself ---- */
     function stopCount() {
       clearTimeout(T._vyT1); clearInterval(T._vyT2); clearTimeout(T._vyT3);
       document.removeEventListener('pointerdown', T._vyStopper, true); document.removeEventListener('keydown', T._vyStopper, true);
       if (T.state.vyCount) T.setState({ vyCount: 0 });
+      if (RW()) RW().count(0);
     }
     function startCount(go) {
       stopCount();
       T._vyT1 = setTimeout(function () {
-        var c = 3; T.setState({ vyCount: c });
-        T._vyT2 = setInterval(function () { c--; if (c >= 1) T.setState({ vyCount: c }); }, 5000 / 3);
+        var c = 3; T.setState({ vyCount: c }); if (RW()) RW().count(c);
+        T._vyT2 = setInterval(function () { c--; if (c >= 1) { T.setState({ vyCount: c }); if (RW()) RW().count(c); } }, 5000 / 3);
         T._vyT3 = setTimeout(function () { stopCount(); go(); }, 5000);
       }, 5000);
       /* any tap or key press by the child stops the count (the buttons still do what they say) */
@@ -74,7 +85,10 @@
       });
     }
 
+    function press(b) { stopCount(); b.go(); }
     function show(vb) {
+      vb.press = press;
+      if (vb.auto) vb.ready = function () { startCount(function () { if (T.state.vyBr === vb) vb.main.go(); }); };   /* the count starts once every card is open */
       /* 30 Dec: the last question fades where it stands (it was cut in one frame), then the screen comes in */
       var D = document.getElementById('qsDesign'), kids = D ? [].slice.call(D.children) : [], fades = [];
       kids.forEach(function (k) { try { fades.push(k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' })); } catch (e) {} });
@@ -82,13 +96,15 @@
         T.setState({ qsBreak: true, vyBr: vb, vyCount: 0, calcOpen: false, qsKb: false, qsRevisit: false, qsQueue: [] }, function () {
           fades.forEach(function (f) { try { f.cancel(); } catch (e) {} });
           pill(false);
+          if (RW() && RW().show(vb)) return;
           setTimeout(function () { try { T._vyomToSlot(); } catch (e) {} }, 320);
         });
       }, kids.length ? 300 : 0);
-      if (vb.say) T._beat('max', function () { T._speak(vb.say, 'max'); }, 700);
+      if (vb.say) T._beat('max', function () { T._speak(vb.say, 'max'); }, RW() ? 1300 : 700);
     }
     function hide(then) {
       stopCount();
+      if (RW() && RW().on) { RW().hide(function () { pill(true); T.setState({ vyBr: null }, then); }); return; }
       try { T._vyomHome(); } catch (e) {}
       setTimeout(function () { pill(true); T.setState({ vyBr: null }, then); }, 420);
     }
@@ -96,8 +112,9 @@
     /* ---- end of a set ---- */
     T._qsEndSet = function () {
       var S = T._qsSets(), n = T.state.qsSet || 0;
-      if (n >= S.length - 1) { T._qsFinish(); return; }
+      if (n >= S.length - 1 && !RW()) { T._qsFinish(); return; }
       var t = tally(n), all = t.k === t.n, most = t.k / t.n >= 0.7, redo = T._vyRedo[n], nm = name();
+      if (RW()) { rewardSet(n, S, t, all, most, redo, nm); return; }
       var vb = { mode: 'set', n: n, chips: chips(t) };
       if (redo != null) {   /* second time through, after the lesson */
         delete T._vyRedo[n];
@@ -123,8 +140,50 @@
       if (vb.auto) startCount(function () { if (T.state.vyBr === vb) vb.main.go(); });
     };
 
+    /* The same decisions with reward cards. 70% or more goes on to the next set; less than that offers the lesson.
+       Stars and orbs: all right 40 and 3, most right 30 and 2, better after the lesson 20 and 2, a tough round 10 and 1. */
+    function rewardSet(n, S, t, all, most, redo, nm) {
+      var last = n >= S.length - 1, vb = { mode: 'set', n: n }, again = redo != null, better = again && (all || t.k > redo), m, g;
+      delete T._vyRedo[n];
+      if (again) { m = better ? COMEBACK : null; g = better ? [20, 2] : [10, 1]; }
+      else { m = all ? PERFECT : null; g = all ? [40, 3] : most ? [30, 2] : [10, 1]; }
+      vb.gain = earn('Set ' + (n + 1) + (again ? ' again' : ''), g[0], g[1], m); vb.cards = cardsFor(g[0], g[1], m, g[1] === 1 ? 'for trying' : ''); vb.good = again ? better : most;
+      if (last) return ending(vb);
+      var on = { label: 'Go to set ' + (n + 2), ic: 'ti-arrow-right', go: function () { hide(function () { T._qsStartSet(n + 1); }); } };
+      vb.main = on; vb.auto = true;
+      if (again) {
+        vb.title = better ? 'Look how you grew!' : 'You tried again, ' + nm + '!';
+        vb.sub = better ? 'Much better this time, ' + nm + '.' : 'That takes courage. Set ' + (n + 2) + ' is next.';
+      } else if (all) { vb.title = 'You got them all, ' + nm + '!'; vb.sub = 'Set ' + (n + 1) + ' was easy for you.'; }
+      else if (most) { vb.title = 'Great going, ' + nm + '!'; vb.sub = 'You’re ready for set ' + (n + 2) + '.'; }
+      else {
+        vb.title = 'You worked hard, ' + nm + '!'; vb.sub = 'Let’s learn the tricky part. It’s short!';
+        vb.main = { label: 'Learn it now', ic: 'ti-player-play-filled', go: function () { learn(n); } };
+        vb.alt = { label: 'Skip to set ' + (n + 2), go: on.go };
+      }
+      vb.say = vb.title + ' ' + vb.sub; show(vb);
+    }
+    /* The one end screen: every round's card is dealt, then they gather into the total. It pays only the last set here;
+       the earlier rounds were paid as they were earned. */
+    function ending(vb) {
+      var L = T._rwLog, s = 0, o = 0, has = function (m) { return L.some(function (x) { return x.m === m; }); }, m;
+      L.forEach(function (x) { s += x.s; o += x.o; });
+      var mk = T.state.qsMarks || [], N = T.QSET.length, k = 0; for (var i = 0; i < N; i++) if (mk[i] && mk[i].correct) k++;
+      vb.mode = 'end'; vb.good = k / N >= 0.7; m = has(COMEBACK) ? COMEBACK : has(PERFECT) ? PERFECT : vb.good ? null : BRAVE;
+      vb.sets = L.slice(); vb.cards = cardsFor(s, o, m);
+      if (m && m !== BRAVE) vb.cards = [vb.cards[2], vb.cards[0], vb.cards[1]];   /* the star total is the big card, the medal stands beside it */
+      vb.title = !vb.good ? 'You finished it all!' : has(COMEBACK) ? 'What a comeback!' : 'Practice complete!';
+      vb.sub = vb.good ? 'Look at all you earned.' : 'You kept going till the end.';
+      vb.main = { label: 'Finish', ic: 'ti-check', go: leave };
+      if (!vb.good) vb.alt = { label: 'Practise again', go: function () { hide(function () { T._rwLog = []; T._vyRedo = {}; T.setState({ qsMarks: [], qsSaved: {}, qsSkipped: [], qsScore: 0, qsTries: {} }, function () { T._qsStartSet(0); }); }); } };
+      vb.say = vb.title + ' ' + vb.sub; show(vb);
+    }
+    /* Finish leaves the room (a first-time child is asked about goals first, in the same small box as before) */
+    function leave() { if (T._ftueActive()) T.setState({ celPhase: 5 }); else T.renderVals().finishCel(); }
+
     function learn(n) {
       stopCount();
+      if (RW() && RW().on) { RW().hide(function () { pill(true); T.setState({ vyBr: null }); T._lessonStart(n); T._retryBy = {}; }); return; }
       try { T._vyomHome(); } catch (e) {}
       setTimeout(function () {
         pill(true);
@@ -144,6 +203,16 @@
       vb.sub = 'Now let’s see how it helps. Try the set ' + (n + 1) + ' questions again?';
       vb.main = { label: 'Try set ' + (n + 1) + ' again', ic: 'ti-refresh', go: function () { redo(n); } };
       vb.alt = { label: 'Take me to set ' + (n + 2) + ' instead', go: function () { hide(function () { T._qsStartSet(n + 1); }); } };
+      if (RW()) {
+        /* the lesson has no score of its own, so how much help the set needed picks the words */
+        var mk = L.snap.qsMarks || [], r = rangeOf(n), c = 0; for (var i = r[0]; i <= r[1]; i++) if (mk[i] && mk[i].correct) c++;
+        vb.good = c / (r[1] - r[0] + 1) >= 0.5; vb.gain = earn('Lesson', 10, 0); vb.press = press;
+        vb.title = vb.good ? 'Lesson done, ' + name() + '!' : 'Good listening, ' + name() + '!';
+        vb.sub = vb.good ? 'Now try set ' + (n + 1) + ' again.' : 'Let’s try set ' + (n + 1) + ' together.';
+        vb.cards = [{ k: 'star', b: '+10', s: 'stars' }, vb.good ? { k: 'learnt', b: 'New skill', s: 'you learnt it' } : { k: 'help', b: 'Extra help', s: 'from Vyom' }];
+        vb.alt.label = 'Go to set ' + (n + 2);
+        vb.ready = function () { startCount(function () { if (T.state.vyBr === vb) vb.main.go(); }); };
+      }
       vb.say = vb.title + ' ' + vb.sub;
       /* 30 Dec: the way back from the lesson happens behind one soft veil. Before, practice opened on set 1's first question, then the
          saved answers came back, then the old break screen showed empty for half a second, and only then this screen. Now the room is
@@ -152,6 +221,7 @@
         T.go(T.IDX.qset);
         T.setState(Object.assign({}, L.snap, { qsBreak: true, pops: [], vyBr: vb, vyCount: 0, calcOpen: false, qsKb: false, qsRevisit: false, qsQueue: [] }), function () {
           pill(false);
+          if (RW()) { setTimeout(function () { veil(false); RW().show(vb, 160); }, 360); T._beat('max', function () { T._speak(vb.say, 'max'); }, 1700); return; }
           setTimeout(function () { veil(false); setTimeout(function () { try { T._vyomToSlot(); } catch (e) {} }, 160); }, 360);
           T._beat('max', function () { T._speak(vb.say, 'max'); }, 900);
           startCount(function () { if (T.state.vyBr === vb) vb.main.go(); });   /* 5 s with no answer: the set comes again by itself */
@@ -180,8 +250,8 @@
     var rv = T.renderVals.bind(T);
     T.renderVals = function () {
       var o = rv(), vb = T.state.vyBr, on = !!vb && T.state.step === T.IDX.qset && !T.state.qsDone;
-      o.vyBrOn = on;
-      if (!on) return o;
+      o.vyBrOn = on && !RW();
+      if (!on) { if (RW() && RW().on) setTimeout(function () { if (!T.state.vyBr) RW().kill(); }, 0); return o; }   /* left some other way: clear the cards */
       o.qsShowBreak = false;
       o.vyBrCel = vb.mode === 'set';   /* the end of a set: the sparks too */
       o.vyBrTitle = vb.title; o.vyBrSub = vb.sub; o.vyBrChips = vb.chips || [];
