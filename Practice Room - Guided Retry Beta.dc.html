@@ -286,6 +286,23 @@
   @keyframes grIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .gr-in{animation:grIn .32s cubic-bezier(.2,.8,.2,1) .12s both;}
   .gr-in2{animation:grIn .36s cubic-bezier(.2,.8,.2,1) .24s both;}
+  /* a finished step's outcome (layout rules, Step outcome): one statement under its name, --cc-label 16 / 700. It opens its own room, the rows under it moving down, and rises in (360 ms, 240 in) */
+  .gr-out{display:grid;grid-template-rows:1fr;}
+  .gr-out>span{min-height:0;overflow:hidden;font-size:var(--cc-label,16px);line-height:20px;font-weight:700;color:#495057;text-wrap:balance;}
+  @keyframes grOutH{from{grid-template-rows:0fr}to{grid-template-rows:1fr}}
+  @keyframes grOutT{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .gr-out{animation:grOutH .36s cubic-bezier(.2,.8,.2,1) .2s backwards;}
+  .gr-out>span{animation:grOutT .36s cubic-bezier(.2,.8,.2,1) .24s backwards;}
+  /* See it done only shows: its picture takes no taps (its board is wider than what is drawn and lay over the next arrow) */
+  #qsFigCard:has(#qsFigBox.bk-see),#qsFigBox.bk-see,#qsFigBox.bk-see .bk-board,#qsFigBox.bk-see .bk-board *{pointer-events:none!important;}
+  .gr-list{scrollbar-width:none;} .gr-list::-webkit-scrollbar{display:none;}
+  /* See it done: a step's line is added under the last one as it comes (600 ms, rising 16) */
+  @keyframes seeRow{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .see-list [data-row]{animation:seeRow .6s cubic-bezier(.2,.8,.2,1) backwards;}
+  .see-list .vh-grp{animation:seeRow .6s cubic-bezier(.2,.8,.2,1) backwards;} .see-list .vh-grp [data-row]:first-child{animation:none;}
+  .see-line{animation:seeRow .6s cubic-bezier(.2,.8,.2,1) .45s backwards;}
+  .see-side{transition:background .3s ease,color .3s ease,opacity .3s ease,visibility .3s;}
+  @media (prefers-reduced-motion:reduce){.gr-out,.gr-out>span,.see-list [data-row],.see-list .vh-grp,.see-line{animation:vhPage .15s ease both;}}
   /* the form's name, plain text: Step by step, See it done (On your own has none) */
   @keyframes grLab{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
   .gr-lab{animation:grLab .6s cubic-bezier(.2,.8,.2,1) .15s both;}
@@ -1383,7 +1400,7 @@
                   <div key="{{ grFxKey }}" class="gr-fx" aria-hidden="true" style="top:{{ grFxT }};"></div>
                   <div key="{{ grLabKey }}" class="gr-lab" style="position:absolute;left:{{ grLabL }};top:{{ grLabT }};z-index:9;display:inline-flex;align-items:center;gap:8px;height:24px;font-size:var(--gr-fs-small);font-weight:700;color:#5f3dc4;white-space:nowrap;pointer-events:none;"><i style="width:8px;height:8px;border-radius:50%;background:#7950f2;"></i>{{ grFormName }}</div>
                   <sc-if value="{{ vhPageOn }}" hint-placeholder-val="{{ true }}">
-                  <div class="vh-fade" style="flex:none;width:20%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:56px 16px 16px;overflow:hidden;scrollbar-width:none;">
+                  <div class="vh-fade gr-list" style="flex:none;width:20%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;margin-top:48px;padding:8px 16px 16px;overflow-x:hidden;overflow-y:auto;">
                     <sc-for list="{{ vhRail }}" as="r" hint-placeholder-count="5">
                       <sc-if value="{{ r.isAct }}" hint-placeholder-val="{{ true }}">
                         <div style="display:flex;align-items:center;gap:9px;height:30px;padding:0 6px;font-size:var(--gr-fs-small);font-weight:{{ r.aW }};color:{{ r.aTxt }};white-space:nowrap;">
@@ -1391,10 +1408,10 @@
                         </div>
                       </sc-if>
                       <sc-if value="{{ r.isStep }}" hint-placeholder-val="{{ false }}">
-                        <button data-row="1" onClick="{{ r.go }}" data-cur="{{ r.isCur }}" aria-disabled="{{ r.masked }}" style="position:relative;display:flex;flex:0 1 52px;align-items:center;gap:10px;min-height:36px;max-height:56px;margin-left:{{ r.ml }};padding:2px 12px 2px 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.lw }};text-align:left;cursor:{{ r.cur }};overflow:visible;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
+                        <button data-row="1" onClick="{{ r.go }}" data-cur="{{ r.isCur }}" aria-disabled="{{ r.masked }}" style="position:relative;display:flex;flex:{{ r.fx }};align-items:center;gap:10px;min-height:36px;max-height:{{ r.mxh }};margin-left:{{ r.ml }};padding:{{ r.pdy }} 12px {{ r.pdy }} 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.lw }};text-align:left;cursor:{{ r.cur }};overflow:visible;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
                         <sc-if value="{{ r.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:20.5px;top:-10px;width:3px;height:calc(50% - 4px);border-radius:2px;background:{{ r.line }};pointer-events:none;"></i></sc-if>
                         <span style="position:relative;z-index:1;flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:{{ r.dotBd }};background:{{ r.dot }};color:{{ r.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.n }}</span>
-                        <sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.label }}</span></sc-if>
+                        <sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:flex;flex-direction:column;"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.label }}</span><sc-if value="{{ r.outOn }}" hint-placeholder-val="{{ false }}"><span class="gr-out"><span>{{ r.out }}</span></span></sc-if></span></sc-if>
                         <sc-if value="{{ r.chevOn }}" hint-placeholder-val="{{ false }}"><i class="ti ti-chevron-down" aria-label="{{ r.aria }}" style="flex:none;margin-left:auto;font-size:18px;color:#495057;transform:rotate({{ r.chevRot }});transition:transform .25s ease;"></i></sc-if>
                         <sc-if value="{{ r.masked }}" hint-placeholder-val="{{ false }}"><span aria-label="Not reached yet" style="flex:1;max-width:120px;height:12px;border-radius:6px;background:#dee2e6;"></span></sc-if>
                         <span style="position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:999px;background:{{ r.track }};overflow:hidden;"><span key="{{ r.key }}" class="{{ r.cls }}" style="position:absolute;inset:0 auto 0 0;width:0;background:{{ vhAccent }};animation-duration:{{ r.dur }};animation-play-state:{{ r.ps }};"></span></span>
@@ -1402,20 +1419,20 @@
                       </sc-if>
                       <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}">
                         <div key="{{ r.gKey }}" class="vh-grp" style="flex:none;box-sizing:border-box;border:{{ r.gBd }};border-radius:14px;background:{{ r.gBg }};padding-bottom:{{ r.padB }};transition:padding-bottom .44s cubic-bezier(.4,0,.2,1);">
-                          <button data-row="1" onClick="{{ r.head.go }}" data-cur="" aria-expanded="{{ r.head.chevOn }}" aria-label="{{ r.head.aria }}" style="position:relative;display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:2px 12px 2px 8px;box-sizing:border-box;border:none;border-radius:12px;background:transparent;color:{{ r.head.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.head.lw }};text-align:left;cursor:{{ r.head.cur }};">
+                          <button data-row="1" onClick="{{ r.head.go }}" data-cur="" aria-expanded="{{ r.head.chevOn }}" aria-label="{{ r.head.aria }}" style="position:relative;display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:{{ r.head.pdy }} 12px {{ r.head.pdy }} 8px;box-sizing:border-box;border:none;border-radius:12px;background:transparent;color:{{ r.head.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.head.lw }};text-align:left;cursor:{{ r.head.cur }};">
                             <sc-if value="{{ r.head.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:20.5px;top:-11.5px;width:3px;height:calc(50% - 2.5px);border-radius:2px;background:{{ r.head.line }};pointer-events:none;"></i></sc-if>
                             <span style="position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;background:{{ r.head.dot }};color:{{ r.head.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.head.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.head.n }}</span>
-                            <span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.head.label }}</span>
+                            <span style="min-width:0;display:flex;flex-direction:column;"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.head.label }}</span><sc-if value="{{ r.head.outOn }}" hint-placeholder-val="{{ false }}"><span class="gr-out"><span>{{ r.head.out }}</span></span></sc-if></span>
                             <sc-if value="{{ r.head.chevOn }}" hint-placeholder-val="{{ false }}"><i class="ti ti-chevron-down" aria-hidden="true" style="flex:none;margin-left:auto;font-size:18px;color:#495057;transform:rotate({{ r.head.chevRot }});transition:transform .44s cubic-bezier(.4,0,.2,1);"></i></sc-if>
                           </button>
                           <div style="display:grid;grid-template-rows:{{ r.subRows }};transition:grid-template-rows .44s cubic-bezier(.4,0,.2,1);">
                             <div style="min-height:0;overflow:hidden;">
                               <div style="display:flex;flex-direction:column;gap:6px;padding:2px 6px 0 26px;opacity:{{ r.subOp }};transition:opacity .26s ease;">
                                 <sc-for list="{{ r.subs }}" as="u" hint-placeholder-count="2">
-                                  <button data-row="1" onClick="{{ u.go }}" data-cur="{{ u.isCur }}" aria-disabled="{{ u.masked }}" style="position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:2px 10px 2px 7px;box-sizing:border-box;border:{{ u.bd }};border-radius:10px;background:{{ u.bg }};color:{{ u.ink }};font:inherit;font-size:var(--gr-fs-small);line-height:1.25;font-weight:600;text-align:left;cursor:{{ u.cur }};transition:background .2s ease, border-color .2s ease;">
+                                  <button data-row="1" onClick="{{ u.go }}" data-cur="{{ u.isCur }}" aria-disabled="{{ u.masked }}" style="position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:{{ u.pdy }} 10px {{ u.pdy }} 7px;box-sizing:border-box;border:{{ u.bd }};border-radius:10px;background:{{ u.bg }};color:{{ u.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:600;text-align:left;cursor:{{ u.cur }};transition:background .2s ease, border-color .2s ease;">
                                     <sc-if value="{{ u.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:17.5px;top:-9px;width:3px;height:calc(50% - 3px);border-radius:2px;background:{{ u.line }};pointer-events:none;"></i></sc-if>
                                     <span style="position:relative;z-index:1;flex:none;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:{{ u.dotBd }};background:{{ u.dot }};color:{{ u.dotInk }};display:grid;place-items:center;font-size:12px;font-weight:800;transition:background .2s ease;"><sc-if value="{{ u.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:14px;"></i></sc-if>{{ u.n }}</span>
-                                    <sc-if value="{{ u.open }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ u.label }}</span></sc-if>
+                                    <sc-if value="{{ u.open }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:flex;flex-direction:column;"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ u.label }}</span><sc-if value="{{ u.outOn }}" hint-placeholder-val="{{ false }}"><span class="gr-out"><span>{{ u.out }}</span></span></sc-if></span></sc-if>
                                     <sc-if value="{{ u.masked }}" hint-placeholder-val="{{ false }}"><span aria-label="Not reached yet" style="flex:1;max-width:96px;height:10px;border-radius:5px;background:#dee2e6;"></span></sc-if>
                                   </button>
                                 </sc-for>
@@ -1543,27 +1560,56 @@
                       <sc-for list="{{ seeTexts }}" as="p" hint-placeholder-count="0"><div style="position:absolute;left:{{ p.lx }};top:{{ p.ly }};transform:translate({{ p.tx }},-50%);font-size:{{ p.px }};font-weight:{{ p.fw }};line-height:1;color:{{ p.c }};white-space:nowrap;opacity:{{ p.o }};transition:opacity .4s ease;">{{ p.t }}</div></sc-for>
                       </div>
                     </sc-if>
-                    <div style="position:absolute;left:{{ seeColL }};top:{{ seeColT }};width:{{ seeColW }};height:{{ seeColH }};max-height:{{ seeColMax }};display:flex;flex-direction:column;justify-content:flex-start;gap:16px;box-sizing:border-box;">
-                      <div class="see-chips" style="display:{{ seeChipsDisp }};grid-template-columns:{{ seeChipCols }};gap:16px;opacity:{{ seeChipsOp }};transition:opacity .35s ease;">
-                        <sc-for list="{{ seeChips }}" as="c" hint-placeholder-count="2"><div class="see-tile {{ c.cls }}"><span class="see-tile-v">{{ c.n }}</span><span class="see-tile-l">{{ c.l }}</span></div></sc-for>
-                      </div>
-                      <sc-if value="{{ seeHeroOn }}" hint-placeholder-val="{{ false }}"><div class="see-hero" aria-label="{{ seeHeroAria }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:12px;padding:10px 28px;border-radius:16px;background:#ffffff;border:2px solid #7b61d9;box-shadow:0 12px 28px -14px rgba(76,56,160,.5);color:#5f3dc4;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;animation:pfIn .6s cubic-bezier(.2,.8,.3,1) both;"><sc-if value="{{ seeHeroFrac }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;flex-direction:column;align-items:center;font-size:44px;"><span style="padding:0 8px 4px;">{{ seeHeroN }}</span><span style="align-self:stretch;height:4px;border-radius:2px;background:currentColor;"></span><span style="padding:4px 8px 0;">{{ seeHeroD }}</span></span></sc-if><sc-if value="{{ seeHeroPlain }}" hint-placeholder-val="{{ true }}"><span>{{ seeHeroT }}</span></sc-if><sc-if value="{{ seeHeroUnitOn }}" hint-placeholder-val="{{ false }}"><span style="font-size:24px;font-weight:600;color:#495057;">{{ seeHeroUnit }}</span></sc-if></div></sc-if>
-                      <div key="{{ seeKey }}" aria-live="polite" style="margin-top:auto;margin-bottom:{{ seeLineMb }};flex:none;height:{{ seeLineH }};box-sizing:border-box;padding:16px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:{{ seeSayFs }};font-weight:600;line-height:1.25;color:#212529;text-wrap:pretty;"><span style="border-radius:8px;padding:2px 6px;margin:0 -6px;background:{{ seeSayBg }};-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s ease;"><sc-for list="{{ seeWords }}" as="w" hint-placeholder-count="6"><span class="see-w" style="animation-delay:{{ w.dl }};">{{ w.t }}</span></sc-for></span></div>
-                      <sc-if value="{{ seeIntro }}" hint-placeholder-val="{{ false }}"><p class="gr-note see-w" style="margin:-8px 0 auto;width:100%;animation-delay:{{ seeHintDl }};">Tap the right arrow to continue.</p></sc-if>
-                    </div>
-                    <div class="see-ctl" style="position:absolute;left:0;right:0;top:524px;height:48px;display:flex;align-items:center;justify-content:center;gap:16px;">
-                      <sc-if value="{{ seeDotsOn }}" hint-placeholder-val="{{ true }}">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                          <sc-for list="{{ seeDots }}" as="d" hint-placeholder-count="5"><button onClick="{{ d.go }}" class="see-btn" aria-label="{{ d.aria }}" style="width:{{ d.w }};height:8px;padding:0;border:none;border-radius:999px;background:{{ d.bg }};cursor:pointer;transition:width .5s cubic-bezier(.65,0,.25,1),background-color .5s ease;"></button></sc-for>
+                    <!-- layout rules (See it done): the steps on the left (40% of the room between the arrows), added one at a time as they come, each with its outcome; the picture on the right (60%) -->
+                    <div id="seeCol" style="position:absolute;left:86px;top:46px;bottom:14px;width:calc((100% - 140px) * .4 - 32px);">
+                      <sc-if value="{{ seeIntro }}" hint-placeholder-val="{{ false }}"><p key="{{ seeKey }}" class="see-line" aria-live="polite" style="margin:0;font-size:24px;font-weight:600;line-height:34px;color:#212529;">Let’s see how it’s done.</p></sc-if>
+                      <div class="see-list gr-list" aria-live="polite" style="display:{{ seeListDisp }};height:100%;box-sizing:border-box;padding-bottom:8px;flex-direction:column;gap:8px;overflow-x:hidden;overflow-y:auto;">
+                    <sc-for list="{{ seeRail }}" as="r" hint-placeholder-count="5">
+                      <sc-if value="{{ r.isAct }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:flex;align-items:center;gap:9px;height:30px;padding:0 6px;font-size:var(--gr-fs-small);font-weight:{{ r.aW }};color:{{ r.aTxt }};white-space:nowrap;">
+                          <span style="flex:none;width:22px;height:22px;border-radius:50%;background:{{ r.aBg }};color:{{ r.aInk }};display:grid;place-items:center;transition:background .25s ease;"><i class="ti {{ r.aIcon }}" style="font-size:13px;"></i></span>{{ r.label }}
                         </div>
-                        <button onClick="{{ seeReplay }}" class="see-btn" aria-label="Start again" title="Start again" style="width:40px;height:40px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:transparent;color:#6b6790;cursor:pointer;" style-hover="color:#212529;"><i class="ti ti-rotate" style="font-size:20px;"></i></button>
                       </sc-if>
-                      <sc-if value="{{ seeEndOn }}" hint-placeholder-val="{{ false }}">
-                        <button onClick="{{ seeReplay }}" class="see-btn see-end" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:none;border-radius:12px;background:transparent;color:#6b6790;font:inherit;font-size:var(--gr-fs-body);font-weight:700;cursor:pointer;" style-hover="background:rgba(73,80,87,.06);color:#212529;"><i class="ti ti-rotate" style="font-size:18px;"></i>See it again</button>
+                      <sc-if value="{{ r.isStep }}" hint-placeholder-val="{{ false }}">
+                        <button data-row="1" onClick="{{ r.go }}" data-cur="{{ r.isCur }}" aria-disabled="{{ r.masked }}" style="position:relative;display:flex;flex:{{ r.fx }};align-items:center;gap:10px;min-height:36px;max-height:{{ r.mxh }};margin-left:{{ r.ml }};padding:{{ r.pdy }} 12px {{ r.pdy }} 8px;box-sizing:border-box;border:{{ r.bd }};border-radius:12px;background:{{ r.bg }};box-shadow:{{ r.sh }};color:{{ r.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.lw }};text-align:left;cursor:{{ r.cur }};overflow:visible;transition:background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;">
+                        <sc-if value="{{ r.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:20.5px;top:-10px;width:3px;height:calc(50% - 4px);border-radius:2px;background:{{ r.line }};pointer-events:none;"></i></sc-if>
+                        <span style="position:relative;z-index:1;flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:{{ r.dotBd }};background:{{ r.dot }};color:{{ r.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.n }}</span>
+                        <sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:flex;flex-direction:column;"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.label }}</span><sc-if value="{{ r.outOn }}" hint-placeholder-val="{{ false }}"><span class="gr-out"><span>{{ r.out }}</span></span></sc-if></span></sc-if>
+                        <sc-if value="{{ r.chevOn }}" hint-placeholder-val="{{ false }}"><i class="ti ti-chevron-down" aria-label="{{ r.aria }}" style="flex:none;margin-left:auto;font-size:18px;color:#495057;transform:rotate({{ r.chevRot }});transition:transform .25s ease;"></i></sc-if>
+                        <sc-if value="{{ r.masked }}" hint-placeholder-val="{{ false }}"><span aria-label="Not reached yet" style="flex:1;max-width:120px;height:12px;border-radius:6px;background:#dee2e6;"></span></sc-if>
+                        <span style="position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:999px;background:{{ r.track }};overflow:hidden;"><span key="{{ r.key }}" class="{{ r.cls }}" style="position:absolute;inset:0 auto 0 0;width:0;background:{{ vhAccent }};animation-duration:{{ r.dur }};animation-play-state:{{ r.ps }};"></span></span>
+                      </button>
                       </sc-if>
+                      <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}">
+                        <div key="{{ r.gKey }}" class="vh-grp" style="flex:none;box-sizing:border-box;border:{{ r.gBd }};border-radius:14px;background:{{ r.gBg }};padding-bottom:{{ r.padB }};transition:padding-bottom .44s cubic-bezier(.4,0,.2,1);">
+                          <button data-row="1" onClick="{{ r.head.go }}" data-cur="" aria-expanded="{{ r.head.chevOn }}" aria-label="{{ r.head.aria }}" style="position:relative;display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:{{ r.head.pdy }} 12px {{ r.head.pdy }} 8px;box-sizing:border-box;border:none;border-radius:12px;background:transparent;color:{{ r.head.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:{{ r.head.lw }};text-align:left;cursor:{{ r.head.cur }};">
+                            <sc-if value="{{ r.head.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:20.5px;top:-11.5px;width:3px;height:calc(50% - 2.5px);border-radius:2px;background:{{ r.head.line }};pointer-events:none;"></i></sc-if>
+                            <span style="position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;background:{{ r.head.dot }};color:{{ r.head.dotInk }};display:grid;place-items:center;font-size:var(--gr-fs-small);font-weight:800;transition:background .2s ease;"><sc-if value="{{ r.head.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:16px;"></i></sc-if>{{ r.head.n }}</span>
+                            <span style="min-width:0;display:flex;flex-direction:column;"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ r.head.label }}</span><sc-if value="{{ r.head.outOn }}" hint-placeholder-val="{{ false }}"><span class="gr-out"><span>{{ r.head.out }}</span></span></sc-if></span>
+                            <sc-if value="{{ r.head.chevOn }}" hint-placeholder-val="{{ false }}"><i class="ti ti-chevron-down" aria-hidden="true" style="flex:none;margin-left:auto;font-size:18px;color:#495057;transform:rotate({{ r.head.chevRot }});transition:transform .44s cubic-bezier(.4,0,.2,1);"></i></sc-if>
+                          </button>
+                          <div style="display:grid;grid-template-rows:{{ r.subRows }};transition:grid-template-rows .44s cubic-bezier(.4,0,.2,1);">
+                            <div style="min-height:0;overflow:hidden;">
+                              <div style="display:flex;flex-direction:column;gap:6px;padding:2px 6px 0 26px;opacity:{{ r.subOp }};transition:opacity .26s ease;">
+                                <sc-for list="{{ r.subs }}" as="u" hint-placeholder-count="2">
+                                  <button data-row="1" onClick="{{ u.go }}" data-cur="{{ u.isCur }}" aria-disabled="{{ u.masked }}" style="position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:{{ u.pdy }} 10px {{ u.pdy }} 7px;box-sizing:border-box;border:{{ u.bd }};border-radius:10px;background:{{ u.bg }};color:{{ u.ink }};font:inherit;font-size:var(--gr-fs-body);line-height:1.25;font-weight:600;text-align:left;cursor:{{ u.cur }};transition:background .2s ease, border-color .2s ease;">
+                                    <sc-if value="{{ u.lineOn }}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position:absolute;left:17.5px;top:-9px;width:3px;height:calc(50% - 3px);border-radius:2px;background:{{ u.line }};pointer-events:none;"></i></sc-if>
+                                    <span style="position:relative;z-index:1;flex:none;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:{{ u.dotBd }};background:{{ u.dot }};color:{{ u.dotInk }};display:grid;place-items:center;font-size:12px;font-weight:800;transition:background .2s ease;"><sc-if value="{{ u.done }}" hint-placeholder-val="{{ false }}"><i class="ti ti-check" style="font-size:14px;"></i></sc-if>{{ u.n }}</span>
+                                    <sc-if value="{{ u.open }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:flex;flex-direction:column;"><span style="min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{{ u.label }}</span><sc-if value="{{ u.outOn }}" hint-placeholder-val="{{ false }}"><span class="gr-out"><span>{{ u.out }}</span></span></sc-if></span></sc-if>
+                                    <sc-if value="{{ u.masked }}" hint-placeholder-val="{{ false }}"><span aria-label="Not reached yet" style="flex:1;max-width:96px;height:10px;border-radius:5px;background:#dee2e6;"></span></sc-if>
+                                  </button>
+                                </sc-for>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </sc-if>
+                    </sc-for>
+                      </div>
                     </div>
-                    <button onClick="{{ seePrev }}" class="see-btn see-side" aria-label="Back" style="position:absolute;left:14px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:#212529;cursor:pointer;visibility:{{ seePrevVis }};"><i class="ti ti-chevron-left" style="font-size:26px;"></i></button>
-                    <button id="seeNext" onClick="{{ seeNext }}" class="see-btn see-side {{ seeNextCls }}" aria-label="Next" style="position:absolute;right:14px;top:{{ seeArrT }};width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:{{ seeNextBg }};box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:{{ seeNextInk }};cursor:pointer;visibility:{{ seeNextVis }};transition:background .3s ease,color .3s ease;"><i class="ti ti-chevron-right" style="font-size:26px;"></i></button>
+                    <sc-if value="{{ seeAnsFx }}" hint-placeholder-val="{{ false }}"><div class="gr-fx" aria-hidden="true" style="inset:auto;left:calc(70px + (100% - 140px) * .4 + 16px);top:14px;bottom:14px;width:calc((100% - 140px) * .6 - 32px);"></div></sc-if>
+                    <button onClick="{{ seePrev }}" class="see-btn see-side" aria-label="Back" style="position:absolute;left:14px;top:calc(50% - 28px);width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:#212529;cursor:pointer;visibility:{{ seePrevVis }};opacity:{{ seePrevOp }};"><i class="ti ti-chevron-left" style="font-size:26px;"></i></button>
+                    <button id="seeNext" onClick="{{ seeNext }}" class="see-btn see-side {{ seeNextCls }}" aria-label="{{ seeNextAria }}" style="position:absolute;right:14px;top:calc(50% - 28px);width:56px;height:56px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;background:{{ seeNextBg }};box-shadow:0 1px 2px rgba(33,26,74,.06), 0 8px 20px -10px rgba(60,30,140,.35);color:{{ seeNextInk }};cursor:pointer;"><i class="ti {{ seeNextIco }}" style="font-size:26px;"></i></button>
                   </div>
                   </sc-if>
                 </div>
@@ -2955,25 +3001,27 @@ class Component extends DCLogic {
   /* The step list (30 Dec, Hithesh's step-list update): a step the child has not reached is masked (its number, a grey bar for its name);
      it opens once reached. Steps that share a part (step.part) are sub-steps a, b, c under that part's own row. A part that is finished
      folds back into one done row; the part in hand shows its sub-steps, joined by a line (green where reached, grey ahead). */
+  /* v.see: See it done's list (layout rules, SID.1): only the steps that have come (H.steps is cut there); v.shown: the last one is done; v.more: its step has more sub-steps to come */
   _vhList(H, v, mode, cur, nm, acc, accBg, accInk){
-    const mx=v.maxStep||0, St=H.steps, all = mode==='done' || !!v.solved || !!v.watched, out=[];
-    const reach = i => all || i<=mx, isDone = i => all || i<mx || (v.demo && i===cur && v.tone==='ok');
-    const go = i => ()=>this._vhStepTo(i), noop = ()=>{};
+    const see=!!v.see, mx=v.maxStep||0, St=H.steps, all = !see && (mode==='done' || !!v.solved || !!v.watched), out=[];
+    const reach = i => all || i<=mx, isDone = i => all || i<mx || (see && !!v.shown && i===mx) || (v.demo && i===cur && v.tone==='ok');
+    const noop = ()=>{}, go = i => see ? noop : ()=>this._vhStepTo(i), hand = see ? 'default' : 'pointer';
+    /* a finished step's outcome, under its name */ const oc = (t, sm) => t ? { out:t, outOn:true, fx:'none', mxh:'none', pdy: sm ? '6px' : '8px' } : {};
     const row = o => Object.assign({ isAct:false, isStep:true, masked:false, open:true, n:'', n0:'', done:false, label:'', ml:'0px', bg:'transparent', bd:'1.5px solid transparent', sh:'none', ink:'#212529', lw:'600',
-      dot:'#ffffff', dotInk:'#495057', dotBd:'1.5px solid transparent', cur:'default', go:noop, op:'1', track:'transparent', cls:'', dur:'0s', ps:'paused', key:'', isCur:'', line:'transparent', lineOn:false, chevOn:false, chevRot:'0deg', aria:'' }, o);
+      dot:'#ffffff', dotInk:'#495057', dotBd:'1.5px solid transparent', cur:'default', go:noop, op:'1', track:'transparent', cls:'', dur:'0s', ps:'paused', key:'', isCur:'', line:'transparent', lineOn:false, chevOn:false, chevRot:'0deg', aria:'', out:'', outOn:false, fx:'0 1 52px', mxh:'56px', pdy:'2px' }, o);
     const card = (o, i, n) => { const on = i===cur && !all, dn = isDone(i) && !on;
       return row(Object.assign({ n: dn ? '' : n, n0:n, done:dn, label:nm(St[i],i,false), key:'s'+i,
         bg: on ? accBg : '#ffffff', bd: on ? '1.5px solid '+acc : '1.5px solid #dee2e6', ink:'#212529', isCur: on ? '1' : '',
         dot: on ? acc : dn ? '#2f9e44' : '#ffffff', dotInk: (on||dn) ? '#ffffff' : '#495057', dotBd: (on||dn) ? '1.5px solid transparent' : '1.5px solid #ced4da',
-        cur: on ? 'default' : 'pointer', go: on ? noop : go(i) }, o)); };
+        cur: on ? 'default' : hand, go: on ? noop : go(i) }, dn ? oc(St[i].out) : {}, o)); };
     const mask = (n, ml, key) => row({ masked:true, open:false, n, n0:n, ml, bg:'#f1f3f5', bd:'1.5px solid transparent', ink:'#868e96', dot:'transparent', dotInk:'#868e96', key });
     /* a sub-step inside a part's enclosure: smaller, on a soft face; the current one tinted with the accent stroke */
     const sub = (k, L) => { if(!reach(k)) return row({ masked:true, open:false, n:L, n0:L, bg:'#eef0f2', ink:'#868e96', dot:'transparent', dotInk:'#868e96', key:'m'+k });
       const on = k===cur && !all, dn = isDone(k) && !on;
-      return row({ n: dn ? '' : L, n0:L, done:dn, label:nm(St[k],k,false), key:'s'+k, isCur: on ? '1' : '',
+      return row(Object.assign({ n: dn ? '' : L, n0:L, done:dn, label:nm(St[k],k,false), key:'s'+k, isCur: on ? '1' : '',
         bg: on ? accBg : '#f8f9fa', bd: on ? '1.5px solid '+acc : '1.5px solid transparent',
         dot: on ? acc : dn ? '#2f9e44' : '#ffffff', dotInk: (on||dn) ? '#ffffff' : '#495057', dotBd: (on||dn) ? '1.5px solid transparent' : '1.5px solid #ced4da',
-        cur: on ? 'default' : 'pointer', go: on ? noop : go(k) }); };
+        cur: on ? 'default' : hand, go: on ? noop : go(k) }, dn ? oc(St[k].out, true) : {})); };
     let t=0;
     for(let i=0;i<St.length;){
       const part=St[i].part; let j=i+1; if(part) while(j<St.length && St[j].part===part) j++;
@@ -2982,12 +3030,14 @@ class Component extends DCLogic {
       /* a part: one enclosure, its own row on top and its sub-steps inside. In hand, it is open; finished, it folds into a done row
          whose chevron opens and folds it again (30 Dec: the lines between steps run enclosure to enclosure and never break) */
       const idx=[]; for(let k=i;k<j;k++) idx.push(k);
-      const inHand = !all && cur>=i && cur<j, finished = idx.every(k=>isDone(k)) && !inHand;
+      const inHand = !all && (see ? mx>=i && mx<j : cur>=i && cur<j), finished = idx.every(k=>isDone(k)) && !inHand;
+      /* See it done: the last sub-step done, the step is done too: its own outcome comes, and it folds once the next step does */ const whole = finished || (see && inHand && !!v.shown && !v.more), po=(St[i].partOut||'');
       const p0=i, opened = finished ? !!(v.openParts||{})[p0] : true;
-      const tog = finished ? ()=>this._vhSet({openParts:Object.assign({}, this._vh().openParts||{}, {[p0]:!opened})}) : noop;
-      const head = row({ n: finished ? '' : n, n0:n, done:finished, label:part, key:'p'+i, ink: finished ? '#212529' : accInk, lw: finished ? '600' : '700',
-        dot: finished ? '#2f9e44' : acc, dotInk:'#ffffff', go:tog, cur: finished ? 'pointer' : 'default',
+      const tog = !finished ? noop : see ? ()=>this.setState({see:Object.assign({}, this.state.see, {openParts:Object.assign({}, this.state.see.openParts||{}, {[p0]:!opened})})}) : ()=>this._vhSet({openParts:Object.assign({}, this._vh().openParts||{}, {[p0]:!opened})});
+      const head = row({ n: whole ? '' : n, n0:n, done:whole, label:part, key:'p'+i, ink: whole ? '#212529' : accInk, lw: whole ? '600' : '700',
+        dot: whole ? '#2f9e44' : acc, dotInk:'#ffffff', go:tog, cur: finished ? 'pointer' : 'default',
         chevOn:finished, chevRot: opened ? '180deg' : '0deg', aria: finished ? (opened ? 'Hide' : 'Show')+' the steps inside '+part : '', lineOn:!first, line:'#2f9e44' });
+      if(whole) Object.assign(head, oc(po));
       const subs = idx.map((k,m)=>{ const r=sub(k, 'abcdefgh'[m]||String(m+1)); r.lineOn = m>0; r.line = reach(k) ? '#2f9e44' : '#dee2e6'; return r; });
       out.push({ isAct:false, isStep:false, isGroup:true, gKey:'g'+i, head, subs, gBd:'1.5px solid #dee2e6', gBg:'#ffffff',
         subRows: opened ? '1fr' : '0fr', subOp: opened ? '1' : '0', padB: opened ? '6px' : '0px' });
@@ -2995,6 +3045,30 @@ class Component extends DCLogic {
     }
     return out;
   }
+  /* 31 Dec (Hithesh): what each step came to, one simple statement. Step by step: per step [its outcome, its part's outcome (on the part's first sub-step)].
+     See it done: per card of the books' picture [name, outcome, part, the part's outcome]; the last outcome is the answer. The books carry neither yet, so the page holds them */
+  get _GR_OUT(){ return this._grOut||(this._grOut={
+      "NEW-G4-789.3-Z02-2": [["The cut runs from A to D."], ["Both parts are the same size."], ["Each part is a half."], ["2 halves make the whole."]],
+      "BOOK-Q-43974-p79s1-1": [["Its two parts match.", "Only the leaf is in halves."], ["One part is bigger."], ["Each part is a half."], ["3 figures are in halves."]],
+      "NEW-G4-795.6-R10": [["The roti is the whole."], ["Om leaves 2 pieces.", "Om eats 4 of the 6 pieces."], ["The rest are Om’s."], ["Om eats 4 pieces."], ["Om eats 4/6 of the roti."], ["2 and 4 make all 6 pieces."]],
+      "NEW-G4-795.5-R1": [["The bar is the whole."], ["There are 10 equal pieces."], ["1 piece is shaded."], ["Binu eats 1/10 of the bar."]],
+      "NEW-G4-793.4-Z17-9": [["It is 1 of 5 equal parts."], ["1/3 is greater.", "Only 1/8 is less than 1/5."], ["1/8 is less."], ["The 1/8 piece fits inside."]],
+      "NEW-G4-793.8-Z41-3": [["It is 1 of 5 equal parts."], ["1/2 is greater.", "Only 1/9 is less than 1/5."], ["They are equal."], ["1/9 is less."], ["1/5 is greater than 1/9."]],
+      "NEW-G4-797.3-R5": [["3 equal groups of 4."], ["Her sister gets 4 bangles."], ["3 groups of 4 make 12."]],
+      "CBSE-Q-1203478": [["4 equal parts.", "Figure A shows 3/4."], ["3 are shaded."], ["B shows 1/2.", "1/2, 2/4 and 4/8: each is half."], ["C shows 2/4."], ["D shows 4/8."], ["B, C and D show half."]]
+    }); }
+  get _GR_SEE(){ return this._grSee||(this._grSee={
+      "NEW-G4-789.3-Z02-2": [["Where the cut goes", "The cut runs from A to D."], ["Look at the parts", "Folded on the cut, both parts match."], ["Name each part", "Each part is a half, so the cut is A to D."]],
+      "BOOK-Q-43974-p79s1-1": [["What we know", "Samina cut 5 figures in two."], ["Fold the leaf", "Its two parts match.", "Fold the figures", "3 figures have parts that match."], ["Fold the house", "Its two parts match.", "Fold the figures"], ["Fold the pie", "Its two parts match.", "Fold the figures"], ["The answer", "The leaf, the house and the pie are in halves."]],
+      "NEW-G4-795.6-R10": [["What we know", "The roti has 6 equal pieces."], ["Pieces Om leaves", "Om leaves 2 pieces.", "Count the pieces", "Om eats 4 of the 6 pieces."], ["Pieces Om eats", "The other pieces are Om’s.", "Count the pieces"], ["How many for Om?", "Om eats 4 pieces.", "Count the pieces"], ["Om’s fraction", "Om eats 4/6 of the roti."]],
+      "NEW-G4-795.5-R1": [["Pieces in the bar", "There are 10 equal pieces."], ["The shaded piece", "1 piece is shaded."], ["The shaded piece: fraction", "1 over 10 is 1/10."], ["The answer", "Binu eats 1/10 of her bar."]],
+      "NEW-G4-793.4-Z17-9": [["What we know", "All 3 pieces are from same-size circles."], ["The 1/5 piece", "We compare the others with it."], ["1/3 and 1/5", "1/3 is greater than 1/5.", "Compare with 1/5", "Only 1/8 is less than 1/5."], ["1/8 and 1/5", "1/8 is less than 1/5.", "Compare with 1/5"], ["The answer", "The 1/8 piece fits inside his 1/5 piece."]],
+      "NEW-G4-793.8-Z41-3": [["What we know", "All 4 sheets are the same size."], ["The 1/5 piece", "We compare each card with it."], ["1/2 and 1/5", "1/2 is greater than 1/5.", "Compare each card with 1/5", "Only 1/9 is less than 1/5."], ["The 1/5 card and 1/5", "They are equal.", "Compare each card with 1/5"], ["1/9 and 1/5", "1/9 is less than 1/5.", "Compare each card with 1/5"], ["The answer", "1/5 is greater than 1/9."]],
+      "NEW-G4-797.3-R5": [["What we know", "Meena has 12 bangles."], ["Equal groups", "3 equal groups of 4."], ["Her sister’s group", "One group has 4 bangles."], ["The answer", "Her sister gets 4 bangles."]],
+      "CBSE-Q-1203478": [["Parts in figure A", "4 equal parts.", "Figure A", "Figure A shows 3/4, not half."], ["Shaded parts in A", "3 parts are shaded.", "Figure A"], ["Figure B’s fraction", "B shows 1/2.", "The other figures", "1/2, 2/4 and 4/8: each is half."], ["Figure C’s fraction", "C shows 2/4.", "The other figures"], ["Figure D’s fraction", "D shows 4/8.", "The other figures"], ["The answer", "B, C and D show half."]]
+    }); }
+  _seeSteps(q0){ const q=q0||this._qsQ(), M=this._GR_SEE[(q||{}).id]||[];
+    return this._seeCards(q).map((c,k)=>{ const m=M[k]; return m ? {name:m[0], out:m[1], part:m[2], partOut:m[3]} : {name: c.final ? 'The answer' : 'Step '+(k+1), out:c.say}; }); }
   _vhH(q0){ const q=q0||this._qsQ(); if(!q) return null; this._vhCache=this._vhCache||new Map(); if(this._vhCache.has(q)) return this._vhCache.get(q);
     const H = q.help ? Object.assign({line:true, watchTitle:q.help.a[0]+'/'+q.help.a[1]+' + '+q.help.b[0]+'/'+q.help.b[1]+', one part at a time',
       summary:(ok,left)=>(ok?'You did it: ':'So ')+q.help.a[0]+'/'+q.help.a[1]+' + '+q.help.b[0]+'/'+q.help.b[1]+' = '+q.help.sum[0]+'/'+q.help.sum[1]+'. When the bottoms match, only the tops add.'+(!ok&&left>0?' Now you try it.':'')}, q.help)
@@ -3003,6 +3077,7 @@ class Component extends DCLogic {
     /* the clear ones (30 Dec, Hithesh): steps that do one job together */
     const PT=({'BOOK-Q-43974-p79s1-1': {'0': 'Fold the figures', '1': 'Fold the figures'}, 'NEW-G4-793.4-Z17-9': {'1': 'Compare with 1/5', '2': 'Compare with 1/5'}, 'NEW-G4-793.5-Z19-3': {'0': 'Find the two pieces', '1': 'Find the two pieces'}, 'NEW-G4-793.6-Z20-2': {'0': 'Find both shares', '1': 'Find both shares'}, 'NEW-G4-793.7-Z21-4': {'0': 'Find both shares', '1': 'Find both shares'}, 'NEW-G4-793.8-Z41-3': {'1': 'Compare each card with 1/5', '2': 'Compare each card with 1/5', '3': 'Compare each card with 1/5'}, 'NEW-G4-794.1-Z24-3': {'0': 'Find the two slices', '1': 'Find the two slices'}, 'NEW-G4-795.6-R10': {'1': 'Count the pieces', '2': 'Count the pieces', '3': 'Count the pieces'}, 'CBSE-Q-1203478': {'0': 'Figure A', '1': 'Figure A', '2': 'The other figures', '3': 'The other figures', '4': 'The other figures'}})[q.id];
     if(PT && H && H.steps) H.steps=H.steps.map((x,k)=>PT[k] ? Object.assign({}, x, {part:PT[k]}) : x);
+    { const O=this._GR_OUT[q.id]; if(O && H && H.steps) H.steps=H.steps.map((x,k)=>O[k] ? Object.assign({}, x, {out:O[k][0], partOut:O[k][1]||''}) : x); }
     this._vhCache.set(q,H); return H; }
   /* Standard template: every question gets step-by-step + watch-it-solved, built from its own data. */
   _vhGen(q){ const uniq=a=>a.filter((x,i)=>x && a.indexOf(x)===i);
@@ -3208,20 +3283,25 @@ class Component extends DCLogic {
       this.setState({ see:{on:true, i:0, intro:true, ready:-1, n:0, from, qIdx:this.state.qsIdx||0}, qsFocus:null }, ()=>{ fades.forEach(a=>{ try{ a.cancel(); }catch(e){} }); this._seeArm(); setTimeout(()=>{ const n=document.getElementById('seeNext'); if(n && this._seeOn()) try{ n.focus({preventScroll:true}); }catch(e){} }, 1000); }); };
     /* the rail, the step and the coach line fade where they are; then the box grows */
     if(box && !this._reduced()){ fades=[...box.children].map(c=>{ try{ return c.animate([{opacity:1},{opacity:0}],{duration:150, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}); }catch(e){ return null; } }).filter(Boolean); setTimeout(go,150); } else go(); }
-  /* Next glows once the line has typed in */
-  _seeArm(){ clearTimeout(this._seeT); const s=this.state.see, c=this._seeCard(); if(!c || c.final) return; const i=s.i;
-    const n=String(c.say||'').split(/\s+/).filter(Boolean).length, ms=(i===0 && !s.n ? 900 : 0) + n*70 + 450;
-    this._seeT=setTimeout(()=>{ const t=this.state.see; if(t && t.on && t.i===i) this.setState({see:Object.assign({}, t, {ready:i})}); }, ms); }
+  /* a step is done once the picture has shown it (the board says so: gr-books-board.js seeTo); its outcome then comes and Next glows. The timer is only for a picture that never answers */
+  _seeArm(){ clearTimeout(this._seeT); const s=this.state.see; if(!s || !s.on) return;
+    if(s.intro){ this._seeT=setTimeout(()=>{ const t=this.state.see; if(t && t.on && t.intro) this.setState({see:Object.assign({}, t, {ready:-2})}); }, 1300); return; }
+    if(s.ready===s.i) return; this._seeT=setTimeout(()=>this._seeShown(s.i), document.querySelector('#qsFigBox.bk-on') ? 16000 : 1400); }
+  _seeShown(i){ const s=this.state.see; if(!this._seeOn() || s.intro || s.i!==i || s.ready===i) return; clearTimeout(this._seeT); this.setState({see:Object.assign({}, s, {ready:i})}); }
+  _seeNext(){ const s=this.state.see; if(!this._seeOn()) return; if(s.intro){ this.setState({see:Object.assign({}, s, {intro:false, i:0, ready:-1})}, ()=>this._seeArm()); return; }
+    if((this._seeCard()||{}).final) this._seeReplay(); else this._seeGo(s.i+1); }
+  _seePrev(){ const s=this.state.see; if(!this._seeOn() || s.intro) return; if(s.i===0) this.setState({see:Object.assign({}, s, {intro:true, ready:-1})}, ()=>this._seeArm()); else this._seeGo(s.i-1); }
+  /* back takes the last step away: the one before it stays as it was, done */
   _seeGo(i){ const s=this.state.see, C=this._seeCards(); if(!this._seeOn()) return; i=Math.max(0, Math.min(C.length-1, i)); if(i===s.i) return;
-    this.setState({see:Object.assign({}, s, {i, ready:-1})}, ()=>{ this._seeArm(); if(C[i].final) setTimeout(()=>{ const b=[...document.querySelectorAll('#qsDesign button')].find(x=>/^(Try it now|Next question)$/.test(x.textContent.trim())); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); else if(document.activeElement && !document.activeElement.isConnected){ const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }); }
-  _seeReplay(){ const s=this.state.see; if(!this._seeOn()) return; this.setState({see:Object.assign({}, s, {i:0, intro:true, ready:-1, n:(s.n||0)+1})}, ()=>{ this._seeArm(); const n=document.getElementById('seeNext'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }); }
+    this.setState({see:Object.assign({}, s, {i, ready: i<s.i ? i : -1})}, ()=>this._seeArm()); }
+  _seeReplay(){ const s=this.state.see; if(!this._seeOn()) return; this.setState({see:Object.assign({}, s, {i:0, intro:true, ready:-1, openParts:{}, n:(s.n||0)+1})}, ()=>this._seeArm()); }
   _seeOnKey(e){ if(!this._seeOn()) return; const s=this.state.see;
-    if(e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i+1); }
-    else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); this._seeGo(s.i-1); }
+    if(e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); if(s.intro || !(this._seeCard()||{}).final) this._seeNext(); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); this._seePrev(); }
     else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); this._seeTry(); } }
   /* Skip, as on any question: the cards close and the next question comes */
   _seeSkip(){ if(!this._seeOn() || this._seeClosing) return; this._seeEnd(); this._vhFinish('next'); }
-  _seeEnd(){ clearTimeout(this._seeT); this._figBackMs=null; this.setState({see:{on:false}}); if(this._seeKey){ window.removeEventListener('keydown', this._seeKey, true); this._seeKey=null; } }
+  _seeEnd(){ clearTimeout(this._seeT); this._seeOffT=performance.now(); setTimeout(()=>this.forceUpdate(), 1050); this._figBackMs=null; this.setState({see:{on:false}}); if(this._seeKey){ window.removeEventListener('keydown', this._seeKey, true); this._seeKey=null; } }
   /* Try it now: the reverse of the grow. The card's contents fade, the box shrinks back down into the feedback strip it first
      grew from (turning pink again) and fades away; the picture gets its surface back and the options return, fresh. */
   _seeTry(){ if(!this._seeOn() || this._seeClosing) return; this._seeClosing=true; clearTimeout(this._seeT);
@@ -3230,11 +3310,10 @@ class Component extends DCLogic {
     const bx=document.getElementById('vhBox'), c=document.getElementById('seeCard');
     if(!bx || this._reduced()){ if(bx) try{ bx.animate([{opacity:1},{opacity:0}],{duration:150, fill:'forwards'}); }catch(e){} setTimeout(done, bx?150:0); return; }
     /* Mock C: the card's own pieces fade where they are; the picture glides back to On your own's place and its answers come back (gr-morph.js) */
-    /* T.7: the navigators drift out past the edges, the text column drifts right, the dots and the rest fade (260 ms) */
+    /* T.7: the arrows drift out past the edges, the step column drifts left, the rest fades (260 ms) */
     if(window.GRMorph){ try{ const E='cubic-bezier(.4,0,1,1)', o={duration:260, easing:E, fill:'forwards'}, moved=new Set();
         const go=(sel, dx)=>bx.querySelectorAll(sel).forEach(x=>{ moved.add(x); x.animate([{opacity:1, translate:'0 0'},{opacity:0, translate:dx+'px 0'}], o); });
-        const say=bx.querySelector('#seeCard .see-w'); go('.see-side:not(#seeNext)', -48); go('#seeNext', 48); go('#seeCard .see-chips, #seeCard .see-hero', 32);
-        if(say && say.parentElement){ moved.add(say.parentElement); say.parentElement.animate([{opacity:1, translate:'0 0'},{opacity:0, translate:'32px 0'}], o); }
+        go('.see-side:not(#seeNext)', -48); go('#seeNext', 48); go('#seeCol', -40);
         bx.querySelectorAll('.see-ctl, .see-art, .gr-lab, .gr-fx').forEach(x=>{ if(!moved.has(x)) x.animate([{opacity:1},{opacity:0}], o); });
       }catch(e){} setTimeout(done, 260); return; }
     try{ const P=this._SEE_P, E='cubic-bezier(.65,0,.35,1)', dz=document.getElementById('qsDesign'), qb=document.getElementById('qsBody'), sc=(dz.getBoundingClientRect().height/dz.offsetHeight)||1, Q=qb.getBoundingClientRect(), B=bx.getBoundingClientRect(), F=this._vhFb;
@@ -3256,7 +3335,8 @@ class Component extends DCLogic {
   /* the card's own pieces arrive once the box has grown: the drawing, then the arrows and the dots. The line types itself in. */
   _seeGrowRun(c){ if(this._reduced()) return;
     try{ const fade=(sel,delay,dur)=>c.querySelectorAll(sel).forEach(el=>el.animate([{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'none'}],{delay, duration:dur, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
-      fade('.see-art',450,380); fade('.see-ctl, .see-side',700,300); }catch(e){} }
+      fade('.see-art',450,380);
+      /* T.4: next comes in from beyond the right edge (48 px) */ const n=c.querySelector('#seeNext'); if(n) n.animate([{opacity:0, translate:'48px 0'},{opacity:1, translate:'0 0'}],{delay:300, duration:600, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}); }catch(e){} }
   /* a drawing for questions that have no picture of their own: a number line, or fraction bars */
   _seeArt(q, c){ const P=this._SEE_P, R={seeRects:[], seeLines:[], seePaths:[], seeTexts:[]};
     const L=(o)=>R.seeLines.push(Object.assign({d:'none', o:'1', w:'2'}, o)), X=(o)=>R.seeTexts.push(Object.assign({a:'middle', fw:'700', fs:'18', o:'1', c:P.artText}, o)), Q=(o)=>R.seeRects.push(Object.assign({rx:'0', s:'none', sw:'0', o:'1'}, o));
@@ -3278,37 +3358,23 @@ class Component extends DCLogic {
       X({x:62, y:y+hh/2+9, t:label, c:P.ink, fs:'28'}); };
     bar(64, A.a||1, A.sa||0, A.la||'', A.glow!=null?A.glow:-1); bar(178, A.b||1, A.sb||0, A.lb||'', -1);
     return R; }
+  /* the picture's column: the right 60% of the room between the arrows, 16 in on each side (canvas px, from the row's own width: an open chat narrows it) */
+  _seePic(){ const W=(document.getElementById('qsBody')||{}).offsetWidth||1280, r=W-144; return {L:Math.round(72+r*.4+16), W:Math.round(r*.6-32)}; }
   _seeVals(a){ const R={seeOn:this._seeOn()}; if(!R.seeOn) return R;
-    const P=this._SEE_P, q=this._qsQ(), C=this._seeCards(q), s=this.state.see, i=Math.min(s.i||0, C.length-1), c0=C[i], c=s.intro ? Object.assign({}, c0, {say:'Let\u2019s see how it\u2019s done.', chip:null, q:null, final:false}) : c0, last=!s.intro && !!c.final, G=this._seeG||this._seeMeasure(), px=x=>Math.round(x)+'px';
+    const P=this._SEE_P, q=this._qsQ(), C=this._seeCards(q), s=this.state.see, i=Math.min(s.i||0, C.length-1), c0=C[i], c=s.intro ? Object.assign({}, c0, {say:'Let\u2019s see how it\u2019s done.', chip:null, q:null, final:false}) : c0, last=!s.intro && !!c.final, px=x=>Math.round(x)+'px';
     const fig=!!a.qsHasFig, art=!fig && (q.help || C.some(x=>x.art)) ? this._seeArt(q, c) : null; R.seeArtOn=!!art; Object.assign(R, art || {seeRects:[], seeLines:[], seePaths:[], seeTexts:[]});
     /* the drawing's words sit on it as text, placed in the drawing's own units (520 x 300) */
-    R.seeTexts=R.seeTexts.map(t=>Object.assign({}, t, {lx:(t.x/520*100).toFixed(2)+'%', ly:((t.y-(+t.fs)*0.35)/300*100).toFixed(2)+'%', tx: t.a==='start' ? '0%' : t.a==='end' ? '-100%' : '-50%', px:((+t.fs)*(fig?480:G.W)/520).toFixed(1)+'px'}));
-    const sh = fig ? this._grSeeShift() : 0, side = fig || !!art, L = side ? G.L + sh : 40, T = side ? G.T : G.qb+24, W = side ? G.W : 0, H = side ? G.H : 200, colL = side ? L+W+64 : 96;
-    R.seeArtL=px(L); R.seeArtT=px(T); R.seeArtW=px(W);
-    /* layout rules (SID.1): one card 478 tall from y 194 of the canvas; the picture takes the left half (88-632), the words the right (648-1192);
-       the box's own top sits at the question's foot (146), its border 2: the card's top is 46 down inside it */
-    R.seeColL=px(646); R.seeColT=px(46); R.seeColH=px(478); R.seeColW=px(544); R.seeColMax=px(478);
-    if(art){ R.seeArtL=px(86+(544-480)/2); R.seeArtW=px(480); R.seeArtT=px(46+(478-480*300/520)/2); }
-    R.seeArrT=px(46+478/2-28);
-    const chips=[]; (s.intro ? [] : C.slice(0, i+1)).forEach((x,k)=>{ if(x.chip) chips.push({n:x.chip.n, l:x.chip.l, cls: k===i ? 'see-chip-new' : 'see-tile-old'}); });
-    const two=chips.length>3;
-    R.seeChips=chips; R.seeChipCols = two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'; R.seeChipFs = 'var(--gr-fs-num)'; R.seeChipLs = two ? 'var(--gr-fs-body)' : 'var(--gr-fs-lead)'; R.seeChipH = two ? '44px' : '48px'; R.seeChipsOp = last ? '.45' : '1'; R.seeChipsDisp = chips.length ? 'grid' : 'none';
-    const words=String(c.say||'').split(/\s+/).filter(Boolean), d0=(i===0 && !s.n) ? 900 : 0;
-    R.seeWords=words.map((t,k)=>({t: t+(k<words.length-1?' ':''), dl:(d0+k*70)+'ms'}));
-    R.seeSayFs = 'min(24px, '+(a.qsQFs||'var(--gr-fs-question)')+')'; R.seeIntro=!!s.intro; R.seeLineH = s.intro ? 'auto' : '104px';   /* SID.0: the opening line and its hint sit centred in the column; a card's line sits at the foot */ R.seeSayBg = last ? P.ansBg : 'transparent'; if(last) this._helpMark('see'); R.seeKey='s'+i+'-'+(s.n||0);
-    /* SID.3 (layout rules): the last card builds the answer at hero size, in the answer's own shape (a fraction stacked) */
-    { const A0=q.accept || q.ans, av=String(Array.isArray(A0) ? A0[0] : (A0==null ? '' : A0)).trim(), fm=av.match(/^(\d+)\s*\/\s*(\d+)$/);
-      R.seeHeroOn = last && !!av && q.type==='numeric';   /* a typed answer (a number, a fraction); a choice's answer is its own option, marked */ R.seeHeroFrac=!!fm; R.seeHeroPlain=!fm; R.seeHeroN=fm?fm[1]:''; R.seeHeroD=fm?fm[2]:''; R.seeHeroT=av;
-      if(R.seeHeroOn) R.seeChipsDisp='none';   /* T.6: the answer takes the tiles' place (gr-morph fades them out one after another) */
-      R.seeHeroUnit=q.unit||''; R.seeHeroUnitOn=!!q.unit; R.seeHeroAria='Answer: '+av+(q.unit?' '+q.unit:''); }
-    /* a card with no tiles and no answer has nothing above its line: the line sits in the middle of the column, not alone at its foot (29 Dec) */ R.seeLineMb = (s.intro || chips.length || R.seeHeroOn) ? '0' : 'auto';
-    /* SID.0: the hint comes in once its heading has finished, never before it */ R.seeHintDl = (d0 + words.length*70 + 220)+'ms';
-    R.seeDotsOn=true; R.seeEndOn=false;
-    R.seeDots=C.map((x,k)=>({go:()=>this._seeGo(k), w:k===i?'26px':'8px', bg:k===i?P.acc:k<i?P.accSoft:P.line, aria:'Card '+(k+1)+' of '+C.length}));
-    R.seePrev=()=> i===0 ? this.setState({see:Object.assign({}, s, {intro:true, ready:-1})}) : this._seeGo(i-1); R.seePrevVis = s.intro ? 'hidden' : 'visible';
-    const rd=s.ready===i && !s.intro; R.seeNext=()=> s.intro ? this.setState({see:Object.assign({}, s, {intro:false, ready:-1})}, ()=>this._seeArm()) : this._seeGo(i+1);
-    if(s.intro) R.seeDots=R.seeDots.map(d=>Object.assign({}, d, {w:'8px', bg:P.line})); R.seeNextVis = last ? 'hidden' : 'visible'; R.seeNextCls = rd ? 'see-glow' : ''; R.seeNextBg = rd ? P.acc : P.arrBg; R.seeNextInk = rd ? P.onAcc : P.ink;
-    R.seeReplay=()=>this._seeReplay(); R.seeTry=()=>this._seeTry();
+    R.seeTexts=R.seeTexts.map(t=>Object.assign({}, t, {lx:(t.x/520*100).toFixed(2)+'%', ly:((t.y-(+t.fs)*0.35)/300*100).toFixed(2)+'%', tx: t.a==='start' ? '0%' : t.a==='end' ? '-100%' : '-50%', px:((+t.fs)*Math.min(this._seePic().W,560)/520).toFixed(1)+'px'}));
+    const G2=this._seePic(); if(art){ const w=Math.min(G2.W, 560); R.seeArtL=px(G2.L-2+(G2.W-w)/2); R.seeArtW=px(w); R.seeArtT=px(14+(542-w*300/520)/2); }
+    R.seeIntro=!!s.intro; R.seeKey='s-'+(s.n||0); R.seeListDisp = s.intro ? 'none' : 'flex'; if(last) this._helpMark('see');
+    /* the steps that have come, as Step by step's list draws them (SID.1): the one being shown is current; once shown it is done, with its outcome */
+    { const L=this._seeSteps(q), shown=s.ready===i, cut=L.slice(0,i+1), more=!!(L[i+1] && L[i].part && L[i+1].part===L[i].part);
+      R.seeRail = s.intro ? [] : this._vhList({steps:cut}, {see:true, maxStep:i, shown, more, openParts:s.openParts||{}}, 'steps', shown ? -1 : i, x=>x.name, '#7048e8', '#f3f0ff', '#5f3dc4');
+      R.seeAnsFx = last && shown; }   /* T.6: the border flash, once round the picture, as the answer is reached */
+    R.seePrev=()=>this._seePrev(); R.seePrevVis = s.intro ? 'hidden' : 'visible'; R.seePrevOp = s.intro ? '0' : '1';
+    /* T.6: on the last step, once it is done, next gives way to replay */
+    const rd = s.intro ? s.ready===-2 : (s.ready===i && !last); R.seeNext=()=>this._seeNext(); R.seeNextAria = last ? 'See it again from the start' : 'Next'; R.seeNextIco = last ? 'ti-rotate' : 'ti-chevron-right';
+    R.seeNextCls = rd ? 'see-glow' : ''; R.seeNextBg = rd ? P.acc : P.arrBg; R.seeNextInk = rd ? P.onAcc : P.ink;
     return R; }
   /* every old way into "watch it solved" now opens See it done */
   _vhAuto(fromSteps){ this._seeOpen(fromSteps ? 'steps' : 'own'); }
@@ -3632,7 +3698,14 @@ class Component extends DCLogic {
     { const qb=document.getElementById('qsBody'), m=qb?qb.offsetLeft:48, e=Math.round(Math.max(0, m - 20)); this._seeExtW=e; /* the 16:9 canvas keeps 20 at its sides (Books: 20); nothing reaches past it */ { const qt=document.getElementById('qsQText'), v=(-e)+'px'; if(qt && qt.style.marginLeft!==v){ qt.style.marginLeft=v; qt.style.marginRight=v; } /* the question reads at --gr-fs-question (24px); only a question too long for the band at this width (114 tall) steps down, 2px at a time to 20 */ const pq=qt && qt.firstElementChild, qq=String(((this._qsAll||[])[this.state.qsIdx||0]||{}).q||''); if(pq && pq.clientWidth){ const lim=114, key=qq+'|'+pq.clientWidth+'|'+lim; if(this._qFsMeasured!==key){ this._qFsMeasured=key; const c=pq.cloneNode(true); c.style.cssText+=';position:absolute;left:0;top:0;visibility:hidden;width:'+pq.clientWidth+'px;'; qt.appendChild(c); const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gr-fs-question'))||24; let z=20; for(const t of [top,top-2,top-4].filter(t=>t>=20)){ c.style.fontSize=t+'px'; if(c.offsetHeight<=lim){ z=t; break; } } c.remove(); const fs = z+'px'; if(this._qFsKey!==qq || this._qFs!==fs){ this._qFsKey=qq; this._qFs=fs; setTimeout(()=>this.forceUpdate(),0); } } } } if(e!==this._vhExt){ this._vhExt=e; if(this.state.vh && this.state.vh.wide) setTimeout(()=>this.forceUpdate(), 0); } }
     if(dz._fx!==x || dz._fs!==sc || dz._fy!==y){ dz._fx=x; dz._fs=sc; dz._fy=y; dz.style.left=x+'px'; dz.style.top=y+'px'; dz.style.transform='scale('+sc+')'; }
     if(dz._fw!==w || dz._fh!==h){ dz._fw=w; dz._fh=h; dz.style.width=w+'px'; dz.style.height=h+'px'; if(!this._calcUserMoved && this._calcIntroDone && !this._calcBubbleOn()){ this._calcDocked=false; } } }
-  componentDidUpdate(pp, ps){ this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
+  /* layout rules (List taller than its column): the list scrolls in its column, the step in hand (or the last one done, in See it done) always in view */
+  _railView(){ const go=()=>document.querySelectorAll('#vhBox .gr-list').forEach(L=>{ if(!L.clientHeight || L.scrollHeight<=L.clientHeight+1) return;
+      const c=L.querySelector('[data-cur="1"]') || (L.classList.contains('see-list') || (this.state.vh||{}).mode==='done' ? L.lastElementChild : null); if(!c) return;
+      const a=c.getBoundingClientRect(), b=L.getBoundingClientRect(), k=(b.height/L.offsetHeight)||1, d = a.bottom>b.bottom-8*k ? (a.bottom-b.bottom)/k+8 : a.top<b.top+8*k ? (a.top-b.top)/k-8 : 0;
+      if(Math.abs(d)>2) L.scrollTo({top:L.scrollTop+d, behavior: this._reduced() ? 'auto' : 'smooth'}); });
+    clearTimeout(this._rvT); clearTimeout(this._rvT2); this._rvT=setTimeout(go, 60); this._rvT2=setTimeout(go, 640); }
+  componentDidUpdate(pp, ps){ { const k=st=>{ const v=st.vh||{}, e=st.see||{}; return [st.qsIdx,v.open,v.mode,v.step,v.maxStep,e.on,e.i,e.ready,e.intro].join(); }; if(ps && k(ps)!==k(this.state)) this._railView(); }
+    this._measureSparkPin(); this._fitStage(); this._vhWatchChat(); if(this._seeGrow){ const c0=document.getElementById('seeCard'); if(c0){ this._seeGrow=false; this._seeGrowRun(c0); } }
     if(this._vhMorph && window.GRMorph){ this._vhMorph=null; }
     if(this._vhMorph){ const bx=document.getElementById('vhBox'); if(bx){ const F=this._vhMorph; this._vhMorph=null; bx.style.opacity='0'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ bx.style.opacity=''; this._vhMorphRun(bx,F); })); } }
     { const bx=document.getElementById('vhBox'), qt=document.getElementById('qsQText'); if(bx && qt && bx.offsetParent){ const dz=document.getElementById('qsDesign'), sc=dz&&dz.offsetWidth?((dz.getBoundingClientRect().width/dz.offsetWidth)||1):1; const t=Math.max(0, Math.round((qt.getBoundingClientRect().bottom - bx.offsetParent.getBoundingClientRect().top)/sc + 16)); if(Math.abs(t-(this._vhBoxTopPx||0))>1){ this._vhBoxTopPx=t; this.forceUpdate(); } } }
@@ -4125,7 +4198,7 @@ class Component extends DCLogic {
       qsBodyRows:'minmax(0,1fr)', qsBodyAc:'normal', qsBodyPadT:'0px',
       /* the columns glide when the form changes (the picture moves aside for Step by step), never when a new question opens:
          a question opens with its columns in place, so its picture never creeps (review, 28 Dec: the paratha slid a few px) */
-      qsBodyTr: ((st.qsIdx||0)!==this._trQ && (this._trQ=st.qsIdx||0, this._trT=performance.now()), performance.now()-(this._trT||0)<800) ? 'none' : 'grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1)',
+      /* See it done opening or closing (31 Dec): the columns take their places at once, the picture's own glide is the one move */ qsBodyTr: (((st.qsIdx||0)+'|'+(this._seeOn()?1:0))!==this._trQ && (this._trQ=(st.qsIdx||0)+'|'+(this._seeOn()?1:0), this._trT=performance.now()), performance.now()-(this._trT||0)<800) ? 'none' : 'grid-template-columns .5s cubic-bezier(.2,.8,.2,1),column-gap .5s cubic-bezier(.2,.8,.2,1)',
       qsGridCols:'100fr 0fr', qsFigOrd:'0', qsGridGap:'0px', qsFigOp:'0', qsFigDelay:'0s', qsHasFig:false, qsFigPolys:[], qsFigLines:[], qsFigTexts:[],
       qsImgFbOn:false, qsVerdictOn:false, qsFigTf:'translateX(24px)', qsLeftPadL:'0px', qsVerdictText:'', qsVerdictBg:'#ebfbee', qsVerdictFg:'#2b8a3e', qsVerdictIcon:'ti-check', qsWhy:'', ...((window.PracticeBoards && window.PracticeBoards.defaults()) || {bdOn:false, bdPanelOn:false, bdChipRows:[]}) };
     if(!on || !q) return base;
@@ -4476,12 +4549,13 @@ class Component extends DCLogic {
       a.qsFbStepOn = false; a.qsFbStep=()=>{ clearTimeout(this._vhOT); this._vhOpen(); }; }
     /* See it done: the box grows over the question and the buttons, the bar and the answer area step aside, the picture loses its surface */
     if(b.vhWide){ const E=(this._seeOn && this._seeOn()) ? (this._seeExtW||this._vhExt||0) : (this._vhExt||0); b.vhBoxL=(-E)+'px'; b.vhBoxW='calc(100% + '+(2*E)+'px)'; }
-    { const sv0=this._seeOn && this._seeOn(); b.grFormName = sv0 ? 'See it done' : 'Step by step'; b.grLabKey = sv0 ? 'lsee' : 'lsteps'; b.grFxKey = sv0 ? 'fsee' : 'fsteps'; b.grFxT = '0px'; b.grLabL='16px'; b.grLabT = '16px'; }   /* the form label: top left of row 2, inside its 16 px padding */
+    { const sv0=this._seeOn && this._seeOn(); b.grFormName = sv0 ? 'See it done' : 'Step by step'; b.grLabKey = sv0 ? 'lsee' : 'lsteps'; b.grFxKey = sv0 ? 'fsee' : 'fsteps'; b.grFxT = '0px'; b.grLabL = sv0 ? '86px' : '16px'; b.grLabT = '16px'; }   /* the form label: top left of row 2, inside its 16 px padding */
     a.dockOp='1'; a.dockVis='visible';
     { const sv=this._seeVals(a), P=this._SEE_P; a.qsQZ='auto'; a.qsQInk=P.qInk;
       if(sv.seeOn){ const G=this._seeG||{top:-116};
         Object.assign(b,{ vhPageOn:false, vhBoxT:'0px', vhBoxB:'0px', vhBoxOv:'visible', vhRingC:P.seeRing, vhRingG:P.seeGlow, vhFigIn:false });
-        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit: this._helpBoth() ? ()=>this._seeSkip() : ()=>this._seeTry(), qsSubmitLabel: this._helpBoth() ? 'Next question' : 'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigMargin:'auto', qsGridCols:'minmax(0,544px) minmax(0,1fr)', qsGridGap:'16px', qsBodyPadL:'88px', qsBodyPadT:'46px', qsColPadB:'48px', qsFigCellOv:'visible', qsFigCardOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk: ((this._seeCard()||{}).final ? P.qInk : P.quiet) }); }   /* T.6: full strength on the last card */
+        Object.assign(a,{ qsActVis:'visible', qsActOp:'1', qsUnsubmitted:true, qsSubmit: this._helpBoth() ? ()=>this._seeSkip() : ()=>this._seeTry(), qsSubmitLabel: this._helpBoth() ? 'Next question' : 'Try it now', qsSubIco:false, qsMainSubOff:false, qsMainSubState:'emphasis', qsMainSubSh:'', qsMainLift:'', qsSubShkCls:'', qsShowNext:false, qsCanRetry:false, qsRetryNextDisp:'none', qsSkipDisp:'flex', qsSkipSlotW:'147px', qsSkipLabel:'Skip', qsSkip:()=>this._seeSkip(), qsSkipOff:false, qsSkipTab:0, calcShow:false, calcOpen:false, qsFbOn:false, qsFbStepOn:false, qsFigZ: a.qsHasFig ? '8' : a.qsFigZ, qsFigMargin:'auto', qsFigOrd:'-1', qsGridCols:this._seePic().W+'px minmax(0,1fr)', qsGridGap:'0px', qsBodyPadL:this._seePic().L+'px', qsBodyPadT:'16px', qsColPadB:'16px', qsFigCellOv:'visible', qsFigCardOv:'visible', qsFigBg:'transparent', qsFigSh:'none', qsQZ:'8', qsQInk: ((this._seeCard()||{}).final ? P.qInk : P.quiet) }); }   /* T.6: full strength on the last card */
+      else if(performance.now()-(this._seeOffT||-9999)<1000){ a.qsFigCellOv='visible'; a.qsFigCardOv='visible'; }   /* T.7: the picture glides back from the other side, uncut by its new column */
       Object.assign(b, sv);
       const c=sv.seeOn && !(this.state.see||{}).intro ? this._seeCard() : null, hl=(c && !c.final && c.q) || [];   /* T.6: the last card gives the whole question back */
       a.qsParts=(a.qsParts||[]).map(p=>{ if(p.isT){ const t=String(p.t==null?'':p.t), g=hl.length ? this._seeSegs(t, hl) : [{t, on:false}];

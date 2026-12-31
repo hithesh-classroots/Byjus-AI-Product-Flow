@@ -22,7 +22,7 @@
     rail: function () { return document.querySelector('#vhBox .vh-fade'); },
     side: function () { var s = document.querySelector('.gr-in2'); return s && s.querySelector('button, input, [data-vhbox], #bkXpCtl > *') ? s : null; },
     pic: function () { return document.getElementById('qsFigCard'); },
-    seeCol: function () { var c = document.getElementById('seeCard'); return c ? c.querySelector('.see-chips, .see-say') && c : null; }
+    seeCol: function () { return null; }
   };
   /* the step list's rows; the current one is the row with the white tile */
   function rows() { return [].slice.call(document.querySelectorAll('#vhBox .vh-fade button[data-row]')); }   /* sub-steps sit inside their part's enclosure (30 Dec) */
@@ -57,13 +57,13 @@
       var u = function (x) { return x / sc; };
       if (getComputedStyle(rail).position === 'static') rail.style.position = 'relative';
       var t = document.createElement('div'); t.setAttribute('aria-hidden', 'true'); t.className = 'gr-tile';
-      t.style.cssText = 'position:absolute;left:' + u(o.left - L.left) + 'px;top:' + u(o.top - L.top) + 'px;width:' + u(o.width) + 'px;height:' + u(o.height) + 'px;border-radius:12px;box-sizing:border-box;background:' + (nb.style.background || cs.backgroundColor) + ';border:' + (nb.style.border || 'none') + ';box-shadow:' + cs.boxShadow + ';pointer-events:none;z-index:0;';
+      t.style.cssText = 'position:absolute;left:' + u(o.left - L.left) + 'px;top:' + (u(o.top - L.top) + rail.scrollTop) + 'px;width:' + u(o.width) + 'px;height:' + u(o.height) + 'px;border-radius:12px;box-sizing:border-box;background:' + (nb.style.background || cs.backgroundColor) + ';border:' + (nb.style.border || 'none') + ';box-shadow:' + cs.boxShadow + ';pointer-events:none;z-index:0;';
       rail.insertBefore(t, rail.firstChild);
       [].forEach.call(R1, function (b) { if (getComputedStyle(b).zIndex === 'auto') b.style.zIndex = '1'; });
       /* the tile follows the row as it lands (30 Dec): a row that moves while the tile flies (a part's box opening above it) is met where it is */
-      var x0 = u(o.left - L.left), y0 = u(o.top - L.top), t0 = performance.now(), ez = function (k) { return 1 - Math.pow(1 - k, 3); };
+      var x0 = u(o.left - L.left), y0 = u(o.top - L.top) + rail.scrollTop, t0 = performance.now(), ez = function (k) { return 1 - Math.pow(1 - k, 3); };
       (function fly() { if (!t.isConnected) return; var k = Math.min(1, (performance.now() - t0) / 600), e = ez(k), L2 = rail.getBoundingClientRect(), r2 = nb.getBoundingClientRect();
-        var x1 = u(r2.left - L2.left), y1 = u(r2.top - L2.top);
+        var x1 = u(r2.left - L2.left), y1 = u(r2.top - L2.top) + rail.scrollTop;
         t.style.left = (x0 + (x1 - x0) * e) + 'px'; t.style.top = (y0 + (y1 - y0) * e) + 'px'; t.style.width = (u(o.width) + (u(r2.width) - u(o.width)) * e) + 'px'; t.style.height = (u(o.height) + (u(r2.height) - u(o.height)) * e) + 'px';
         if (k < 1) requestAnimationFrame(fly); else t.remove(); })();
       setTimeout(function () { t.remove(); }, 1200);

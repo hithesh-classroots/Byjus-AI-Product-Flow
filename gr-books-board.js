@@ -375,6 +375,7 @@
       var cs = getComputedStyle(qb), W = qb.clientWidth, w = ans ? Math.round(W * 0.4) - 32 : W - 32, h = qb.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
       return [w, h];
     }
+    if (f === 'see' && window.__TR && window.__TR._seePic) return [window.__TR._seePic().W, 542];   /* 31 Dec: the picture's column is the right 60% between the arrows, the full height of row 2 */
     if (f === 'see') return [544 - 32, 478 - 32];   /* SID.1: the picture's half of the card, 544 x 478, less 16 round it */
     var bx = document.getElementById('vhBox'); if (!bx || !bx.offsetHeight) return null;
     /* layout rules (SBS.2): the step list takes 20%, the step column 80% with 16 px padding; under the 92 tall card and a 16 px gap the work area
@@ -426,6 +427,7 @@
     if (!BR || !BR.b || !BR.b.seen || !BR.b.P || !BR.b.P.board || !window.WXCCPic || !WXCCPic.drawn) return;
     var fk = BR.form, P = PLANS[BR.q], fr = P && P.fr[fk], key = BR.q + '|' + fk, S = LASTS[key]; if (!fr || !S || !S.s) return;
     var d = inkNow(fr); if (!d) return;
+    if (seeFit(BR.q, fk)) { BR.ink = d; return; }   /* its size is already set for all it draws */
     if (!quiet && fk !== 'own' && HUG[key]) return;   /* layout rules (T.3): the picture holds still from step to step */
     /* On your own opens on the same picture each time: its first sight adds to what was kept (the paratha's letters come after its ring) */
     var o = BR.ink || (quiet && fk !== 'own' ? null : HUG[key]), known = !!HUG[key], u = o ? [Math.min(o[0], d[0]), Math.min(o[1], d[1]), 0, 0] : [d[0], d[1], 0, 0];
@@ -464,11 +466,27 @@
         try { e.animate([{ transform: 'translate(' + dx / ks + 'px,' + dy / ks + 'px)' }, { transform: 'none' }], { duration: ms, easing: ease }); } catch (x) {} });
     }); });
   }
+  /* See it done (31 Dec): all a question's picture draws from its first card to its last (words too), in the board's own units, measured
+     with GRBoard.ink(). The picture is sized once so that all of it fits its column (the 60% between the arrows) and never grows into
+     the next arrow. A question not listed here is sized from what it draws first, as before */
+  var SEEFIT = {
+    'NEW-G4-789.3-Z02-2': [268.5, 29.6, 368, 447.7], 'BOOK-Q-43974-p79s1-1': [84, 28, 740.7, 412.7],
+    'NEW-G4-795.6-R10': [253.8, 23.3, 416.4, 411.8], 'NEW-G4-795.5-R1': [175.8, 100.3, 572.4, 333.7],
+    'NEW-G4-793.4-Z17-9': [361.7, 30.5, 200.6, 501.8], 'NEW-G4-793.8-Z41-3': [94, 75.5, 704.3, 456.8],
+    'NEW-G4-797.3-R5': [207.2, 39.8, 506.3, 393.4], 'CBSE-Q-1203478': [378.1, 28.9, 156.2, 472.4] };
+  function seeFit(id, f) { return f === 'see' && window.__TR && window.__TR._seePic ? SEEFIT[id] : null; }
+  window.GRBoard.ink = function () { var fr = BR && PLANS[BR.q] && PLANS[BR.q].fr[BR.form]; return fr ? { ink: inkNow(fr), fr: fr } : null; };
   function sizeBox(box, P, f, q, it) {
     var fk = f, key = q.id + '|' + fk;
     var ans = f === 'own' ? !(q.type === 'bktap' || ownOnModel(it)) : true;
     var set = function () {
       var fr = P.fr[fk]; if (!fr || !(fr[2] > 0 && fr[3] > 0)) return false;
+      var ft = seeFit(q.id, f);
+      if (ft) { var Rf = room('see'), sf = Math.min((Rf[0] - 16) / ft[2], (Rf[1] - 16) / ft[3]);
+        LASTS[key] = { pad: 0, W: Math.round(fr[2] * sf), H: Math.round(fr[3] * sf), s: sf, s0: sf, m: '' };
+        box.style.setProperty('--bk-w', LASTS[key].W + 'px'); box.style.setProperty('--bk-ar', String(LASTS[key].W / LASTS[key].H));
+        box.style.margin = [ft[1] - fr[1], fr[0] + fr[2] - ft[0] - ft[2], fr[1] + fr[3] - ft[1] - ft[3], ft[0] - fr[0]].map(function (v) { return -Math.round(v * sf) + 'px'; }).join(' ');
+        clipHost(); return true; }
       var S = (f !== 'own' && SZ[key]) || null;
       if (!S) { var R = room(f, ans); if (!R) return false;
         var ink = (BR && BR.q === q.id && BR.form === f && BR.ink) || HUG[key], p = frPad(fr, key, ink), iw = fr[2] - p.l - p.r, ih = fr[3] - p.b, s = Math.min(R[0] / iw, R[1] / ih);
@@ -487,7 +505,7 @@
       box.style.setProperty('--bk-w', S.W + 'px'); box.style.setProperty('--bk-ar', String(S.W / S.H)); box.style.margin = u ? hugM(S, fr, u) : (HUG[key] ? hugM(S, fr, HUG[key]) : S.m); clipHost();
       if (fk === 'steps') STEPW = S.W;
       return true; };
-    box.style.margin = ''; box.classList.toggle('bk-steps', f === 'steps');   /* the page's own rules for Step by step's board (its row of shapes) */
+    box.style.margin = ''; box.classList.toggle('bk-see', f === 'see' && !!(window.__TR && window.__TR._seePic)); box.classList.toggle('bk-steps', f === 'steps');   /* the page's own rules for Step by step's board (its row of shapes) */
     if (!set()) P.wait[fk].then(function () { if (box.isConnected && BR && BR.form === f) { set(); fitSlot(window.__TR); } });
   }
   /* On your own: one area, 800 x 450, whether the answers stand beside it or are made on the picture */
@@ -588,6 +606,7 @@
     if (!BR || BR.form !== 'see') return;
     var box = document.getElementById('qsFigBox'), x = box && box.querySelector('.wx-xp'), card = document.getElementById('seeCard');
     if (!x || !card) return;
+    if (document.getElementById('seeCol')) { x.style.right = 'auto'; x.style.width = box.offsetWidth + 'px'; return; }   /* the words have their own column now */
     var words = card.querySelector('.see-chips, .see-hero, .see-w'), col = words; while (col && col.parentElement !== card && col.parentElement) col = col.parentElement;
     var B = box.getBoundingClientRect(), k = box.offsetWidth ? B.width / box.offsetWidth : 1, edge = col ? col.getBoundingClientRect().left - 16 * k : B.right;
     var w = Math.min(box.offsetWidth, Math.max(120, (edge - B.left) / k));
@@ -722,6 +741,8 @@
     var mine = BR, n = ((built(BR.it).boards.see || {}).steps || []).length, from = BR.ci + 1;
     /* a fresh board opened at card c (back a card) lands the cards before it at once, then plays c */
     if (from === 0 && c > 0) for (var j0 = 0; j0 < Math.min(c, n); j0++) (function (j) { mine.chain = mine.chain.then(function () { if (BR === mine) return mine.b.land(j); }).catch(function () {}); })(j0);
+    /* T.5: the step's line comes first, then the picture shows it */
+    if (c >= 0 && window.__TR && window.__TR._seeShown) mine.chain = mine.chain.then(function () { return new Promise(function (r) { setTimeout(r, 500); }); });
     for (var j = from === 0 && c > 0 ? c : from; j <= c; j++) (function (j) {
       if (j >= n) return;   /* a card with no move of its own (the answer said in words) leaves the picture as it is */
       var xs = ((BR.it.see || {}).cards || [])[j];
@@ -738,6 +759,8 @@
       }).catch(function () {});
     })(j);
     BR.ci = c;
+    /* the step's line and its outcome (31 Dec): once the picture has shown card c, the page may say what came of it */
+    var T = window.__TR; if (c >= 0 && T && T._seeShown) mine.chain = mine.chain.then(function () { return new Promise(function (r) { setTimeout(r, c >= n ? 900 : 150); }); }).then(function () { if (BR === mine && BR.ci === c) T._seeShown(c); });
   }
 
   /* ---- the books' first-time cue, the first time each kind of answer comes up */

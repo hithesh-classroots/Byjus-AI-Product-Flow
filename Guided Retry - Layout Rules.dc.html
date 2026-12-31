@@ -75,6 +75,12 @@
   .wf .sl{fill:#f7f5fd;stroke:none}
   .wf .si{font:600 24px Roboto,sans-serif;fill:#2b2640}
   .wf .st{font:600 16px Roboto,sans-serif;fill:#4a4560}
+  .wf .oc{font:700 16px Roboto,sans-serif;fill:#495057}
+  .wf .rowd{fill:#fff;stroke:#dcd8e8;stroke-width:1.5}
+  .wf .rowc{fill:#f3efff;stroke:#7b61d9;stroke-width:1.5}
+  .wf .mask{fill:#f0eef6;stroke:none}
+  .wf .bar{fill:#dcd8e8}
+  .wf .tk{fill:#2b8a3e}
   .wf .dl2{font:700 14px Roboto,sans-serif;fill:#5a45c0}
   .wf .tile{stroke:none}
   .wf .fv{font:700 44px Roboto,sans-serif;fill:#2b2640}
@@ -107,6 +113,12 @@
   .trs .k-cur{z-index:6;border-radius:10px;background:#fff;border:0;box-shadow:0 2px 6px rgba(43,38,64,.08),0 12px 28px -14px rgba(76,56,160,.45)}
   .trs .k-step{z-index:7;display:flex;align-items:center;gap:10px;padding-left:12px;font-size:16px;font-weight:600;color:#4a4560}
   .trs .k-step i{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #b9aee6;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700}
+  .trs .k-mask i{border-color:#dcd8e8;color:#a5a0b8}.trs .k-mask u{display:block;width:92px;height:10px;border-radius:5px;background:#e4e1ee}
+  .trs .k-box{z-index:5;border-radius:10px;background:#fff;border:1.5px solid #dcd8e8}
+  .trs .k-cov{box-shadow:0 0 0 1px #fff;z-index:6;border-radius:10px;background:#fff;border:1.5px solid #dcd8e8}
+  .trs .k-acc{z-index:6;border-radius:10px;background:#f3efff;border:1.5px solid #7b61d9}
+  .trs .k-outc{text-wrap:balance;z-index:7;font-size:16px;font-weight:700;line-height:20px;color:#495057}
+  .trs .k-sline{z-index:7;font-size:24px;font-weight:600;line-height:34px;color:#2b2640;white-space:nowrap}
   .trs .k-badge{z-index:8;display:flex;align-items:center;padding-left:10px}
   .trs .k-badge span{position:relative;width:28px;height:28px;border-radius:50%;background:#7b61d9;color:#fff;font-size:14px;font-weight:700}
   .trs .k-badge span em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal}
@@ -137,7 +149,7 @@
   .trs .k-fx{z-index:10;pointer-events:none}
   .trs .fx{position:absolute;inset:0;border-radius:24px;opacity:0;overflow:hidden;pointer-events:none}
   .trs .fx::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(110%)}
-  .trs .fx.run{animation:trfa var(--fxd,1.2s) ease-out var(--fxl,0s) both}
+  .trs .fx.run{animation:trfa var(--fxd,1.2s) ease-out var(--fxl,0s) forwards}
   .trs .fx.run::before{animation:trsa var(--fxs,1s) ease-out var(--fxl,0s) both}
   @keyframes trfa{0%{opacity:1;box-shadow:inset 0 0 0 3px rgba(121,80,242,.55),0 0 0 0 rgba(121,80,242,.35)}70%{opacity:1;box-shadow:inset 0 0 0 1px rgba(121,80,242,.12),0 0 0 36px rgba(121,80,242,0)}100%{opacity:0}}
   @keyframes trsa{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
@@ -151,7 +163,7 @@
 <body>
 <div class="wrap">
   <h1>Guided Retry · Layout rules</h1>
-  <p class="meta">The 16:9 practice canvas, 1280 × 720 · help forms On your own, Step by step and See it done · Draft for your review, 25 Dec 2026</p>
+  <p class="meta">The 16:9 practice canvas, 1280 × 720 · help forms On your own, Step by step and See it done · Draft for your review, updated 31 Dec 2026</p>
 
   <div class="note">
     <p><strong>This page is the one source of truth for what sits inside the 16:9 practice canvas and how it moves between forms.</strong> The top chrome, progress row, Vyom's row with the buttons, and the chat handle sit outside the canvas, in the Practice room frame. A change to the layout changes this page in the same commit. Anything not written here is not a rule. Ask before inventing one.</p>
@@ -220,14 +232,14 @@
   <table id="t-oyodiff"></table>
 
   <h2 id="steps">Step by step layouts · SBS.0 to SBS.3</h2>
-  <p>Draft, 25 Dec 2026, in the same terms as On your own. Opens after the second wrong try, or from Vyom. The question row stays exactly as in On your own (statement 24 / 800, centred, 20.28% of the height). Row 2, still the full width, splits into the step list and the step column. Layout numbers are % of the canvas; padding and gaps are px.</p>
+  <p>Draft, 25 Dec 2026, in the same terms as On your own. Opens after the second wrong try, or from Vyom. The question row stays exactly as in On your own (statement 24 / 800, centred, 20.28% of the height). Row 2, still the full width, splits into the step list and the step column. A finished step or sub-step carries its outcome, one simple statement, under its name. Layout numbers are % of the canvas; padding and gaps are px.</p>
   <div class="note" style="margin-top:12px"><p style="margin:0"><strong>Which layout:</strong> always opens on SBS.0 (start). Then: the step is answered on the picture → SBS.1. &nbsp;Needs the picture, answered off it → SBS.2. &nbsp;No picture → SBS.3.</p></div>
   <div class="oyo" id="t-sbs"></div>
   <h3>Open points</h3>
   <table id="t-sbsdiff"></table>
   <h2 id="see">See it done layouts · SID.0 to SID.3</h2>
-  <p>Draft, 25 Dec 2026, in the same terms as On your own and Step by step. The worked answer, one card at a time. The question row stays exactly as in On your own. Row 2 stays one full-width panel. Layout numbers are % of the canvas; padding, gaps and the arrows are px.</p>
-  <div class="note" style="margin-top:12px"><p style="margin:0"><strong>Which layout:</strong> the first card is always SID.0. Then: the card shows the picture → SID.1, or SID.3 when it shows a calculation. &nbsp;Words only → SID.2.</p></div>
+  <p>Redrawn 31 Dec 2026, as close to Step by step as it can be. Nothing is asked of the child here, so the instruction card and the answer panel are gone. The question row stays exactly as in On your own. Row 2 has the back arrow at its far left and the next arrow at its far right; between them it splits 40 / 60, the steps on the left and the visual explanation on the right. Steps are added one at a time, and each gets its outcome when it is done. Layout numbers are % of the canvas; padding, gaps and the arrows are px.</p>
+  <div class="note" style="margin-top:12px"><p style="margin:0"><strong>Which layout:</strong> always opens on SID.0. Then: each step or sub-step → SID.1, or SID.2 when it needs working or there is no picture. &nbsp;The last step finished → SID.3.</p></div>
   <div class="oyo" id="t-sid"></div>
   <h3>Open points</h3>
   <table id="t-siddiff"></table>
@@ -295,7 +307,7 @@
   {
    "k": "Surfaces",
    "v": "two boxes only",
-   "rule": "On the canvas only two things have a box of their own: the current step's tile in the step list, and the step's instruction card. Each is a solid white fill with a soft shadow and no stroke. Everything else (the question, the picture, the answer area, the other steps) sits straight on the canvas with no fill and no border. The canvas itself is white.",
+   "rule": "On the canvas only two things have a box of their own: the current step's tile in the step list, and the step's instruction card (Step by step only). Each is a solid white fill with a soft shadow and no stroke. Everything else (the question, the picture, the answer area, the other steps) sits straight on the canvas with no fill and no border. The canvas itself is white.",
    "s": "lock"
   }
  ],
@@ -309,11 +321,11 @@
    "s": "lock"
   },
   {
-   "k": "Step instruction, See it done line",
+   "k": "Step instruction",
    "font": "Roboto",
    "set": "24 / 600",
    "screen": "20.6",
-   "rule": "The same size as the question (24), one step lighter: 600 under the question's 800, so the question still leads. To confirm: 500, or keep 600.",
+   "rule": "Step by step only; See it done has no instruction. The same size as the question (24), one step lighter: 600 under the question's 800, so the question still leads. To confirm: 500, or keep 600.",
    "s": "todo"
   },
   {
@@ -329,7 +341,15 @@
    "font": "Roboto",
    "set": "16 / 600",
    "screen": "13.7",
-   "rule": "Current step and the part in hand in brand purple; steps not reached are masked (a grey bar, no name).",
+   "rule": "Current step and the part in hand in brand purple; steps not reached are masked (a grey bar, no name). See it done uses the same type and has no masked steps.",
+   "s": "lock"
+  },
+  {
+   "k": "Step outcome",
+   "font": "Roboto",
+   "set": "16 / 700, line 20",
+   "screen": "13.7",
+   "rule": "The one statement under a finished step or sub-step, in Step by step and See it done. Token --cc-label (16) at 700 weight, ink #495057, left-aligned with the step's name.",
    "s": "lock"
   },
   {
@@ -359,7 +379,8 @@
  ],
  "typeIssues": [
   "The canvas uses Roboto; the picture's letters use system-ui.",
-  "On a 1280 × 720 screen the canvas shows at 0.858, so the question reads at 20.6. It reads at 24 only where the room under the top bar is 1280 × 720 or more."
+  "On a 1280 × 720 screen the canvas shows at 0.858, so the question reads at 20.6. It reads at 24 only where the room under the top bar is 1280 × 720 or more.",
+  "The step outcome (16 / 700) is the same size as the step's name (16 / 600) and one step heavier; only its grey ink sets it back."
  ],
  "oyo": [
   {
@@ -656,27 +677,27 @@
   },
   {
    "k": "T.3 Step → next step",
-   "rule": "Out: The step's words fade from 100% to 0 where they stand (360 ms). In: Step 1's number gives way to a tick, drawn on its dot. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. Halfway through, the next step's words rise 10 px into place as they fade from 0 to 100% over the same 360 ms, so the two lines overlap by half and read as one change; the step's answers rise in after them, never from the side. The picture stays where it is, or glides between the centre (a step with nothing beside it) and the left (a step with answers), 600 ms. Delight: The tick draws itself; the card glides, it never jumps.",
+   "rule": "Out: The step's words fade from 100% to 0 where they stand (360 ms). In: Step 1's number gives way to a tick, drawn on its dot, and its outcome rises in under its name (16 / 700, 360 ms); the rows under it move down 20 px a line to make room. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. Halfway through, the next step's words rise 10 px into place as they fade from 0 to 100% over the same 360 ms, so the two lines overlap by half and read as one change; the step's answers rise in after them, never from the side. The picture stays where it is, or glides between the centre (a step with nothing beside it) and the left (a step with answers), 600 ms. Delight: The tick draws itself; the card glides, it never jumps.",
    "s": "todo"
   },
   {
    "k": "T.4 Step by step → See it done",
-   "rule": "Out: The step list column drifts left and fades (260 ms, 40 px); the step's card drifts right and fades (32 px). The label fades. In: One morph: the picture glides into the card's left half (750 ms). Only the navigators come in, from outside the edges (48 px, 600 ms). The text column comes in from the right (64 px) with Let's see how it's done. The dots rise at the foot. The label rises as See it done. The buttons keep their places; their labels fade over to Try it now and Skip. Delight: Mock C's border flash round row 2, as on every change of form.",
+   "rule": "Out: The step list column drifts left and fades (260 ms, 40 px); the step's card drifts right and fades (32 px). The label fades. In: One morph: the picture glides into the visual column, the right 60% between the arrows (750 ms). The label rises as See it done, and Let's see how it's done rises in under it, in the step column; no steps are listed yet. The next arrow comes in from outside the right edge (48 px). The buttons keep their places; their labels fade over to Try it now and Skip. Delight: Mock C's border flash round row 2, as on every change of form.",
    "s": "todo"
   },
   {
-   "k": "T.5 See it done: card → card",
-   "rule": "Out: The last card's tile turns grey (260 ms); its line fades where it stands. In: The part being read lights up behind its words in the question, and the rest of the question fades to 30%. The card's number lifts out of those words and flies into the new tile (700 ms, the morph curve; Books SEE.16) while the tile rises in under the last one. The new line comes in from the right (64 px). The dot bar glides to the next dot (420 ms). Delight: The number's flight from the question into its tile: the fact is seen being taken from the question.",
+   "k": "T.5 See it done: a step is added, then its outcome",
+   "rule": "Out: Nothing leaves. The steps already done stay where they are, with their outcomes. In: The part of the question this step is about lights up, and the rest fades to 30%. The new step's line rises in under the last one as the current step (600 ms). The picture then shows the step happening: here, the cut draws itself (600 ms). When it is done, the tick draws and the outcome rises in under the step's name (360 ms). A sub-step does the same inside its step; the step's own outcome comes after its last sub-step. Delight: The child sees it happen on the picture first, then reads what came of it.",
    "s": "todo"
   },
   {
-   "k": "T.6 See it done: the last card builds the answer",
-   "rule": "Out: The highlight clears and the whole question comes back to full strength; the tiles fade where they stand, one after another (260 ms, 60 ms apart). In: The answer arrives in their space and settles at hero size (600 ms). The line gives the answer in words, coming in from the right. Delight: Mock C's border flash plays once round the built answer: a crisp purple border that softens as its glow ring spreads out and fades, with a band of light sweeping across.",
+   "k": "T.6 See it done: the last step gives the answer",
+   "rule": "Out: The highlight clears and the whole question comes back to full strength (260 ms). In: The last step's line rises in as the others did, and the picture shows it. Its outcome is the answer, in words. The next arrow gives way to replay. Delight: Mock C's border flash plays once round the visual column as the answer is reached.",
    "s": "todo"
   },
   {
    "k": "T.7 Try it now → On your own",
-   "rule": "Out: The navigators drift out past the edges and fade, the text column drifts right and fades, the dots and the cut fade (260 ms). In: One morph: the picture glides back to its On your own place (750 ms), clean. The question's highlight clears. The buttons keep their places; their labels fade over to Submit and Skip. On a question with answers, they rise in one after another (50 ms apart). Delight: Mock C's border flash round row 2: a fresh start.",
+   "rule": "Out: The step column drifts left and fades (260 ms, 40 px), as Step by step's does. The arrows drift out past the edges and fade; the cut fades. In: One morph: the picture glides back to its On your own place (750 ms), clean. The question's highlight clears. The buttons keep their places; their labels fade over to Submit and Skip. On a question with answers, they rise in one after another (50 ms apart). Delight: Mock C's border flash round row 2: a fresh start.",
    "s": "todo"
   },
   {
@@ -693,12 +714,12 @@
   },
   {
    "k": "No picture at all",
-   "rule": "The answers centre under the card across the full width.",
+   "rule": "Step by step: the answers centre under the card across the full width. See it done: the working takes the visual column; the split stays 40 / 60.",
    "s": "todo"
   },
   {
    "k": "Wide pictures and charts",
-   "rule": "The picture takes the room it needs, about 60%; the answers take the rest.",
+   "rule": "The picture takes the room it needs, about 60%; the answers take the rest. In See it done they fit the 60% visual column.",
    "s": "todo"
   },
   {
@@ -820,7 +841,7 @@
    "id": "SBS.0",
    "name": "Start: read the question first",
    "when": "Every Step by step opens here, before step 1.",
-   "rule": "The question row, step list and picture are as SBS.1, but no step is current yet: all the steps are listed, plain. The instruction card says how many steps there are. In the room's Vyom row, the primary and secondary buttons become one primary button: Let's go step by step. Tapping it makes step 1 current and brings back Check step and See it done.",
+   "rule": "The question row, step list and picture are as SBS.1, but no step is current yet: step 1 shows its name, the rest are masked. The instruction card says how many steps there are. In the room's Vyom row, the primary and secondary buttons become one primary button: Let's go step by step. Tapping it makes step 1 current and brings back Check step and See it done.",
    "books": "Boxes as SBS.1. Card text: \"4 steps to the answer. Read the question first.\" Button (Vyom row, one primary): \"Let's go step by step\".",
    "boxes": [
     [
@@ -886,7 +907,7 @@
    "id": "SBS.1",
    "name": "Tap step: the work is on the picture",
    "when": "A step answered by tapping the picture (dots, lines, parts).",
-   "rule": "The question row stays as On your own (statement 24 / 800, centred). Row 2 splits into the step list (20%) and the step column (80%). The step column holds the instruction card on top and the picture under it, scaled to fill the work area, strokes and dots unchanged.",
+   "rule": "The question row stays as On your own (statement 24 / 800, centred). Row 2 splits into the step list (20%) and the step column (80%). The step column holds the instruction card on top and the picture under it, scaled to fill the work area, strokes and dots unchanged. A finished step or sub-step carries its outcome under its name (16 / 700).",
    "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%. Row 2: step list column 0 to 20% of the width, step column 20% to 100%. Padding inside every row and column: 16 px. In the step column: the instruction card (12.78% of the height), 16 px gap, then the work area (the rest). The picture fits the work area, keeping its proportions.",
    "boxes": [
     [
@@ -952,7 +973,7 @@
    "id": "SBS.2",
    "name": "Step with an answer beside the picture",
    "when": "A step that needs the picture to look at, answered off it (choice rows, fraction boxes, keypad).",
-   "rule": "As SBS.1, with the work area split 40 / 60: the picture on the left, the answer type on the right at its Chapter 15 sizes, centred in its part. 16 px gap between them. A row of shapes to tap is cut to 3 : 4 cells, the shape square with its name under it (Hithesh, 28 Dec).",
+   "rule": "As SBS.1, with the work area split 40 / 60: the picture on the left, the answer type on the right at its Chapter 15 sizes, centred in its part. 16 px gap between them. A row of shapes to tap is cut to 3 : 4 cells, the shape square with its name under it (Hithesh, 28 Dec). A finished step or sub-step carries its outcome under its name (16 / 700).",
    "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%. Row 2: step list column 0 to 20% of the width, step column 20% to 100%. Padding inside every row and column: 16 px. In the step column: the instruction card (12.78% of the height), 16 px gap, then the work area (the rest). Work area: picture 40%, 16 px gap, answer 60%.",
    "boxes": [
     [
@@ -1026,7 +1047,7 @@
    "id": "SBS.3",
    "name": "Step with no picture",
    "when": "A step that needs no picture.",
-   "rule": "As SBS.1, with the answer type filling the work area at its Chapter 15 sizes, centred both ways.",
+   "rule": "As SBS.1, with the answer type filling the work area at its Chapter 15 sizes, centred both ways. A finished step or sub-step carries its outcome under its name (16 / 700).",
    "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%. Row 2: step list column 0 to 20% of the width, step column 20% to 100%. Padding inside every row and column: 16 px. In the step column: the instruction card (12.78% of the height), 16 px gap, then the work area (the rest). The answer is centred in the work area.",
    "boxes": [
     [
@@ -1111,6 +1132,21 @@
    "s": "todo"
   },
   {
+   "k": "Step outcome",
+   "rule": "When a step or a sub-step is completely done, one simple statement appears under its name saying what was done or found in it. A sub-step's outcome covers that sub-step only; a step's outcome covers the whole step, and appears once its last sub-step is done. One statement, never a paragraph: at most two lines here, broken evenly so no word is left alone. 16 / 700 (--cc-label), about 40 characters. A step not finished has none (Hithesh, 31 Dec).",
+   "s": "lock"
+  },
+  {
+   "k": "Outcome when a step folds",
+   "rule": "A finished step folds to its own row, which keeps its name, tick and outcome. Its sub-steps and their outcomes show when the row is opened. A row grows by 20 px for each outcome line.",
+   "s": "todo"
+  },
+  {
+   "k": "List taller than its column",
+   "rule": "With outcomes at 16, about five finished steps fill the column. A longer list scrolls inside its column, the current step always in view. The same in See it done.",
+   "s": "todo"
+  },
+  {
    "k": "Instruction card",
    "rule": "Full width of the step column, 12.78% of the height (92 at 720): two lines of 24 / 600 at 30, plus 16 px padding. Text centred, never bigger than the question. One height per question.",
    "s": "todo"
@@ -1134,10 +1170,10 @@
  "sid": [
   {
    "id": "SID.0",
-   "name": "First card: no explanation yet",
-   "when": "The first card of every See it done.",
-   "rule": "The picture as SID.1. The text column holds one common line, Let's see how it's done (24 / 600), and nothing else. The explanation starts on the second card. The first dot is the current one.",
-   "books": "Boxes as SID.1. Text column: \"Let's see how it's done.\"",
+   "name": "Opening: no steps yet",
+   "when": "Every See it done opens here.",
+   "rule": "The picture stands in the visual column. The step column holds the label and one line, Let's see how it's done, and no steps: nothing is listed ahead.",
+   "books": "Row 1 and row 2 as On your own. Row 2, left to right: 16 px padding, back arrow 56, the steps and the picture, next arrow 56, 16 px padding. The room between the arrows (72 to 1208) splits 40 / 60 with no gap, 16 px padding inside each column. The first step arrives with the first Next.",
    "boxes": [
     [
      "row",
@@ -1164,19 +1200,19 @@
      ""
     ],
     [
-     "pic",
+     "sl",
      88,
      194,
-     544,
-     478,
+     422,
+     510,
      ""
     ],
     [
-     "sl",
-     648,
-     194,
-     544,
-     478,
+     "pic",
+     542,
+     162,
+     650,
+     542,
      ""
     ]
    ],
@@ -1184,10 +1220,10 @@
   },
   {
    "id": "SID.1",
-   "name": "A card with a picture",
-   "when": "A worked-answer card that shows the picture (most cards).",
-   "rule": "The question row stays as On your own (statement 24 / 800, centred). Row 2 stays one full-width panel. The card band holds the back arrow, the card and the next arrow. The card splits 50 / 50: the picture on the left, scaled to fit with strokes and dots unchanged; on the right the text column: the fact tiles (the board) on top, the card's line at the foot.",
-   "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%, one panel the full width, 16 px padding inside. In row 2, top to bottom: the label, 16 px gap, the card band (back arrow, the card, next arrow), 16 px gap, the dots row (16 px). Card: picture 50%, 16 px gap, text column 50%.",
+   "name": "A step or sub-step is being shown",
+   "when": "Each time a new step or sub-step starts.",
+   "rule": "Its line is added to the step column as the current one, and the picture shows it happening. When it is done, its outcome is added under its name. Steps already done stay above it with their outcomes. No instruction card, no answer panel, and no masked steps ahead.",
+   "books": "Row 1 and row 2 as On your own. Row 2, left to right: 16 px padding, back arrow 56, the steps and the picture, next arrow 56, 16 px padding. The room between the arrows (72 to 1208) splits 40 / 60 with no gap, 16 px padding inside each column. Step rows, sub-steps and enclosures as Step by step, at the wider column.",
    "boxes": [
     [
      "row",
@@ -1211,33 +1247,33 @@
      146,
      1280,
      574,
+     ""
+    ],
+    [
+     "sl",
+     88,
+     194,
+     422,
+     510,
      ""
     ],
     [
      "pic",
-     88,
-     194,
-     544,
-     478,
-     ""
-    ],
-    [
-     "sl",
-     648,
-     194,
-     544,
-     478,
+     542,
+     162,
+     650,
+     542,
      ""
     ]
    ],
-   "s": "todo"
+   "s": "lock"
   },
   {
    "id": "SID.2",
-   "name": "A card with no picture",
-   "when": "A card that is words only (a fact, a rule, the closing line).",
-   "rule": "As SID.1, with the text column taking the whole card, centred both ways.",
-   "books": "Row 1 and row 2 as On your own: row 1 0, 0, 100% × 20.28%; row 2 0, 20.28%, 100% × 79.72%, one panel the full width, 16 px padding inside. In row 2, top to bottom: the label, 16 px gap, the card band (back arrow, the card, next arrow), 16 px gap, the dots row (16 px). Card: the text column, centred.",
+   "name": "A step with working",
+   "when": "A step whose outcome comes from a calculation the child should see, or a question with no picture.",
+   "rule": "The working sits in the visual column, under the picture: lines in 24 / 500, fractions stacked. With no picture, the working takes the whole visual column. The step column is unchanged.",
+   "books": "Row 1 and row 2 as On your own. Row 2, left to right: 16 px padding, back arrow 56, the steps and the picture, next arrow 56, 16 px padding. The room between the arrows (72 to 1208) splits 40 / 60 with no gap, 16 px padding inside each column. Visual column: picture, 16 px, working 164 tall.",
    "boxes": [
     [
      "row",
@@ -1267,8 +1303,16 @@
      "sl",
      88,
      194,
-     1104,
-     478,
+     422,
+     510,
+     ""
+    ],
+    [
+     "pic",
+     542,
+     162,
+     650,
+     362,
      ""
     ]
    ],
@@ -1276,10 +1320,10 @@
   },
   {
    "id": "SID.3",
-   "name": "A card with working",
-   "when": "A card whose fact comes from a calculation the child should see (a division, a sum, a fraction worked out).",
-   "rule": "As SID.1, with the text column holding the fact tiles side by side, then a working area for the calculation lines (24 / 500, fractions stacked), then the card's line. The working area is there only when the card needs it; otherwise the tiles take its room.",
-   "books": "Text column, top to bottom: fact tiles (96 tall, 16 px apart), 16 px, working area (the room left), 16 px, the card's line (104 tall). Books: `math` lines (QUESTION.37).",
+   "name": "All steps done",
+   "when": "The last step is finished.",
+   "rule": "The step column holds every step with its outcome. The last step's outcome is the answer, and the picture shows the answer. Next gives way to replay.",
+   "books": "Row 1 and row 2 as On your own. Row 2, left to right: 16 px padding, back arrow 56, the steps and the picture, next arrow 56, 16 px padding. The room between the arrows (72 to 1208) splits 40 / 60 with no gap, 16 px padding inside each column. ",
    "boxes": [
     [
      "row",
@@ -1306,19 +1350,19 @@
      ""
     ],
     [
-     "pic",
+     "sl",
      88,
      194,
-     544,
-     478,
+     422,
+     510,
      ""
     ],
     [
-     "sl",
-     648,
-     194,
-     544,
-     478,
+     "pic",
+     542,
+     162,
+     650,
+     542,
      ""
     ]
    ],
@@ -1332,58 +1376,58 @@
    "s": "lock"
   },
   {
-   "k": "First card",
-   "rule": "No explanation on the first card. The picture shows and the text column reads \"Let's see how it's done.\" The explanation starts on card 2.",
+   "k": "Columns",
+   "rule": "Between the two arrows, row 2 splits 40 / 60: the steps on the left (40%), the visual explanation on the right (60%), in every See it done layout. They meet with no gap; each has 16 px padding inside (Hithesh, 31 Dec).",
+   "s": "lock"
+  },
+  {
+   "k": "Close to Step by step",
+   "rule": "See it done is Step by step without the child's work. Two panels are gone: the instruction card, and the column where the child picks options, works out or submits. What is left is the steps and the picture (Hithesh, 31 Dec).",
+   "s": "lock"
+  },
+  {
+   "k": "Steps are added, never listed ahead",
+   "rule": "No masked or upcoming steps. A step or sub-step's line is added when it starts, under the last one (Hithesh, 31 Dec).",
+   "s": "lock"
+  },
+  {
+   "k": "Step outcome",
+   "rule": "As Step by step: when a step or sub-step is done, one simple statement is added under its name, 16 / 700 (--cc-label). A sub-step says what happened in it; a step says what the whole step came to (Hithesh, 31 Dec).",
+   "s": "lock"
+  },
+  {
+   "k": "Sub-steps",
+   "rule": "As Step by step: a, b, c inside the step's enclosure. When the step is done they fold into its row, which keeps its outcome; a tap opens them again.",
    "s": "todo"
   },
   {
-   "k": "Fact tiles",
-   "rule": "As Books' See it done (SEE.3, SEE.11, SEE.13): each fact on its own tile, a tinted surface in the card's hue, the value in --cc-figure (44 / 700) and two to five words in --cc-label (16 / 700) under it. 96 tall, 16 px apart, full column width; side by side when a card has a working area, in two columns over three tiles (Books board: two_columns_over 3). A fact stays where it was put and turns grey when the next card starts.",
+   "k": "Opening",
+   "rule": "SID.0: the picture, and \"Let's see how it's done.\" at the top of the step column. The first step replaces the line.",
    "s": "todo"
   },
   {
    "k": "Working",
-   "rule": "Room for the calculation, only on a card that needs it (SID.3): a dashed area under the tiles, lines in 24 / 500, fractions stacked. It takes the room between the tiles and the card's line.",
+   "rule": "Only on a step that needs it (SID.2): a dashed area under the picture, lines in 24 / 500, fractions stacked. It stays out of the step column.",
    "s": "todo"
   },
   {
-   "k": "The card's line",
-   "rule": "At the foot of the text column, 104 tall (two lines of 24 / 600 with 16 px padding), centred. One line per card, from the question's words (Books SEE.21).",
-   "s": "todo"
+   "k": "Arrows",
+   "rule": "Back and next, 56 × 56, at the far left and far right of row 2, inside its 16 px padding, centred on its height; 16 px between an arrow and what is beside it (Hithesh, 31 Dec). Next adds the next step or sub-step; back takes the last one away. Back is hidden at the opening and its space stays. On the last step, replay takes next's place.",
+   "s": "lock"
   },
   {
-   "k": "Last card",
-   "rule": "The tiles clear and the answer is built in their space at hero size, its numbers flying from their tiles (Books SEE.9, SEE.14).",
-   "s": "todo"
-  },
-  {
-   "k": "Row 2",
-   "rule": "One panel, the full width; nothing past it (the old widened area 22 px from the canvas sides is gone).",
+   "k": "Taken out",
+   "rule": "The fact tiles, the card's line, the built answer at hero size and the row of dots. The steps and their outcomes now carry the words, and the step column shows how far along the child is.",
    "s": "todo"
   },
   {
    "k": "Label",
-   "rule": "\"See it done\" (14 / 700) with the purple dot, top left of row 2, inside the padding.",
+   "rule": "\"See it done\" (14 / 700) with the purple dot, top left of the step column, inside the padding; the steps start 16 px under it.",
    "s": "lock"
-  },
-  {
-   "k": "Arrows",
-   "rule": "Back and next, 56 × 56, at the left and right edges of row 2 inside the padding, centred on the card band. 16 px between an arrow and the card. Back is hidden on the first card, next on the last; their space stays.",
-   "s": "todo"
-  },
-  {
-   "k": "Card",
-   "rule": "Between the arrows: picture 50%, 16 px gap, text column 50% (SID.1, SID.3; Hithesh, 25 Dec), or the text column alone (SID.2). The text column, top to bottom: the fact tiles, the working area when needed (SID.3), the card's line (24 / 600).",
-   "s": "lock"
-  },
-  {
-   "k": "Dots",
-   "rule": "A 16 px row at the foot of row 2, centred, 16 px under the card band, with the replay icon after it. They stay from the first card to the last; the long bar slides between dots.",
-   "s": "todo"
   },
   {
    "k": "Gaps",
-   "rule": "As Step by step: panels meet with no gap; items inside a panel are 16 px apart.",
+   "rule": "As Step by step: panels meet with no gap; items inside a panel are 16 px apart; step rows 8 px apart.",
    "s": "todo"
   },
   {
@@ -1472,7 +1516,7 @@
     },
     {
      "id": "row1",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       318,
@@ -1495,7 +1539,7 @@
     },
     {
      "id": "row2",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       382,
@@ -1518,7 +1562,7 @@
     },
     {
      "id": "row3",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       446,
@@ -1713,7 +1757,7 @@
     },
     {
      "id": "row1",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       258,
@@ -1736,7 +1780,7 @@
     },
     {
      "id": "row2",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       322,
@@ -1759,7 +1803,7 @@
     },
     {
      "id": "row3",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       386,
@@ -1949,7 +1993,7 @@
    "name": "Step → next step",
    "when": "A step is answered right.",
    "exits": "The step's words fade from 100% to 0 where they stand (360 ms).",
-   "enters": "Step 1's number gives way to a tick, drawn on its dot. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. Halfway through, the next step's words rise 10 px into place as they fade from 0 to 100% over the same 360 ms, so the two lines overlap by half and read as one change; the step's answers rise in after them, never from the side. The picture stays where it is, or glides between the centre (a step with nothing beside it) and the left (a step with answers), 600 ms.",
+   "enters": "Step 1's number gives way to a tick, drawn on its dot, and its outcome rises in under its name (16 / 700, 360 ms); the rows under it move down 20 px a line to make room. The white current tile glides down to the next row on its own, with no number on it (600 ms, the morph curve); once it lands, step 2's number turns purple. Halfway through, the next step's words rise 10 px into place as they fade from 0 to 100% over the same 360 ms, so the two lines overlap by half and read as one change; the step's answers rise in after them, never from the side. The picture stays where it is, or glides between the centre (a step with nothing beside it) and the left (a step with answers), 600 ms.",
    "delight": "The tick draws itself; the card glides, it never jumps.",
    "els": [
     {
@@ -1999,8 +2043,8 @@
      "c": ""
     },
     {
-     "id": "row1",
-     "k": "step",
+     "id": "m1",
+     "k": "mask",
      "a": [
       16,
       258,
@@ -2010,20 +2054,43 @@
      ],
      "b": [
       16,
-      258,
+      298,
+      224,
+      56,
+      0
+     ],
+     "d": 120,
+     "t": 450,
+     "e": "morph",
+     "txt": "Step 2",
+     "c": ""
+    },
+    {
+     "id": "row1",
+     "k": "step",
+     "a": [
+      16,
+      298,
+      224,
+      56,
+      0
+     ],
+     "b": [
+      16,
+      298,
       224,
       56,
       1
      ],
-     "d": 0,
-     "t": 0,
+     "d": 560,
+     "t": 260,
      "e": "out",
      "txt": "Step 2",
      "c": ""
     },
     {
      "id": "row2",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       322,
@@ -2033,20 +2100,20 @@
      ],
      "b": [
       16,
-      322,
+      362,
       224,
       56,
       1
      ],
-     "d": 0,
-     "t": 0,
-     "e": "out",
+     "d": 120,
+     "t": 600,
+     "e": "morph",
      "txt": "Step 3",
      "c": ""
     },
     {
      "id": "row3",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
       386,
@@ -2056,14 +2123,14 @@
      ],
      "b": [
       16,
-      386,
+      426,
       224,
       56,
       1
      ],
-     "d": 0,
-     "t": 0,
-     "e": "out",
+     "d": 120,
+     "t": 600,
+     "e": "morph",
      "txt": "Step 4",
      "c": ""
     },
@@ -2079,7 +2146,7 @@
      ],
      "b": [
       16,
-      258,
+      298,
       224,
       56,
       1
@@ -2279,14 +2346,14 @@
      "k": "badge",
      "a": [
       16,
-      258,
+      298,
       224,
       56,
       0
      ],
      "b": [
       16,
-      258,
+      298,
       224,
       56,
       1
@@ -2296,16 +2363,39 @@
      "e": "out",
      "txt": "2",
      "c": ""
+    },
+    {
+     "id": "o1",
+     "k": "outc",
+     "a": [
+      62,
+      246,
+      178,
+      40,
+      0
+     ],
+     "b": [
+      62,
+      234,
+      178,
+      40,
+      1
+     ],
+     "d": 240,
+     "t": 360,
+     "e": "out",
+     "txt": "The cut runs from A to D.",
+     "c": ""
     }
    ],
-   "ms": "words out 360 · words in 360, starting 180 in · number out 200 · tick 320 · tile glide 600 · new number 260, as the tile lands"
+   "ms": "words out 360 · words in 360, starting 180 in · number out 200 · tick 320 · tile glide 600 · new number 260, as the tile lands · outcome 360, 240 in"
   },
   {
    "id": "T.4",
    "name": "Step by step → See it done",
    "when": "The child taps See it done, or a step's tries run out.",
    "exits": "The step list column drifts left and fades (260 ms, 40 px); the step's card drifts right and fades (32 px). The label fades.",
-   "enters": "One morph: the picture glides into the card's left half (750 ms). Only the navigators come in, from outside the edges (48 px, 600 ms). The text column comes in from the right (64 px) with Let's see how it's done. The dots rise at the foot. The label rises as See it done. The buttons keep their places; their labels fade over to Try it now and Skip.",
+   "enters": "One morph: the picture glides into the visual column, the right 60% between the arrows (750 ms). The label rises as See it done, and Let's see how it's done rises in under it, in the step column; no steps are listed yet. The next arrow comes in from outside the right edge (48 px). The buttons keep their places; their labels fade over to Try it now and Skip.",
    "delight": "Mock C's border flash round row 2, as on every change of form.",
    "els": [
     {
@@ -2336,14 +2426,14 @@
      "k": "cur",
      "a": [
       16,
-      258,
+      298,
       224,
       56,
       1
      ],
      "b": [
       -24,
-      258,
+      298,
       224,
       56,
       0
@@ -2405,14 +2495,14 @@
      "k": "step",
      "a": [
       16,
-      258,
+      298,
       224,
       56,
       1
      ],
      "b": [
       -24,
-      258,
+      298,
       224,
       56,
       0
@@ -2425,17 +2515,17 @@
     },
     {
      "id": "row2",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
-      322,
+      362,
       224,
       56,
       1
      ],
      "b": [
       -24,
-      322,
+      362,
       224,
       56,
       0
@@ -2448,17 +2538,17 @@
     },
     {
      "id": "row3",
-     "k": "step",
+     "k": "mask",
      "a": [
       16,
-      386,
+      426,
       224,
       56,
       1
      ],
      "b": [
       -24,
-      386,
+      426,
       224,
       56,
       0
@@ -2526,10 +2616,10 @@
       1
      ],
      "b": [
-      88,
-      194,
-      544,
-      478,
+      542,
+      162,
+      650,
+      542,
       1
      ],
      "d": 0,
@@ -2542,14 +2632,14 @@
      "id": "lab2",
      "k": "label",
      "a": [
-      16,
+      88,
       178,
       120,
       16,
       0
      ],
      "b": [
-      16,
+      88,
       162,
       120,
       16,
@@ -2559,98 +2649,6 @@
      "t": 600,
      "e": "out",
      "txt": "● See it done",
-     "c": ""
-    },
-    {
-     "id": "arL",
-     "k": "arrow",
-     "a": [
-      -32,
-      405,
-      56,
-      56,
-      0
-     ],
-     "b": [
-      16,
-      405,
-      56,
-      56,
-      1
-     ],
-     "d": 300,
-     "t": 600,
-     "e": "out",
-     "txt": "‹",
-     "c": ""
-    },
-    {
-     "id": "arR",
-     "k": "arrow",
-     "a": [
-      1256,
-      405,
-      56,
-      56,
-      0
-     ],
-     "b": [
-      1208,
-      405,
-      56,
-      56,
-      1
-     ],
-     "d": 300,
-     "t": 600,
-     "e": "out",
-     "txt": "›",
-     "c": ""
-    },
-    {
-     "id": "txt",
-     "k": "ptext",
-     "a": [
-      984,
-      442,
-      0,
-      0,
-      0
-     ],
-     "b": [
-      920,
-      442,
-      0,
-      0,
-      1
-     ],
-     "d": 300,
-     "t": 600,
-     "e": "out",
-     "txt": "Let's see how it's done.",
-     "c": ""
-    },
-    {
-     "id": "dots",
-     "k": "dots2",
-     "a": [
-      590,
-      708,
-      20,
-      8,
-      0
-     ],
-     "b": [
-      590,
-      692,
-      20,
-      8,
-      1
-     ],
-     "d": 400,
-     "t": 600,
-     "e": "out",
-     "txt": "",
      "c": ""
     },
     {
@@ -2721,33 +2719,102 @@
      "e": "morph",
      "txt": "See it done|Skip",
      "c": ""
+    },
+    {
+     "id": "o1",
+     "k": "outc",
+     "a": [
+      62,
+      234,
+      178,
+      40,
+      1
+     ],
+     "b": [
+      22,
+      234,
+      178,
+      40,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "The cut runs from A to D.",
+     "c": ""
+    },
+    {
+     "id": "arR",
+     "k": "arrow",
+     "a": [
+      1256,
+      405,
+      56,
+      56,
+      0
+     ],
+     "b": [
+      1208,
+      405,
+      56,
+      56,
+      1
+     ],
+     "d": 300,
+     "t": 600,
+     "e": "out",
+     "txt": "›",
+     "c": ""
+    },
+    {
+     "id": "txt",
+     "k": "sline",
+     "a": [
+      88,
+      210,
+      422,
+      34,
+      0
+     ],
+     "b": [
+      88,
+      194,
+      422,
+      34,
+      1
+     ],
+     "d": 300,
+     "t": 600,
+     "e": "out",
+     "txt": "Let's see how it's done.",
+     "c": ""
     }
    ],
-   "ms": "leave 260 · picture morph 750 · navigators 600 from outside · text 600 from the right · dots 600 · border flash 1200"
+   "ms": "leave 260 · picture morph 750 · label and line 600, rising 16 · arrow 600 from outside · border flash 1200"
   },
   {
    "id": "T.5",
-   "name": "See it done: card → card",
+   "name": "See it done: a step is added, then its outcome",
    "when": "The child taps the next arrow.",
-   "exits": "The last card's tile turns grey (260 ms); its line fades where it stands.",
-   "enters": "The part being read lights up behind its words in the question, and the rest of the question fades to 30%. The card's number lifts out of those words and flies into the new tile (700 ms, the morph curve; Books SEE.16) while the tile rises in under the last one. The new line comes in from the right (64 px). The dot bar glides to the next dot (420 ms).",
-   "delight": "The number's flight from the question into its tile: the fact is seen being taken from the question.",
+   "exits": "Nothing leaves. The steps already done stay where they are, with their outcomes.",
+   "enters": "The part of the question this step is about lights up, and the rest fades to 30%. The new step's line rises in under the last one as the current step (600 ms). The picture then shows the step happening: here, the cut draws itself (600 ms). When it is done, the tick draws and the outcome rises in under the step's name (360 ms). A sub-step does the same inside its step; the step's own outcome comes after its last sub-step.",
+   "delight": "The child sees it happen on the picture first, then reads what came of it.",
    "els": [
     {
      "id": "pic",
      "k": "pic",
      "a": [
-      88,
-      194,
-      544,
-      478,
+      542,
+      162,
+      650,
+      542,
       1
      ],
      "b": [
-      88,
-      194,
-      544,
-      478,
+      542,
+      162,
+      650,
+      542,
       1
      ],
      "d": 0,
@@ -2780,116 +2847,254 @@
      "c": ""
     },
     {
-     "id": "tile1",
-     "k": "tile",
+     "id": "x1",
+     "k": "box",
      "a": [
-      648,
+      88,
       194,
-      544,
-      96,
+      422,
+      72,
       1
      ],
      "b": [
-      648,
+      88,
       194,
-      544,
-      96,
-      0.45
+      422,
+      72,
+      1
      ],
      "d": 0,
-     "t": 260,
-     "e": "in",
-     "txt": "6|dots on the edge",
+     "t": 0,
+     "e": "out",
+     "txt": "",
      "c": ""
     },
     {
-     "id": "tile2",
-     "k": "tile",
+     "id": "r1",
+     "k": "srow",
      "a": [
-      648,
+      88,
+      194,
+      422,
+      52,
+      1
+     ],
+     "b": [
+      88,
+      194,
+      422,
+      52,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "1|Find the dots on the edge",
+     "c": ""
+    },
+    {
+     "id": "k1",
+     "k": "tick",
+     "a": [
+      100,
+      208,
+      24,
+      24,
+      1
+     ],
+     "b": [
+      100,
+      208,
+      24,
+      24,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o1",
+     "k": "outc",
+     "a": [
+      134,
+      230,
+      364,
+      20,
+      1
+     ],
+     "b": [
+      134,
+      230,
+      364,
+      20,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "6 dots sit round the edge.",
+     "c": ""
+    },
+    {
+     "id": "x2",
+     "k": "box",
+     "a": [
+      88,
+      290,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      274,
+      422,
+      52,
+      1
+     ],
+     "d": 120,
+     "t": 600,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "c2",
+     "k": "acc",
+     "a": [
+      88,
+      290,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      274,
+      422,
+      52,
+      1
+     ],
+     "d": 120,
+     "t": 600,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "g2",
+     "k": "cov",
+     "a": [
+      88,
+      274,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      274,
+      422,
+      72,
+      1
+     ],
+     "d": 1400,
+     "t": 360,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "r2",
+     "k": "srow",
+     "a": [
+      88,
+      290,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      274,
+      422,
+      52,
+      1
+     ],
+     "d": 120,
+     "t": 600,
+     "e": "out",
+     "txt": "2|Make one straight cut",
+     "c": ""
+    },
+    {
+     "id": "k2",
+     "k": "tick",
+     "a": [
+      100,
+      288,
+      24,
+      24,
+      0
+     ],
+     "b": [
+      100,
+      288,
+      24,
+      24,
+      1
+     ],
+     "d": 1400,
+     "t": 320,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o2",
+     "k": "outc",
+     "a": [
+      134,
       322,
-      544,
-      96,
-      0
-     ],
-     "b": [
-      648,
-      306,
-      544,
-      96,
-      1
-     ],
-     "d": 300,
-     "t": 600,
-     "e": "out",
-     "txt": "|straight cut",
-     "c": ""
-    },
-    {
-     "id": "l1",
-     "k": "ptext",
-     "a": [
-      920,
-      628,
-      0,
-      0,
-      1
-     ],
-     "b": [
-      920,
-      628,
-      0,
-      0,
-      0
-     ],
-     "d": 0,
-     "t": 260,
-     "e": "in",
-     "txt": "6 dots round the edge",
-     "c": ""
-    },
-    {
-     "id": "l2",
-     "k": "ptext",
-     "a": [
-      984,
-      628,
-      0,
-      0,
-      0
-     ],
-     "b": [
-      920,
-      628,
-      0,
-      0,
-      1
-     ],
-     "d": 400,
-     "t": 600,
-     "e": "out",
-     "txt": "One straight cut",
-     "c": ""
-    },
-    {
-     "id": "bar",
-     "k": "dots2",
-     "a": [
-      610,
-      692,
+      364,
       20,
-      8,
+      0
+     ],
+     "b": [
+      134,
+      310,
+      364,
+      20,
+      1
+     ],
+     "d": 1480,
+     "t": 360,
+     "e": "out",
+     "txt": "The cut runs from A to D.",
+     "c": ""
+    },
+    {
+     "id": "cut",
+     "k": "cut",
+     "a": [
+      865,
+      216,
+      4,
+      0,
       1
      ],
      "b": [
-      630,
-      692,
-      20,
-      8,
+      865,
+      216,
+      4,
+      434,
       1
      ],
-     "d": 200,
-     "t": 420,
+     "d": 700,
+     "t": 600,
      "e": "morph",
      "txt": "",
      "c": ""
@@ -2944,14 +3149,14 @@
      "id": "lab",
      "k": "label",
      "a": [
-      16,
+      88,
       162,
       120,
       16,
       1
      ],
      "b": [
-      16,
+      88,
       162,
       120,
       16,
@@ -3008,56 +3213,33 @@
      "e": "out",
      "txt": "Skip",
      "c": ""
-    },
-    {
-     "id": "fly",
-     "k": "fly",
-     "a": [
-      0,
-      0,
-      30,
-      0,
-      0
-     ],
-     "b": [
-      680,
-      346,
-      44,
-      0,
-      1
-     ],
-     "d": 280,
-     "t": 700,
-     "e": "morph",
-     "txt": "1",
-     "c": ""
     }
    ],
-   "ms": "grey 260 · highlight 300 · tile 600 · number flight 700 · line 600 · dot bar 420"
+   "ms": "highlight 300 · step line 600 · picture 600, 700 in · tick 320, 1400 in · outcome 360, 1480 in"
   },
   {
    "id": "T.6",
-   "name": "See it done: the last card builds the answer",
-   "when": "The last card arrives.",
-   "exits": "The highlight clears and the whole question comes back to full strength; the tiles fade where they stand, one after another (260 ms, 60 ms apart).",
-   "enters": "The answer arrives in their space and settles at hero size (600 ms). The line gives the answer in words, coming in from the right.",
-   "delight": "Mock C's border flash plays once round the built answer: a crisp purple border that softens as its glow ring spreads out and fades, with a band of light sweeping across.",
+   "name": "See it done: the last step gives the answer",
+   "when": "The last step arrives.",
+   "exits": "The highlight clears and the whole question comes back to full strength (260 ms).",
+   "enters": "The last step's line rises in as the others did, and the picture shows it. Its outcome is the answer, in words. The next arrow gives way to replay.",
+   "delight": "Mock C's border flash plays once round the visual column as the answer is reached.",
    "els": [
     {
      "id": "pic",
      "k": "pic",
      "a": [
-      88,
-      194,
-      544,
-      478,
+      542,
+      162,
+      650,
+      542,
       1
      ],
      "b": [
-      88,
-      194,
-      544,
-      478,
+      542,
+      162,
+      650,
+      542,
       1
      ],
      "d": 0,
@@ -3093,17 +3275,17 @@
      "id": "cut",
      "k": "cut",
      "a": [
-      358,
-      234,
+      865,
+      216,
       4,
-      398,
+      434,
       1
      ],
      "b": [
-      358,
-      234,
+      865,
+      216,
       4,
-      398,
+      434,
       1
      ],
      "d": 0,
@@ -3113,141 +3295,325 @@
      "c": ""
     },
     {
-     "id": "tile1",
-     "k": "tile",
+     "id": "x1",
+     "k": "box",
      "a": [
-      648,
+      88,
       194,
-      544,
-      96,
-      0.45
+      422,
+      72,
+      1
      ],
      "b": [
-      648,
+      88,
       194,
-      544,
-      96,
-      0
+      422,
+      72,
+      1
      ],
      "d": 0,
-     "t": 260,
-     "e": "in",
-     "txt": "6|dots on the edge",
-     "c": ""
-    },
-    {
-     "id": "tile2",
-     "k": "tile",
-     "a": [
-      648,
-      306,
-      544,
-      96,
-      0.45
-     ],
-     "b": [
-      648,
-      306,
-      544,
-      96,
-      0
-     ],
-     "d": 60,
-     "t": 260,
-     "e": "in",
-     "txt": "1|straight cut",
-     "c": ""
-    },
-    {
-     "id": "hero",
-     "k": "hero",
-     "a": [
-      740,
-      250,
-      360,
-      226,
-      0
-     ],
-     "b": [
-      728,
-      240,
-      384,
-      240,
-      1
-     ],
-     "d": 260,
-     "t": 600,
-     "e": "out",
-     "txt": "3 + 3",
-     "c": ""
-    },
-    {
-     "id": "fx",
-     "k": "fx",
-     "a": [
-      712,
-      224,
-      416,
-      272,
-      1
-     ],
-     "b": [
-      712,
-      224,
-      416,
-      272,
-      1
-     ],
-     "d": 500,
-     "t": 1200,
+     "t": 0,
      "e": "out",
      "txt": "",
      "c": ""
     },
     {
-     "id": "l2",
-     "k": "ptext",
+     "id": "r1",
+     "k": "srow",
      "a": [
-      984,
-      628,
-      0,
-      0,
-      0
-     ],
-     "b": [
-      920,
-      628,
-      0,
-      0,
-      1
-     ],
-     "d": 500,
-     "t": 600,
-     "e": "out",
-     "txt": "A cut from A to D makes halves",
-     "c": ""
-    },
-    {
-     "id": "bar",
-     "k": "dots2",
-     "a": [
-      650,
-      692,
-      20,
-      8,
+      88,
+      194,
+      422,
+      52,
       1
      ],
      "b": [
-      670,
-      692,
-      20,
-      8,
+      88,
+      194,
+      422,
+      52,
       1
      ],
      "d": 0,
-     "t": 420,
-     "e": "morph",
+     "t": 0,
+     "e": "out",
+     "txt": "1|Find the dots on the edge",
+     "c": ""
+    },
+    {
+     "id": "k1",
+     "k": "tick",
+     "a": [
+      100,
+      208,
+      24,
+      24,
+      1
+     ],
+     "b": [
+      100,
+      208,
+      24,
+      24,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
      "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o1",
+     "k": "outc",
+     "a": [
+      134,
+      230,
+      364,
+      20,
+      1
+     ],
+     "b": [
+      134,
+      230,
+      364,
+      20,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "6 dots sit round the edge.",
+     "c": ""
+    },
+    {
+     "id": "x2",
+     "k": "box",
+     "a": [
+      88,
+      274,
+      422,
+      72,
+      1
+     ],
+     "b": [
+      88,
+      274,
+      422,
+      72,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "r2",
+     "k": "srow",
+     "a": [
+      88,
+      274,
+      422,
+      52,
+      1
+     ],
+     "b": [
+      88,
+      274,
+      422,
+      52,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "2|Make one straight cut",
+     "c": ""
+    },
+    {
+     "id": "k2",
+     "k": "tick",
+     "a": [
+      100,
+      288,
+      24,
+      24,
+      1
+     ],
+     "b": [
+      100,
+      288,
+      24,
+      24,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o2",
+     "k": "outc",
+     "a": [
+      134,
+      310,
+      364,
+      20,
+      1
+     ],
+     "b": [
+      134,
+      310,
+      364,
+      20,
+      1
+     ],
+     "d": 0,
+     "t": 0,
+     "e": "out",
+     "txt": "The cut runs from A to D.",
+     "c": ""
+    },
+    {
+     "id": "x3",
+     "k": "box",
+     "a": [
+      88,
+      370,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      354,
+      422,
+      52,
+      1
+     ],
+     "d": 120,
+     "t": 600,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "c3",
+     "k": "acc",
+     "a": [
+      88,
+      370,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      354,
+      422,
+      52,
+      1
+     ],
+     "d": 120,
+     "t": 600,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "g3",
+     "k": "cov",
+     "a": [
+      88,
+      354,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      354,
+      422,
+      72,
+      1
+     ],
+     "d": 1000,
+     "t": 360,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "r3",
+     "k": "srow",
+     "a": [
+      88,
+      370,
+      422,
+      52,
+      0
+     ],
+     "b": [
+      88,
+      354,
+      422,
+      52,
+      1
+     ],
+     "d": 120,
+     "t": 600,
+     "e": "out",
+     "txt": "3|Count the dots on each side",
+     "c": ""
+    },
+    {
+     "id": "k3",
+     "k": "tick",
+     "a": [
+      100,
+      368,
+      24,
+      24,
+      0
+     ],
+     "b": [
+      100,
+      368,
+      24,
+      24,
+      1
+     ],
+     "d": 1000,
+     "t": 320,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o3",
+     "k": "outc",
+     "a": [
+      134,
+      402,
+      364,
+      20,
+      0
+     ],
+     "b": [
+      134,
+      390,
+      364,
+      20,
+      1
+     ],
+     "d": 1080,
+     "t": 360,
+     "e": "out",
+     "txt": "3 and 3: the cut makes halves.",
      "c": ""
     },
     {
@@ -3274,17 +3640,86 @@
      "c": ""
     },
     {
+     "id": "arR",
+     "k": "arrow",
+     "a": [
+      1208,
+      405,
+      56,
+      56,
+      1
+     ],
+     "b": [
+      1208,
+      405,
+      56,
+      56,
+      0
+     ],
+     "d": 1000,
+     "t": 260,
+     "e": "in",
+     "txt": "›",
+     "c": ""
+    },
+    {
+     "id": "rep",
+     "k": "arrow",
+     "a": [
+      1208,
+      405,
+      56,
+      56,
+      0
+     ],
+     "b": [
+      1208,
+      405,
+      56,
+      56,
+      1
+     ],
+     "d": 1200,
+     "t": 260,
+     "e": "out",
+     "txt": "↻",
+     "c": ""
+    },
+    {
+     "id": "fx",
+     "k": "fx",
+     "a": [
+      526,
+      154,
+      674,
+      558,
+      1
+     ],
+     "b": [
+      526,
+      154,
+      674,
+      558,
+      1
+     ],
+     "d": 1080,
+     "t": 1200,
+     "e": "out",
+     "txt": "",
+     "c": ""
+    },
+    {
      "id": "lab",
      "k": "label",
      "a": [
-      16,
+      88,
       162,
       120,
       16,
       1
      ],
      "b": [
-      16,
+      88,
       162,
       120,
       16,
@@ -3343,13 +3778,13 @@
      "c": ""
     }
    ],
-   "ms": "tiles out 260, 60 apart · answer 600 · line 600 · border flash 1200"
+   "ms": "highlight out 260 · step line 600 · tick 320, 1000 in · outcome 360, 1080 in · border flash 1200, 1080 in"
   },
   {
    "id": "T.7",
    "name": "Try it now → On your own",
    "when": "The child taps Try it now (from See it done or Step by step).",
-   "exits": "The navigators drift out past the edges and fade, the text column drifts right and fades, the dots and the cut fade (260 ms).",
+   "exits": "The step column drifts left and fades (260 ms, 40 px), as Step by step's does. The arrows drift out past the edges and fade; the cut fades.",
    "enters": "One morph: the picture glides back to its On your own place (750 ms), clean. The question's highlight clears. The buttons keep their places; their labels fade over to Submit and Skip. On a question with answers, they rise in one after another (50 ms apart).",
    "delight": "Mock C's border flash round row 2: a fresh start.",
    "els": [
@@ -3357,17 +3792,17 @@
      "id": "cut",
      "k": "cut",
      "a": [
-      358,
-      234,
+      865,
+      216,
       4,
-      398,
+      434,
       1
      ],
      "b": [
-      358,
-      234,
+      865,
+      216,
       4,
-      398,
+      434,
       0
      ],
      "d": 0,
@@ -3380,10 +3815,10 @@
      "id": "pic",
      "k": "pic",
      "a": [
-      88,
-      194,
-      544,
-      478,
+      542,
+      162,
+      650,
+      542,
       1
      ],
      "b": [
@@ -3400,49 +3835,279 @@
      "c": ""
     },
     {
-     "id": "txt",
-     "k": "ptext",
+     "id": "x1",
+     "k": "box",
      "a": [
-      920,
-      628,
-      0,
-      0,
+      88,
+      194,
+      422,
+      72,
       1
      ],
      "b": [
-      952,
-      628,
-      0,
-      0,
+      48,
+      194,
+      422,
+      72,
       0
      ],
      "d": 0,
      "t": 260,
      "e": "in",
-     "txt": "A cut from A to D makes halves",
+     "txt": "",
      "c": ""
     },
     {
-     "id": "hero",
-     "k": "hero",
+     "id": "r1",
+     "k": "srow",
      "a": [
-      728,
-      240,
-      384,
-      240,
+      88,
+      194,
+      422,
+      52,
       1
      ],
      "b": [
-      760,
-      240,
-      384,
-      240,
+      48,
+      194,
+      422,
+      52,
       0
      ],
      "d": 0,
      "t": 260,
      "e": "in",
-     "txt": "3 + 3",
+     "txt": "1|Find the dots on the edge",
+     "c": ""
+    },
+    {
+     "id": "k1",
+     "k": "tick",
+     "a": [
+      100,
+      208,
+      24,
+      24,
+      1
+     ],
+     "b": [
+      60,
+      208,
+      24,
+      24,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o1",
+     "k": "outc",
+     "a": [
+      134,
+      230,
+      364,
+      20,
+      1
+     ],
+     "b": [
+      94,
+      230,
+      364,
+      20,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "6 dots sit round the edge.",
+     "c": ""
+    },
+    {
+     "id": "x2",
+     "k": "box",
+     "a": [
+      88,
+      274,
+      422,
+      72,
+      1
+     ],
+     "b": [
+      48,
+      274,
+      422,
+      72,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "r2",
+     "k": "srow",
+     "a": [
+      88,
+      274,
+      422,
+      52,
+      1
+     ],
+     "b": [
+      48,
+      274,
+      422,
+      52,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "2|Make one straight cut",
+     "c": ""
+    },
+    {
+     "id": "k2",
+     "k": "tick",
+     "a": [
+      100,
+      288,
+      24,
+      24,
+      1
+     ],
+     "b": [
+      60,
+      288,
+      24,
+      24,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o2",
+     "k": "outc",
+     "a": [
+      134,
+      310,
+      364,
+      20,
+      1
+     ],
+     "b": [
+      94,
+      310,
+      364,
+      20,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "The cut runs from A to D.",
+     "c": ""
+    },
+    {
+     "id": "x3",
+     "k": "box",
+     "a": [
+      88,
+      354,
+      422,
+      72,
+      1
+     ],
+     "b": [
+      48,
+      354,
+      422,
+      72,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "r3",
+     "k": "srow",
+     "a": [
+      88,
+      354,
+      422,
+      52,
+      1
+     ],
+     "b": [
+      48,
+      354,
+      422,
+      52,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "3|Count the dots on each side",
+     "c": ""
+    },
+    {
+     "id": "k3",
+     "k": "tick",
+     "a": [
+      100,
+      368,
+      24,
+      24,
+      1
+     ],
+     "b": [
+      60,
+      368,
+      24,
+      24,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "",
+     "c": ""
+    },
+    {
+     "id": "o3",
+     "k": "outc",
+     "a": [
+      134,
+      390,
+      364,
+      20,
+      1
+     ],
+     "b": [
+      94,
+      390,
+      364,
+      20,
+      0
+     ],
+     "d": 0,
+     "t": 260,
+     "e": "in",
+     "txt": "3 and 3: the cut makes halves.",
      "c": ""
     },
     {
@@ -3469,40 +4134,40 @@
      "c": ""
     },
     {
-     "id": "dots",
-     "k": "dots2",
+     "id": "rep",
+     "k": "arrow",
      "a": [
-      670,
-      692,
-      20,
-      8,
+      1208,
+      405,
+      56,
+      56,
       1
      ],
      "b": [
-      670,
-      700,
-      20,
-      8,
+      1248,
+      405,
+      56,
+      56,
       0
      ],
      "d": 0,
      "t": 260,
      "e": "in",
-     "txt": "",
+     "txt": "↻",
      "c": ""
     },
     {
      "id": "lab",
      "k": "label",
      "a": [
-      16,
+      88,
       162,
       120,
       16,
       1
      ],
      "b": [
-      16,
+      88,
       162,
       120,
       16,
@@ -3610,7 +4275,7 @@
   },
   {
    "k": "What comes, comes from outside",
-   "rule": "A new piece arrives once, already at its final size, from outside its place: the step list slides up, content beside the picture comes in from the right (64 px), the navigators from beyond the edges (48 px), answers and labels rise (16 px). 600 ms, cubic-bezier(.2,.8,.2,1), starting 120–400 ms into the morph. Inside a form (step to step) nothing comes from the side: the old words fade where they stand and, halfway through, the new words rise 10 px as they fade in, both over the same 360 ms; the answers rise in after them (Hithesh, 28 Dec).",
+   "rule": "A new piece arrives once, already at its final size, from outside its place: the step list slides up, content beside the picture comes in from the right (64 px), See it done's arrows from beyond the edges (48 px), answers, labels, step lines and outcomes rise (16 px). 600 ms, cubic-bezier(.2,.8,.2,1), starting 120–400 ms into the morph. Inside a form (step to step) nothing comes from the side: the old words fade where they stand and, halfway through, the new words rise 10 px as they fade in, both over the same 360 ms; the answers rise in after them (Hithesh, 28 Dec).",
    "s": "lock"
   },
   {
@@ -3625,7 +4290,7 @@
   },
   {
    "k": "The border flash",
-   "rule": "Every change of form plays Mock C's .fx once, with its own keyframes: a 3 px purple (#7950f2) border forms round row 2, softens to 1 px while its glow ring spreads 36 px out and fades, then the whole flash fades; a band of white light sweeps across in the first second (1.2 s in all). Inside a form it does not play, except once round the built answer (T.6).",
+   "rule": "Every change of form plays Mock C's .fx once, with its own keyframes: a 3 px purple (#7950f2) border forms round row 2, softens to 1 px while its glow ring spreads 36 px out and fades, then the whole flash fades; a band of white light sweeps across in the first second (1.2 s in all). Inside a form it does not play, except once round the visual column when the answer is reached (T.6).",
    "s": "lock"
   },
   {
@@ -3759,7 +4424,8 @@
   },
   {
    "d": "25 Dec 2026",
-   "t": "See it done card split 50 / 50: picture and text column (Hithesh)."
+   "t": "See it done card split 50 / 50: picture and text column (Hithesh).",
+   "x": 1
   },
   {
    "d": "25 Dec 2026",
@@ -3767,7 +4433,8 @@
   },
   {
    "d": "25 Dec 2026",
-   "t": "See it done keeps Books' fact tiles (value + words on a tinted tile) and gains a working area for calculations (SID.3) (Hithesh)."
+   "t": "See it done keeps Books' fact tiles (value + words on a tinted tile) and gains a working area for calculations (SID.3) (Hithesh).",
+   "x": 1
   },
   {
    "d": "26 Dec 2026",
@@ -3820,6 +4487,26 @@
   {
    "d": "30 Dec 2026",
    "t": "Step list: steps not reached are masked until reached; a step can have sub-steps (a, b, c) under a part, joined by a line; a finished part folds into one done row with a dropdown that shows its sub-steps. Done and current rows now carry a stroke, as in the new step-list design (Hithesh)."
+  },
+  {
+   "d": "31 Dec 2026",
+   "t": "Step outcome: every finished step and sub-step carries one simple statement of what was done in it, under its name, first set at 12 / 700 (--cc-micro). A sub-step's covers the sub-step, a step's covers the whole step (Hithesh)."
+  },
+  {
+   "d": "31 Dec 2026",
+   "t": "See it done redrawn close to Step by step: no instruction card and no answer panel; steps on the left at 40%, the visual explanation on the right at 60%, in every layout. No masked steps ahead: a line is added as each step or sub-step starts, and its outcome when it is done. Replaces the 50 / 50 card, the fact tiles and the card's line of 25 Dec (Hithesh)."
+  },
+  {
+   "d": "31 Dec 2026",
+   "t": "The Guided Retry storyboard page is removed; this page is the only place to look for layout (Hithesh)."
+  },
+  {
+   "d": "31 Dec 2026",
+   "t": "Step outcomes go up to label, 16 / 700 (--cc-label); 12 was too small to read (Hithesh)."
+  },
+  {
+   "d": "31 Dec 2026",
+   "t": "See it done's back and next arrows sit at the far left and far right of row 2; the 40 / 60 split sits between them (Hithesh)."
   }
  ]
 }</script>
@@ -3852,6 +4539,24 @@
   function DV(x,y1,y2,l,side){ var m=(y1+y2)/2; l=(y2-y1)<=16 ? (l?l+' · ':'')+(y2-y1)+' px' : (l?l+' · ':'')+PHt(y2-y1); return '<g class="dim"><line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/><line x1="'+(x-7)+'" y1="'+y1+'" x2="'+(x+7)+'" y2="'+y1+'"/><line x1="'+(x-7)+'" y1="'+y2+'" x2="'+(x+7)+'" y2="'+y2+'"/>'+T((side==='l'||side==='lt')?x-10:x+10,side==='lt'?y1+40:m+7,l,'dl',null,(side==='l'||side==='lt')?'end':'start')+'</g>'; }
   function PIC(x,y,w,h,lab){ return '<g class="phpic"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8"/><line x1="'+x+'" y1="'+y+'" x2="'+(x+w)+'" y2="'+(y+h)+'"/><line x1="'+(x+w)+'" y1="'+y+'" x2="'+x+'" y2="'+(y+h)+'"/></g>'+T(x+w/2,y+h/2-14,lab,'pl',null,'middle'); }
   function ROWS(parts,sid){ return DV(1262,0,146,'row 1','l') + DV(1262,146,720,'row 2',sid?'lt':'l') + (parts ? '' : DH(0,1280,700,'rows full width, no gap between them')) + DV(1150,0,16,'padding','l') + DH(0,16,60,'') + DH(0,16,600,'') + DV(40,146,162,'padding') ; }
+  /* step rows, as Step by step: n number, t name lines, o outcome lines (16 / 700), c current, m masked, sub sub-steps */
+  function LIST(x,y,w,rows){
+    var r='';
+    function H(q){ return q.m ? 52 : 12 + 20*q.t.length + (q.o?20*q.o.length:0) + 20; }
+    function ROW(q,x,y,w,plain){ var h=H(q), done=!!q.o;
+      if(q.m) return '<rect class="mask" x="'+x+'" y="'+y+'" width="'+w+'" height="52" rx="10"/><circle class="opt" cx="'+(x+24)+'" cy="'+(y+26)+'" r="12"/>' + T(x+24,y+31,String(q.n),'st',14,'middle') + '<rect class="bar" x="'+(x+46)+'" y="'+(y+21)+'" width="92" height="10" rx="5"/>';
+      var g = plain ? '' : '<rect class="'+(q.c?'rowc':'rowd')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/>';
+      g += done ? '<circle class="tk" cx="'+(x+24)+'" cy="'+(y+26)+'" r="12"/><path d="M'+(x+18)+' '+(y+26)+'l4 5 8-10" style="fill:none;stroke:#fff;stroke-width:2.5"/>' : '<circle class="'+(q.c||q.sub?'badge':'opt')+'" cx="'+(x+24)+'" cy="'+(y+26)+'" r="12"/>' + T(x+24,y+31,String(q.n),q.c||q.sub?'bl':'st',14,'middle');
+      q.t.forEach(function(l,i){ g += T(x+46,y+31+i*20,l,'st'); });
+      (q.o||[]).forEach(function(l,i){ g += T(x+46,y+31+q.t.length*20+i*20,l,'oc'); });
+      return g; }
+    rows.forEach(function(q){
+      if(!q.sub){ r += ROW(q,x,y,w); y += H(q)+8; return; }
+      var y0=y+52, inner=''; q.sub.forEach(function(b){ inner += ROW(b,x+8,y0,w-16); y0 += H(b)+8; });
+      r += '<rect class="rowd" x="'+x+'" y="'+y+'" width="'+w+'" height="'+(y0-y)+'" rx="10"/>' + ROW(q,x,y,w,1) + inner; y = y0+8; });
+    return r; }
+  /* a dimension with its own words, for shares that are not of the whole canvas */
+  function DM(x1,x2,y,l){ return '<g class="dim"><line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><line x1="'+x1+'" y1="'+(y-7)+'" x2="'+x1+'" y2="'+(y+7)+'"/><line x1="'+x2+'" y1="'+(y-7)+'" x2="'+x2+'" y2="'+(y+7)+'"/>'+T((x1+x2)/2,y-8,l,'dl',null,'middle')+'</g>'; }
   function PH(id){
     var r = Q();
     if(id==='OYO.1'){ r += OPTS(461,316,4) + DH(461,819,304,'option') + DV(835,316,364,'option min') + DV(835,364,378,'apart') + DH(16,1264,184,'answer area (' + PHt(542) + ' tall) · answer centred both ways') + T(640,620,'Option: Chapter 15 sizes, in canvas units (scale with the canvas)','note',null,'middle'); }
@@ -3864,37 +4569,35 @@
     if(id==='OYO.4'){ r += PIC(16,162,480,542,'Question picture') + T(548,200,'(a)  Part A question','qt') + OPTS(717,254,3) + DV(1246,162,640,'Part A','l') + DV(1246,648,704,'Part B','l') + T(548,684,'(b)  Part B · closed','qt') + DH(0,512,184,'picture column') + DH(528,1264,620,'parts span the column'); }
     if(/^SBS/.test(id)){
       r += '<circle class="badge" cx="24" cy="170" r="5"/>' + T(36,176,'Step by step','dl2',14);
-      if(id!=='SBS.0') r += '<rect class="card" x="16" y="194" width="224" height="56" rx="10"/><circle class="badge" cx="40" cy="222" r="12"/>' + T(40,227,'1','bl',14,'middle') + T(62,218,'Current step,','st') + T(62,238,'two lines','st');
-      else r += '<circle class="opt" cx="40" cy="222" r="12"/>' + T(40,227,'1','st',14,'middle') + T(62,227,'Step 1 name','st');
-      for(var k=1;k<4;k++){ var yy=194+k*64; r += '<circle class="opt" cx="40" cy="'+(yy+28)+'" r="12"/>' + T(40,yy+33,String(k+1),'st',14,'middle') + T(62,yy+33,'Step '+(k+1)+' name','st'); }
+      r += LIST(16,194,224, id==='SBS.0' ? [{n:1,t:['Step 1 name']},{n:2,m:1},{n:3,m:1},{n:4,m:1}]
+        : id==='SBS.1' ? [{n:1,t:['Step 1 name'],o:['What step 1 came','to, one statement.']},{n:2,t:['Step 2 name'],sub:[{n:'a',t:['Sub-step name'],o:['What came of','this sub-step.']},{n:'b',t:['Sub-step name'],c:1}]},{n:3,m:1},{n:4,m:1}]
+        : [{n:1,t:['Step 1 name'],o:['What step 1 came','to, one statement.']},{n:2,t:['Current step,','two lines'],c:1},{n:3,m:1},{n:4,m:1}]);
       if(id==='SBS.0') r += T(768,162+16+24,'4 steps to the answer.','si',null,'middle') + T(768,162+46+24,'Read the question first.','si',null,'middle');
       else r += T(768,162+16+24,'Step instruction, 24 / 600, centred,','si',null,'middle') + T(768,162+46+24,'up to two lines in the card.','si',null,'middle');
-      r += DH(0,256,712,'step list') + DH(256,1280,712,'step column') + DV(1238,162,254,'card','l') + DV(1238,254,270,'gap','l') + DV(1238,270,704,'','l') + T(128,480,'label, then 16 px,','note',16,'middle') + T(128,502,'then rows 56 tall,','note',16,'middle') + T(128,524,'8 px apart','note',16,'middle');
+      r += DH(0,256,712,'step list') + DH(256,1280,712,'step column') + DV(1238,162,254,'card','l') + DV(1238,254,270,'gap','l') + DV(1238,270,704,'','l');
+      if(id==='SBS.2'||id==='SBS.3') r += T(128,540,'outcome: 16 / 700,','note',16,'middle') + T(128,562,'one statement','note',16,'middle');
     }
     if(id==='SBS.1'||id==='SBS.0'){ r += '<circle class="figl" cx="768" cy="487" r="190" style="stroke:#3a3550"/>'; [0,60,120,180,240,300].forEach(function(a){ var t=(a-90)*Math.PI/180; r += '<circle class="opt" cx="'+(768+190*Math.cos(t))+'" cy="'+(487+190*Math.sin(t))+'" r="10" style="stroke:#5a45c0;stroke-width:3"/>'; }); r += (id==='SBS.0' ? T(986,640,'Vyom row: one primary button,','note') + T(986,664,'“Let\'s go step by step”','note') : T(990,330,'picture scaled to fit,','note') + T(990,354,'strokes and dots unchanged','note')); }
     if(id==='SBS.2'){ r += PIC(272,270,390,434,'Picture') + OPTS(792,401,3) + DH(662,678,600,'') + DH(272,662,292,'picture, 40% of the work area') + DH(678,1264,292,'answer, 60% of the work area'); }
     if(id==='SBS.3'){ r += OPTS(589,401,3) + T(768,660,'answer centred in the work area','note',null,'middle'); }
     if(/^SID/.test(id)){
-      r += '<circle class="badge" cx="24" cy="170" r="5"/>' + T(36,176,'See it done','dl2',14);
-      [16,1208].forEach(function(x,i){ r += '<circle class="card" cx="'+(x+28)+'" cy="433" r="28"/>' + T(x+28,442,i?'›':'‹','si',28,'middle'); });
-      r += (id==='SID.0' ? '<rect class="badge" x="604" y="692" width="24" height="8" rx="4"/><rect class="opt" x="634" y="692" width="8" height="8" rx="4"/><rect class="opt" x="648" y="692" width="8" height="8" rx="4"/>' : '<rect class="opt" x="604" y="692" width="8" height="8" rx="4"/><rect class="opt" x="618" y="692" width="8" height="8" rx="4"/><rect class="badge" x="632" y="692" width="24" height="8" rx="4"/>') + T(676,701,'↻','st',14,'middle');
-      r += DH(16,72,530,'arrow 56 px') + DH(72,88,470,'') + DH(1192,1208,470,'') + DV(1238,688,704,'dots','l') + DV(1180,672,688,'','l');
-      var tx = id==='SID.1' ? 680 : 640, an = id==='SID.1' ? 'start' : 'middle', y0 = id==='SID.1' ? 380 : 370;
-      if(id==='SID.0') r += T(920,442,"Let's see how it's done.",'si',null,'middle') + T(920,480,'(no explanation yet)','note',16,'middle');
-      else {
-        var X = id==='SID.2' ? 88 : 648, W = id==='SID.2' ? 1104 : 544;
-        function TILE(x,y,w,n,words,hue){ return '<rect class="tile" x="'+x+'" y="'+y+'" width="'+w+'" height="96" rx="12" style="fill:'+hue+'"/>' + T(x+20,y+52,n,'fv') + T(x+20,y+80,words,'fw'); }
-        if(id==='SID.3'){ var tw=(W-16)/2; r += TILE(X,194,tw,'6','dots on the edge','#fff1e3') + TILE(X+tw+16,194,tw,'2','halves','#e8f6fb');
-          r += '<rect class="work" x="'+X+'" y="306" width="'+W+'" height="246" rx="12"/>' + T(X+20,346,'working','note',16) + T(X+24,410,'6 dots ÷ 2 halves = 3 dots each','mth') + T(X+24,462,'A → D:  3 dots on each side','mth');
-          r += DV(X+W-12,306,552,'working, when needed','lt'); }
-        else if(id==='SID.2'){ var tw2=(W-32)/3; ['#fff1e3','#e8f6fb','#fde8f1'].forEach(function(h,i){ r += TILE(X+i*(tw2+16),300,tw2,['6','1','2'][i],['dots','cut','halves'][i],h); }); }
-        else { r += TILE(X,194,W,'6','dots on the edge','#fff1e3') + TILE(X,306,W,'1','straight cut','#e8f6fb') + DH(X,X+W,420,'fact tiles, 16 px apart'); }
-        r += '<rect class="capbox" x="'+X+'" y="568" width="'+W+'" height="104" rx="12"/>' + T(X+W/2,628,"The card's line, 24 / 600",'si',null,'middle') + DV(id==='SID.2'?1170:X-24,568,672,'line','l');
-      }
+      r += '<circle class="badge" cx="96" cy="170" r="5"/>' + T(108,176,'See it done','dl2',14);
+      var d1={n:1,t:['Find the dots on the edge'],o:['6 dots sit round the edge.']}, sa={n:'a',t:['Pick the middle line'],o:['The cut runs from A to D.']};
+      if(id==='SID.0') r += T(88,220,"Let's see how it's done.",'si') + T(88,262,'(no steps listed yet)','note',16);
+      if(id==='SID.1') r += LIST(88,194,422,[d1,{n:2,t:['Make one straight cut'],sub:[sa,{n:'b',t:['Count the dots on each side'],c:1}]}]) + T(299,560,'The next line is added here when it starts.','note',16,'middle') + T(299,584,'Nothing is shown ahead.','note',16,'middle');
+      if(id==='SID.2') r += LIST(88,194,422,[d1,{n:2,t:['Make one straight cut'],o:['The cut runs from A to D.']},{n:3,t:['Share the dots between the halves'],c:1}]);
+      if(id==='SID.3') r += LIST(88,194,422,[d1,{n:2,t:['Make one straight cut'],o:['The cut runs from A to D.']},{n:3,t:['Share the dots between the halves'],o:['3 and 3: the cut makes halves.']}]) + T(299,480,"the last step's outcome is the answer",'note',16,'middle');
+      var small = id==='SID.2', cy = small?352:438, R1 = small?145:215;
+      if(id==='SID.3') r += '<path d="M867 '+(cy-R1)+'A'+R1+' '+R1+' 0 0 1 867 '+(cy+R1)+'Z" style="fill:#efeaff"/>';
+      r += '<circle class="figl" cx="867" cy="'+cy+'" r="'+R1+'" style="stroke:#3a3550"/>' + (id==='SID.0' ? '' : '<line x1="867" y1="'+(cy-R1)+'" x2="867" y2="'+(cy+R1)+'" style="stroke:#1f7a35;stroke-width:6"/>');
+      [0,60,120,180,240,300].forEach(function(a){ var t=(a-90)*Math.PI/180; r += '<circle class="opt" cx="'+(867+R1*Math.cos(t))+'" cy="'+(cy+R1*Math.sin(t))+'" r="10" style="stroke:#5a45c0;stroke-width:3"/>'; });
+      if(id==='SID.3') r += T(765,cy+8,'3','fv',36,'middle') + T(969,cy+8,'3','fv',36,'middle');
+      if(small) r += '<rect class="work" x="542" y="540" width="650" height="164" rx="12"/>' + T(562,572,'working, when needed','note',16) + T(867,634,'6 dots ÷ 2 halves = 3 dots each','mth',null,'middle');
+      if(id!=='SID.0') r += '<circle class="card" cx="44" cy="433" r="28"/>' + T(44,442,'‹','si',28,'middle') + T(44,484,'back','note',16,'middle');
+      r += '<circle class="card" cx="1236" cy="433" r="28"/>' + T(1236,442,id==='SID.3'?'↻':'›','si',id==='SID.3'?22:28,'middle') + T(1236,484,id==='SID.3'?'replay':'next','note',16,'middle');
+      r += [72,526,1208].map(function(x){ return '<line x1="'+x+'" y1="146" x2="'+x+'" y2="720" style="stroke:#8a80b8;stroke-width:2;stroke-dasharray:10 8"/>'; }).join('');
+      r += DM(72,526,712,'steps · 40%') + DM(526,1208,190,'visual explanation · 60%') + DM(16,72,380,'56 px');
     }
-    if(id==='SID.1'||id==='SID.0'||id==='SID.3'){ r += '<circle class="figl" cx="360" cy="433" r="200" style="stroke:#3a3550"/>' + (id==='SID.0' ? '' : '<line x1="360" y1="233" x2="360" y2="633" style="stroke:#1f7a35;stroke-width:6"/>'); [0,60,120,180,240,300].forEach(function(a){ var t=(a-90)*Math.PI/180; r += '<circle class="opt" cx="'+(360+200*Math.cos(t))+'" cy="'+(433+200*Math.sin(t))+'" r="10" style="stroke:#5a45c0;stroke-width:3"/>'; });
-      r += DH(88,632,188,'picture, 50% of the card') + DH(648,1192,188,'text column, 50%') + DH(632,648,560,''); }
-    if(id==='SID.2'){ r += DH(88,1192,188,'text column, the whole card'); }
     return r + ROWS(/OYO\.[34]|SBS|SID/.test(id), /^SID/.test(id));
   }
   function LAY(list){ return list.map(function(o){
@@ -3909,7 +4612,7 @@
   document.getElementById('t-siddiff').innerHTML = '<tr><th>Part</th><th>Rule</th><th>Status</th></tr>' + R.sidDiff.map(function(r){ return row(r); }).join('');
   document.getElementById('t-sbsdiff').innerHTML = '<tr><th>Part</th><th>Rule</th><th>Status</th></tr>' + R.sbsDiff.map(function(r){ return row(r); }).join('');
   document.getElementById('t-oyodiff').innerHTML = '<tr><th>Part</th><th>Difference</th><th>Status</th></tr>' + R.oyoDiff.map(function(r){ return row(r); }).join('');
-  document.getElementById('t-log').innerHTML = R.log.map(function(l){ return '<li><strong>'+esc(l.d)+'</strong> · '+esc(l.t)+'</li>'; }).join('');
+  document.getElementById('t-log').innerHTML = R.log.map(function(l){ return '<li><strong>'+esc(l.d)+'</strong> · '+(l.x?'<s>'+esc(l.t)+'</s>':esc(l.t))+'</li>'; }).join('');
 
   R.forms.forEach(function(f){
     var el = document.getElementById(f.id), W = R.frame.w, H = R.frame.h;
@@ -3952,6 +4655,10 @@
       case 'pic': node('pic','<div class="c">'+dots()+'</div>'); break;
       case 'ring': node('ring','<i style="width:44px;height:44px"></i><i style="width:68px;height:68px;opacity:.5;border-width:2px"></i>'); break;
       case 'step': node('step','<i>'+esc(t.slice(5))+'</i>'+esc(t)+' name'); break;
+      case 'mask': node('step k-mask','<i>'+esc(t.slice(5))+'</i><u></u>'); break;
+      case 'srow': var sp=t.split('|'); node('step','<i>'+esc(sp[0])+'</i>'+esc(sp[1])); break;
+      case 'box': case 'cov': case 'acc': node(k,''); break;
+      case 'outc': case 'sline': node(k,esc(t)); break;
       case 'badge': node('badge','<span><em>'+esc(t)+'</em></span>'); break;
       case 'cur': node('cur',''); if(!t) break; var bp=String(t||'1').split('|'); node('badge','<span>'+(bp.length<2 ? '<em>'+esc(bp[0])+'</em>' : '<em class="l0">'+esc(bp[0])+'</em><em class="l1" style="opacity:0">'+esc(bp[1])+'</em>')+'</span>'); break;
       case 'tick': node('tick','<svg width="20" height="20" viewBox="-10 -10 20 20"><path d="M-6 0 l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',function(v){ return [v[0]-2,v[1]-2,28,28,v[4]]; }); break;
@@ -3988,7 +4695,7 @@
   }
   function setA(S){ S.list.forEach(function(o){ var d=o.nd.d; d.style.transition='none'; place(o.nd,o.el.a,o.el);
       [].forEach.call(d.querySelectorAll('.l0'),function(x){ x.style.transition='none'; x.style.opacity=1; }); [].forEach.call(d.querySelectorAll('.l1'),function(x){ x.style.transition='none'; x.style.opacity=0; });
-      d.classList.remove('drawn'); var fx=d.querySelector('.fx'); if(fx) fx.classList.remove('run'); });
+      var tp=o.el.k==='tick'&&d.querySelector('path'); if(tp) tp.style.transition='none'; d.classList.toggle('drawn',!!tp&&o.el.a[4]>0.5); var fx=d.querySelector('.fx'); if(fx) fx.classList.remove('run'); });
     var h=hlOf(S); S.stage.querySelector('.qtxt').style.transition='none'; S.stage.classList.toggle('dim',!!h&&h.a[4]>0.5);
     void S.stage.offsetWidth; }
   function hlOf(S){ for(var i=0;i<S.list.length;i++){ if(S.list[i].el.k==='hl') return S.list[i].el; } return null; }
